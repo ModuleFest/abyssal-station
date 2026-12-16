@@ -1,0 +1,4 @@
+.DS_Store
+# Licensed audio stays out of the public repo
+assets/*.mp3
+assets/*.wav

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abyssal Station</title>
+<meta name="claude:search" content="A playable prototype of a deep sea research station management game. Build a station downward into an ocean trench one pressure module at a time, balance oxygen and power, patch hull leaks, and send subs into the dark to find and catalogue strange creatures. Side-view base builder with a fog-of-war exploration grid, in deep blue tones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03101c;--panel:#0a2033;--line:#16354f;--ink:#e3f1f7;--dim:#86a6b8;--acc:#3fd0c9;--warn:#ff8a3d;--bad:#ff5a5a;--sub:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
+header{background:linear-gradient(180deg,#0d4b66,#06243a);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:12px 16px}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-size:36px;letter-spacing:.01em}
+h1 span{color:var(--acc)}
+.speed{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 15px Barlow,sans-serif;color:var(--ink);background:#123049;border:1px solid #24506f;border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#03202a;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.chip{background:rgba(3,16,28,.55);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.chip b{display:block;font:700 22px "Barlow Condensed",sans-serif}
+.chip small{color:var(--dim);font-size:13px}
+.chip .bar{height:5px;background:#0f2a40;border-radius:3px;margin-top:4px;overflow:hidden}
+.chip .bar i{display:block;height:100%;background:var(--acc)}
+.chip.low{border-color:var(--bad)}.chip.low .bar i{background:var(--bad)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative}
+canvas#sea{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+.hint{color:var(--dim);font-size:14px;margin:8px 2px 0}
+aside{display:flex;flex-direction:column;gap:14px}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+section.box h2{font-size:22px;margin-bottom:8px}
+.next{color:var(--dim);font-size:14px;margin:-4px 0 8px}
+.builds{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.builds button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 10px}
+.builds button small{font-weight:500;color:var(--dim);font-size:13px}
+.builds button i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+#bdesc{font-size:14px;color:var(--dim);min-height:42px;margin-top:8px}
+.cat{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{background:#071827;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}
+.card canvas{width:100%;height:auto;display:block}
+.card b{display:block;font-size:14px}
+.card.got{border-color:#2b7f7a}
+.card em{color:var(--dim);font-style:normal}
+#log{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto}
+#log li{border-left:3px solid #2a4e68;padding-left:8px;color:#c4dbe6}
+#log li.good{border-color:var(--acc)}#log li.bad{border-color:var(--bad)}#log li.warn{border-color:var(--warn)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,10,18,.78);border-radius:12px;padding:16px}
+.ov[hidden]{display:none}
+.ov div{max-width:470px;background:var(--panel);border:1px solid #2b5f80;border-radius:14px;padding:20px}
+.ov h2{font-size:34px;margin-bottom:8px}
+.ov p{margin:0 0 10px;color:#c4dbe6}
+.ov ul{margin:0 0 14px;padding-left:20px;color:#c4dbe6}
+.foot{color:var(--dim);font-size:13px;padding-bottom:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1>Abyssal <span>Station</span></h1>
+    <div class="speed" id="speed">
+      <button data-s="0">Pause</button><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
+      <button id="restart">Restart</button>
+    </div>
+  </div>
+  <div class="res" id="res"></div>
+</div></header>
+
+<div class="wrap">
+<main>
+  <div>
+    <div class="stage">
+      <canvas id="sea" width="760" height="632" aria-label="Station shaft and surrounding ocean"></canvas>
+      <div class="ov" id="ov"><div>
+        <h2>Abyssal Station</h2>
+        <p>Your station clings to the wall of an ocean trench. Build it downward, keep the crew breathing, and send subs into the dark.</p>
+        <ul>
+          <li>Build modules one level at a time from the panel. Each level is deeper.</li>
+          <li>Click a dark tile to send a sub. It returns with samples.</li>
+          <li>A lab turns samples into catalogue entries and grant money.</li>
+          <li>Click a module to switch it off or on during a brownout.</li>
+          <li>Leaks need crew. Without enough hands a level floods and the water spreads, unless a bulkhead ring is next to it.</li>
+          <li>Catalogue all 8 species to win. Lose every crew member and you lose.</li>
+        </ul>
+        <button id="go" class="on">Start the dive</button>
+      </div></div>
+    </div>
+    <p class="hint" id="hint">Hover a tile to preview a sub route and its charge cost. Leaks flash red and fill with water if no crew is free to patch them.</p>
+  </div>
+  <aside>
+    <section class="box">
+      <h2>Build</h2>
+      <p class="next" id="next"></p>
+      <div class="builds" id="builds"></div>
+      <p id="bdesc">Hover a module to see what it does.</p>
+    </section>
+    <section class="box">
+      <h2>Catalogue <span id="catn" style="color:var(--acc)"></span></h2>
+      <div class="cat" id="cat"></div>
+    </section>
+    <section class="box">
+      <h2>Station log</h2>
+      <ul id="log"></ul>
+    </section>
+  </aside>
+</main>
+<p class="foot">Prototype build. All creatures, numbers and names are invented placeholders for playtesting.</p>
+</div>
+
+<script>
+{
+const W=760,H=632,TOP=40,RH=37,ROWS=16,GX=260,COLS=10,TW=50,SX0=40,SX1=160;
+const DEPTH=[200,400,600,800,1000,1500,2000,2500,3000,3750,4500,5250,6000,7000,8000,9000];
+const BANDS=['Twilight','Midnight','Abyss','Hadal'];
+const VENTS=[5,9,13];
+const band=r=>Math.min(3,r>>2);
+const M={
+  hab:{n:'Habitat',cost:40,use:0,col:'#3a7ca5',d:'+2 crew. Crew patch hull leaks. Each crew member breathes 1 O₂ per tick.'},
+  scrub:{n:'Scrubber',cost:50,use:2,col:'#2fa39a',d:'+4 O₂ per tick. Uses 2 power.'},
+  cell:{n:'Battery cell',cost:40,use:0,col:'#5a6fb0',d:'+60 power storage.'},
+  tap:{n:'Thermal tap',cost:80,use:0,col:'#c2562f',d:'+6 power per tick. Only on a vent level (glowing rock). Can surge.'},
+  lab:{n:'Lab',cost:70,use:2,col:'#8a63c9',d:'Analyses one sample every 8 ticks. Uses 2 power.'},
+  bay:{n:'Sub bay',cost:90,use:1,col:'#c9a227',d:'Docks and charges one more sub. Uses 1 power.'},
+  flood:{n:'Floodlights',cost:30,use:1,col:'#cfc99a',d:'Lights up nearby water and doubles how often creatures appear. Uses 1 power.'},
+  brace:{n:'Bulkhead ring',cost:35,use:0,col:'#6b7682',d:'Cuts leak chance here and on both neighbours, and stops floods spreading past it.'},
+  pen:{n:'Specimen pen',cost:60,use:1,col:'#2f7f5f',d:'Keeps live specimens for study. +2 credits per tick, but they test the glass: 3× leak chance.'}
+};
+const ORDER=['scrub','bay','pen','lab','flood'];
+const SP=[
+  {n:'Glass Minnow',d:'See-through schools that flicker in the lights.'},
+  {n:'Ribbon Siphon',d:'A drifting colony that glows when touched.'},
+  {n:'Lamp-tongue Eel',d:'Lures prey with a lit tongue.'},
+  {n:'Cathedral Jelly',d:'A bell the size of a bus.'},
+  {n:'Vent Lattice Worm',d:'Grows mesh towers on thermal vents.'},
+  {n:'Hollow Ray',d:'Rams anything bright. Dents subs.'},
+  {n:'Chandelier Squid',d:'Arms hang lit like a light fitting.'},
+  {n:'The Choir',d:'Heard on sonar long before it is seen.'}
+];
+const SUBMAX=30;
+const $=id=>document.getElementById(id);
+const cv=$('sea'),cx=cv.getContext('2d');
+let G,speed=0,hover=null;
+
+const rock=[];for(let i=0;i<260;i++)rock.push([Math.random()*34,TOP+Math.random()*(H-TOP),2+Math.random()*7,Math.random()]);
+const snow=[];for(let i=0;i<70;i++)snow.push([Math.random()*W,Math.random()*H,Math.random()*.6+.2]);
+
+function newGame(){
+  G={credits:120,power:30,o2:60,lost:0,levels:Array(ROWS).fill(null),subs:[],tiles:[],queue:[],labProg:0,cat:new Set(),log:[],tick:0,o2zero:0,over:false,pnet:0,onet:0};
+  for(let r=0;r<ROWS;r++){G.tiles[r]=[];for(let c=0;c<COLS;c++)G.tiles[r][c]={seen:false,cr:-1}}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(Math.random()<(c<2?.06:.14))G.tiles[r][c].cr=pick(r);
+  place(0,'hab');place(1,'scrub');place(2,'bay');
+  for(let r=0;r<3;r++)G.tiles[r][0].seen=true;
+  log('Station online at 200 m. Build a lab, then send the sub out.','good');
+  renderCat();ui();
+}
+function pick(r){const b=band(r);if(b===3&&Math.random()<.7)return 6;return b*2+(Math.random()<.5?0:1)}
+function place(i,t){G.levels[i]={t,on:true,leak:false,fix:0,flood:0,flooded:false,pw:true};if(t==='bay')G.subs.push({bay:i,bat:SUBMAX,st:'dock',path:[],pi:0,c:-1,r:i,x:SX1+8,y:rowY(i),cargo:[],rb:0})}
+const built=()=>G.levels.filter(Boolean).length;
+const deepest=()=>built()-1;
+const rowY=r=>TOP+r*RH+RH/2;
+const colX=c=>c<0?SX1+8:GX+c*TW+TW/2;
+const crew=()=>Math.max(0,G.levels.filter(m=>m&&m.t==='hab').length*2-G.lost);
+const cost=t=>Math.round(M[t].cost*(1+.25*band(built()))/5)*5;
+const running=m=>m&&m.on&&!m.leak&&m.pw;
+const braced=i=>[i-1,i,i+1].some(j=>G.levels[j]&&G.levels[j].t==='brace'&&!G.levels[j].leak);
+function log(s,k=''){G.log.unshift([s,k]);G.log.length=Math.min(G.log.length,30);const ul=$('log');ul.innerHTML=G.log.map(([t,k])=>`<li class="${k}">${t}</li>`).join('')}
+
+function canBuild(t){
+  const n=built();
+  if(n>=ROWS)return 'The shaft is at full depth.';
+  if(t==='tap'&&!VENTS.includes(n))return 'Needs a vent level. Next vent: level '+((VENTS.find(v=>v>=n)??99)+1)+'.';
+  if(G.credits<cost(t))return 'Not enough credits.';
+  return '';
+}
+function build(t){
+  if(G.over||canBuild(t))return;
+  const n=built();G.credits-=cost(t);place(n,t);
+  log(`Built ${M[t].n} on level ${n+1} at ${DEPTH[n].toLocaleString()} m.`);
+  if(n%4===0&&n>0)log(`Entered the ${BANDS[band(n)]} zone. New species are out there.`,'good');
+  ui();
+}
+
+function reveal(c,r,rad){
+  for(let y=r-rad;y<=r+rad;y++)for(let x=c-rad;x<=c+rad;x++){
+    if(y<0||y>=ROWS||x<0||x>=COLS||y>deepest())continue;
+    const t=G.tiles[y][x];if(!t.seen){t.seen=true;G.credits+=1}
+  }
+}
+function route(sub,tc,tr){
+  const p=[{c:-1,r:sub.bay},{c:0,r:sub.bay}];
+  let r=sub.bay;while(r!==tr){r+=Math.sign(tr-r);p.push({c:0,r})}
+  for(let c=1;c<=tc;c++)p.push({c,r:tr});
+  const back=p.slice(0,-1).reverse();
+  return p.concat(back);
+}
+function send(tc,tr){
+  if(G.over)return;
+  if(tr>deepest()){log('Too deep. Build the station down to that level first.','warn');return}
+  const docked=G.subs.filter(s=>s.st==='dock');
+  if(!docked.length){log('No sub is docked right now.','warn');return}
+  let best=null;
+  for(const s of docked){const p=route(s,tc,tr);if(s.bat>=p.length-1&&(!best||p.length<best.p.length))best={s,p}}
+  if(!best){const need=Math.min(...docked.map(s=>route(s,tc,tr).length-1));log(`Not enough charge. That trip needs ${need}, best sub has ${Math.max(...docked.map(s=>s.bat))}.`,'warn');return}
+  const s=best.s;s.path=best.p;s.pi=0;s.st='out';s.cargo=[];
+  log(`Sub launched from level ${s.bay+1}. Trip: ${s.path.length-1} charge.`);
+}
+function moveSub(s){
+  if(s.st!=='out')return;
+  s.pi++;s.bat--;const p=s.path[s.pi];s.c=p.c;s.r=p.r;
+  if(p.c>=0){
+    reveal(p.c,p.r,1);
+    const t=G.tiles[p.r][p.c];
+    if(t.cr>=0){
+      s.cargo.push(t.cr);
+      if(t.cr===5){s.bat-=6;log('A Hollow Ray rammed the sub! −6 charge.','bad')}
+      else log(`Sub spotted a ${SP[t.cr].n}. Sample taken.`);
+      t.cr=-1;
+    }
+  }
+  if(s.pi>=s.path.length-1){
+    s.st='dock';
+    if(s.cargo.length){G.queue.push(...s.cargo);log(`Sub docked with ${s.cargo.length} sample${s.cargo.length>1?'s':''}.`,'good')}
+    else log('Sub docked. No samples this time.');
+    s.cargo=[];return;
+  }
+  if(s.bat<=0){
+    s.st='lost';s.rb=30;
+    log(`Sub lost in the dark at ${DEPTH[s.r].toLocaleString()} m with ${s.cargo.length} samples. A replacement will be ready in 30 ticks.`,'bad');
+    s.cargo=[];
+  }
+}
+function analyse(id){
+  if(!G.cat.has(id)){
+    G.cat.add(id);const g=60+40*(id>>1);G.credits+=g;
+    log(`Catalogued: ${SP[id].n}! Grant +${g} credits.`,'good');renderCat();
+    if(G.cat.size===SP.length)end(true);
+  }else{G.credits+=15;log(`More data on ${SP[id].n}. +15 credits.`)}
+}
+
+function step(){
+  if(G.over)return;
+  G.tick++;
+  const L=G.levels,n=built();
+  for(let i=0;i<n;i++){
+    const m=L[i];if(m.leak)continue;
+    let p=.0012*(1+i*.4);if(braced(i))p*=.4;if(m.t==='pen')p*=3;
+    if(m.t==='tap'&&m.on&&Math.random()<.004){m.leak=true;m.fix=0;log(`Vent surge! The thermal tap on level ${i+1} cracked its hull.`,'bad');continue}
+    if(Math.random()<p){m.leak=true;m.fix=0;log(m.t==='pen'?`A specimen cracked the pen glass on level ${i+1}!`:`Hull breach on level ${i+1} (${M[m.t].n}).`,'bad')}
+  }
+  let hands=crew();
+  for(let i=0;i<n;i++){const m=L[i];if(!m.leak)continue;
+    if(hands>0){hands--;if(++m.fix>=(m.flooded?15:6)){m.leak=false;m.flood=0;log(m.flooded?`Crew pumped out level ${i+1}.`:`Crew sealed the breach on level ${i+1}.`);m.flooded=false}}
+    else{m.flood=Math.min(100,m.flood+10);if(m.flood>=100&&!m.flooded){m.flooded=true;m.fix=0;log(`Level ${i+1} has flooded! Water can spread to the levels beside it.`,'bad')}}}
+  for(let i=0;i<n;i++){const m=L[i];if(!m.flooded)continue;
+    for(const j of [i-1,i+1]){const o=L[j];if(!o||o.leak||m.t==='brace'||o.t==='brace')continue;
+      if(Math.random()<.12){o.leak=true;o.fix=0;log(`Flood water spread from level ${i+1} into level ${j+1}.`,'bad')}}}
+  let gen=5,cap=40;
+  for(const m of L){if(!m)continue;m.pw=!m.leak;if(m.t==='tap'&&m.on&&!m.leak)gen+=6;if(m.t==='cell')cap+=60}
+  let avail=G.power+gen;
+  for(const t of ORDER)for(const m of L){if(!m||m.t!==t||!m.on||m.leak)continue;if(avail>=M[t].use){avail-=M[t].use;m.pw=true}else m.pw=false}
+  const before=G.power;G.power=Math.min(cap,avail);G.cap=cap;G.pnet=G.power-before;
+  const habs=L.filter(m=>m&&m.t==='hab').length,leaks=L.filter(m=>m&&m.leak).length;
+  G.ocap=60+40*habs;
+  const prod=4*L.filter(m=>m&&m.t==='scrub'&&running(m)).length,cons=crew()+2*leaks+2*L.filter(m=>m&&m.flooded).length;
+  const ob=G.o2;G.o2=Math.max(0,Math.min(G.ocap,G.o2+prod-cons));G.onet=G.o2-ob;
+  if(G.o2<=0){if(++G.o2zero%4===0){G.lost++;log('Out of air! A crew member was evacuated.','bad')}}else G.o2zero=0;
+  if(crew()<=0){end(false);return}
+  const labs=L.filter(m=>m&&m.t==='lab'&&running(m)).length;
+  if(G.queue.length&&labs){G.labProg+=labs;while(G.labProg>=8&&G.queue.length){G.labProg-=8;analyse(G.queue.shift())}}
+  if(!G.queue.length)G.labProg=0;
+  for(const s of G.subs){
+    if(s.st==='dock'&&running(L[s.bay]))s.bat=Math.min(SUBMAX,s.bat+3);
+    if(s.st==='lost'&&--s.rb<=0){s.st='dock';s.bat=10;s.c=-1;s.r=s.bay;log(`Replacement sub ready in the bay on level ${s.bay+1}.`,'good')}
+  }
+  for(let k=0;k<2;k++)for(const s of G.subs)moveSub(s);
+  const floods=L.filter(m=>m&&m.t==='flood'&&running(m));
+  for(const m of floods){const i=L.indexOf(m);reveal(0,i,1);reveal(1,i,1)}
+  if(Math.random()<.06*(1+floods.length)){
+    const r=Math.floor(Math.random()*(deepest()+1)),c=Math.floor(Math.random()*COLS),t=G.tiles[r][c];
+    if(t.cr<0)t.cr=pick(r);
+  }
+  if(G.tick%3===0)G.credits+=1;
+  G.credits+=2*L.filter(m=>m&&m.t==='pen'&&running(m)).length;
+  if(G.power<=0&&G.pnet<=0&&G.tick%10===0)log('Brownout! Switch off modules or add power.','warn');
+  ui();
+}
+function end(won){
+  G.over=true;setSpeed(0);
+  const ov=$('ov');ov.hidden=false;
+  ov.querySelector('h2').textContent=won?'Catalogue complete':'Station evacuated';
+  ov.querySelector('p').textContent=won?`Every species catalogued in ${G.tick} ticks, down to ${DEPTH[deepest()].toLocaleString()} m.`:`The last crew member left after ${G.tick} ticks. You catalogued ${G.cat.size} of ${SP.length} species.`;
+  ov.querySelector('ul').hidden=true;$('go').textContent='Dive again';
+}
+
+function ui(){
+  const lowO=G.o2<G.ocap*.2,lowP=G.power<8;
+  const sgn=v=>(v>0?'+':'')+v;
+  const chips=[
+    ['Credits',G.credits,'','',''],
+    ['Oxygen',`${Math.round(G.o2)}/${G.ocap||100}`,`${sgn(G.onet)} per tick`,G.o2/(G.ocap||100),lowO],
+    ['Power',`${Math.round(G.power)}/${G.cap||40}`,`${sgn(G.pnet)} per tick`,G.power/(G.cap||40),lowP],
+    ['Crew',crew(),`${G.levels.filter(m=>m&&m.leak).length} leaks`,'',crew()<=1],
+    ['Lab queue',G.queue.length,G.queue.length?`${Math.min(8,G.labProg)}/8 analysing`:'samples waiting',''],
+    ['Depth',DEPTH[deepest()].toLocaleString()+' m',BANDS[band(deepest())]+' zone','']
+  ];
+  $('res').innerHTML=chips.map(([l,v,s,b,low])=>`<div class="chip${low?' low':''}"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}${b!==''?`<div class="bar"><i style="width:${Math.max(0,Math.min(1,b))*100}%"></i></div>`:''}</div>`).join('');
+  const n=built();
+  $('next').textContent=n>=ROWS?'The shaft has reached the trench floor.':`Next: level ${n+1}, ${DEPTH[n].toLocaleString()} m, ${BANDS[band(n)]} zone${VENTS.includes(n)?', vent level':''}.`;
+  for(const b of $('builds').children){const t=b.dataset.t,why=canBuild(t);b.disabled=!!why||G.over;b.title=why||M[t].d;b.querySelector('small').textContent=`${cost(t)} credits`}
+}
+function renderBuilds(){
+  $('builds').innerHTML=Object.keys(M).map(t=>`<button data-t="${t}"><span><i style="background:${M[t].col}"></i>${M[t].n}</span><small></small></button>`).join('');
+}
+function renderCat(){
+  $('catn').textContent=`${G.cat.size}/${SP.length}`;
+  $('cat').innerHTML=SP.map((s,i)=>{const g=G.cat.has(i);return `<div class="card${g?' got':''}"><canvas width="120" height="60" data-i="${i}"></canvas><b>${g?s.n:'Unknown'}</b><em>${BANDS[i>>1]}</em>${g?`<div>${s.d}</div>`:''}</div>`}).join('');
+  for(const c of $('cat').querySelectorAll('canvas')){const i=+c.dataset.i,k=c.getContext('2d');k.fillStyle='#04121f';k.fillRect(0,0,120,60);creature(k,i,60,30,1,!G.cat.has(i),1.5)}
+}
+
+function creature(c,id,x,y,t,sil,s){
+  c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';
+  const k=col=>sil?'#2b4258':col;
+  const glow=(col,b)=>{if(!sil){c.shadowColor=col;c.shadowBlur=b}};
+  switch(id){
+    case 0:for(const [a,b] of [[-8,-5],[7,-2],[-2,7]]){c.save();c.translate(a+Math.sin(t*2+a)*2,b);c.fillStyle=k('rgba(190,240,255,.85)');c.beginPath();c.ellipse(0,0,6,2.5,0,0,7);c.moveTo(-5,0);c.lineTo(-10,-3);c.lineTo(-10,3);c.fill();c.restore()}break;
+    case 1:for(let i=0;i<10;i++){c.fillStyle=k(i%2?'#ff7eb6':'#ffc2dd');glow('#ff7eb6',6);c.beginPath();c.arc(-16+i*3.6,Math.sin(t*1.5+i*.7)*4,2.2,0,7);c.fill()}break;
+    case 2:c.strokeStyle=k('#7fa36b');c.lineWidth=3;c.beginPath();for(let i=0;i<=12;i++){const px=-18+i*3,py=Math.sin(t*2+i*.6)*4;i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.fillStyle=k('#e4ff6a');glow('#e4ff6a',10);c.beginPath();c.arc(20,Math.sin(t*2+7.2)*4,2.6,0,7);c.fill();break;
+    case 3:c.fillStyle=k('rgba(170,130,255,.85)');glow('#aa82ff',8);c.beginPath();c.arc(0,-2,10,Math.PI,0);c.closePath();c.fill();c.strokeStyle=k('rgba(200,175,255,.8)');c.lineWidth=1.3;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*3,-2);c.quadraticCurveTo(i*3+Math.sin(t*2+i)*4,6,i*3,13);c.stroke()}break;
+    case 4:for(let i=0;i<4;i++){const px=-9+i*6,h=8+((i*7)%5)*2.5;c.strokeStyle=k('#e0563b');c.lineWidth=3;c.beginPath();c.moveTo(px,13);c.lineTo(px+Math.sin(t+i)*1.5,13-h-6);c.stroke();c.fillStyle=k('#fff1e0');c.beginPath();c.arc(px+Math.sin(t+i)*1.5,13-h-7,2.2,0,7);c.fill()}break;
+    case 5:{const f=Math.sin(t*2)*2;c.fillStyle=k('#7d9bb3');c.beginPath();c.moveTo(-14,0);c.lineTo(0,-9-f);c.lineTo(14,0);c.lineTo(0,9+f);c.closePath();c.fill();c.strokeStyle=k('#7d9bb3');c.lineWidth=1.5;c.beginPath();c.moveTo(-14,0);c.lineTo(-24,Math.sin(t*3)*3);c.stroke();c.fillStyle=sil?'#04121f':'#03101c';c.beginPath();c.arc(1,0,3.5,0,7);c.fill();break}
+    case 6:c.fillStyle=k('#c98a3a');c.beginPath();c.ellipse(0,-8,5,8,0,0,7);c.fill();for(let i=0;i<6;i++){const px=-6+i*2.4,py=4+((i%3)*3)+Math.sin(t*2+i)*1.5;c.strokeStyle=k('#c98a3a');c.lineWidth=1.2;c.beginPath();c.moveTo(px*.6,-1);c.lineTo(px,py);c.stroke();c.fillStyle=k('#ffe27a');glow('#ffe27a',8);c.beginPath();c.arc(px,py,1.8,0,7);c.fill();c.shadowBlur=0}break;
+    case 7:for(let i=0;i<3;i++){const rr=sil?5+i*5:4+((t*8+i*6)%18);c.strokeStyle=sil?'#2b4258':`rgba(150,255,210,${1-rr/22})`;c.lineWidth=1.6;c.beginPath();c.arc(0,0,rr,0,7);c.stroke()}c.fillStyle=k('#c8ffe8');glow('#96ffd2',10);c.beginPath();c.arc(0,0,2.5,0,7);c.fill();break;
+  }
+  c.restore();
+}
+
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function draw(t){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d5a7a');g.addColorStop(.25,'#08324d');g.addColorStop(.6,'#041a2c');g.addColorStop(1,'#010710');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.fillStyle='#7fc8e3';cx.fillRect(0,0,W,TOP);
+  cx.fillStyle='#1a7ea6';cx.beginPath();cx.moveTo(0,TOP);for(let x=0;x<=W;x+=10)cx.lineTo(x,TOP-6+Math.sin(x/30+t*1.5)*3);cx.lineTo(W,TOP);cx.fill();
+  cx.fillStyle='#4a5a66';for(const lx of [56,144])cx.fillRect(lx,8,5,TOP-6);cx.fillStyle='#d8dee2';cx.fillRect(48,8,106,6);cx.fillStyle='#ff8a3d';cx.fillRect(66,0,26,8);cx.fillStyle='#4a5a66';cx.fillRect(126,-2,2,10);cx.fillStyle=Math.sin(t*4)>0?'#ff5a5a':'#6b2020';cx.fillRect(125,-1,4,3);
+  cx.fillStyle='rgba(200,235,255,.25)';for(const s of snow){const y=(s[1]+t*12*s[2])%H;if(y>TOP)cx.fillRect(s[0],y,1.5,1.5)}
+  const n=built(),d=deepest();
+  cx.fillStyle='#1b1410';cx.fillRect(0,TOP,34,H-TOP);
+  for(const [x,y,r,v] of rock){cx.fillStyle=v<.5?'#2a201a':'#3a2c22';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+  for(const v of VENTS){const y=rowY(v);const vg=cx.createRadialGradient(34,y,2,34,y,40);vg.addColorStop(0,'rgba(255,120,40,.8)');vg.addColorStop(1,'rgba(255,120,40,0)');cx.fillStyle=vg;cx.fillRect(0,y-40,80,80);cx.fillStyle='rgba(255,200,160,.5)';for(let i=0;i<3;i++){cx.beginPath();cx.arc(40+i*6,y-((t*20+i*13)%30),1.6,0,7);cx.fill()}}
+  cx.strokeStyle='#5d6f7c';cx.lineWidth=3;cx.beginPath();cx.moveTo(100,TOP-6);cx.lineTo(100,TOP+Math.max(1,n)*RH-RH/2);cx.stroke();
+  for(let r=0;r<ROWS;r++){
+    const y=TOP+r*RH;
+    cx.fillStyle='rgba(160,200,220,.55)';cx.font='600 11px Barlow,sans-serif';cx.textAlign='left';
+    if(r%4===0){cx.fillStyle='rgba(63,208,201,.7)';cx.fillRect(GX,y,W-GX,1);cx.fillText(BANDS[band(r)].toUpperCase(),GX+4,y+11)}
+    const m=G.levels[r];
+    if(m){
+      const flash=m.leak&&Math.sin(t*10)>0;
+      cx.globalAlpha=!m.on||!m.pw?.45:1;
+      cx.fillStyle=M[m.t].col;rr(SX0,y+3,SX1-SX0,RH-6,9);cx.fill();
+      cx.globalAlpha=1;
+      cx.fillStyle='rgba(255,255,255,.18)';rr(SX0+4,y+5,SX1-SX0-8,6,3);cx.fill();
+      cx.fillStyle=running(m)?'#f6f2c0':'#24323d';cx.beginPath();cx.arc(SX1-10,y+RH/2+3,3,0,7);cx.fill();
+      cx.fillStyle=m.t==='flood'||m.t==='cell'?'#13202b':'#fff';cx.font='600 13px Barlow,sans-serif';cx.fillText(M[m.t].n,SX0+8,y+RH/2+7);
+      if(m.leak){cx.strokeStyle=flash?'#ff5a5a':'#7a1f1f';cx.lineWidth=3;rr(SX0,y+3,SX1-SX0,RH-6,9);cx.stroke();cx.fillStyle='rgba(200,240,255,.7)';for(let i=0;i<4;i++){cx.beginPath();cx.arc(SX1+4+i*3,y+RH/2-((t*30+i*9)%20),1.8,0,7);cx.fill()}if(m.flood>0){const fh=(RH-6)*m.flood/100;cx.fillStyle='rgba(40,120,220,.6)';cx.fillRect(SX0+2,y+RH-3-fh,SX1-SX0-4,fh)}if(m.flooded){cx.fillStyle='#fff';cx.font='700 11px Barlow,sans-serif';cx.fillText('FLOODED',SX1-62,y+14)}cx.fillStyle='#ff5a5a';cx.fillRect(SX0+8,y+RH-8,(SX1-SX0-16)*m.fix/(m.flooded?15:6),3)}
+      else if(!m.on){cx.fillStyle='#ffd23f';cx.font='700 11px Barlow,sans-serif';cx.fillText('OFF',SX1-30,y+14)}
+      else if(!m.pw){cx.fillStyle='#ff8a3d';cx.font='700 11px Barlow,sans-serif';cx.fillText('NO POWER',SX1-58,y+14)}
+      if(m.t==='flood'&&running(m)){const lg=cx.createRadialGradient(SX1,y+RH/2,4,SX1,y+RH/2,130);lg.addColorStop(0,'rgba(255,250,200,.22)');lg.addColorStop(1,'rgba(255,250,200,0)');cx.fillStyle=lg;cx.fillRect(SX1,y-RH*1.5,140,RH*4)}
+    }else if(r===n){
+      cx.setLineDash([5,5]);cx.strokeStyle='rgba(63,208,201,.7)';cx.lineWidth=1.5;rr(SX0,y+3,SX1-SX0,RH-6,9);cx.stroke();cx.setLineDash([]);
+      cx.fillStyle='rgba(63,208,201,.9)';cx.font='600 12px Barlow,sans-serif';cx.fillText('Build here next',SX0+10,y+RH/2+4);
+    }
+    cx.fillStyle='rgba(160,200,220,.6)';cx.font='500 11px Barlow,sans-serif';cx.textAlign='right';cx.fillText(DEPTH[r].toLocaleString()+' m',GX-4,y+RH/2+4);cx.textAlign='left';
+    for(let c=0;c<COLS;c++){
+      const tl=G.tiles[r][c],x=GX+c*TW;
+      if(r>d){cx.fillStyle='rgba(1,5,10,.82)';cx.fillRect(x,y,TW,RH);continue}
+      if(!tl.seen){cx.fillStyle='#061423';cx.fillRect(x,y,TW,RH);cx.fillStyle='rgba(90,140,170,.08)';cx.fillRect(x+TW/2-1,y+RH/2-1,2,2)}
+      else{cx.strokeStyle='rgba(120,180,210,.08)';cx.strokeRect(x+.5,y+.5,TW-1,RH-1);if(tl.cr>=0)creature(cx,tl.cr,x+TW/2,y+RH/2,t+c+r,false,.85)}
+    }
+  }
+  if(d<ROWS-1){cx.fillStyle='rgba(160,200,220,.5)';cx.font='600 12px Barlow,sans-serif';cx.fillText('Build the station deeper to reach these waters',GX+12,TOP+(d+1)*RH+22)}
+  if(hover&&!G.over){
+    const {c,r}=hover;
+    if(r<=d){
+      const docked=G.subs.filter(s=>s.st==='dock');
+      if(docked.length){
+        const s=docked.reduce((a,b)=>route(a,c,r).length<=route(b,c,r).length?a:b),p=route(s,c,r),need=p.length-1,ok=s.bat>=need;
+        cx.strokeStyle=ok?'rgba(255,210,63,.75)':'rgba(255,90,90,.75)';cx.setLineDash([4,4]);cx.lineWidth=2;cx.beginPath();
+        const half=p.slice(0,Math.ceil(p.length/2));half.forEach((q,i)=>i?cx.lineTo(colX(q.c),rowY(q.r)):cx.moveTo(colX(q.c),rowY(q.r)));cx.stroke();cx.setLineDash([]);
+        const tx=GX+c*TW,ty=TOP+r*RH;cx.strokeStyle=ok?'#ffd23f':'#ff5a5a';cx.strokeRect(tx+1,ty+1,TW-2,RH-2);
+        const lbl=`${need} charge${ok?'':' (have '+s.bat+')'}`;cx.font='700 12px Barlow,sans-serif';const w=cx.measureText(lbl).width+10;
+        const lx=Math.min(W-w-4,tx),ly=ty>TOP+24?ty-20:ty+RH+2;cx.fillStyle='rgba(3,16,28,.9)';cx.fillRect(lx,ly,w,18);cx.fillStyle=ok?'#ffd23f':'#ff8a3d';cx.fillText(lbl,lx+5,ly+13);
+      }
+    }
+  }
+  for(const s of G.subs){
+    if(s.st==='lost')continue;
+    const tx=colX(s.c),ty=rowY(s.r);s.x+=(tx-s.x)*.15;s.y+=(ty-s.y)*.15;
+    if(s.st==='out'){const lg=cx.createRadialGradient(s.x,s.y,2,s.x,s.y,40);lg.addColorStop(0,'rgba(255,240,170,.35)');lg.addColorStop(1,'rgba(255,240,170,0)');cx.fillStyle=lg;cx.beginPath();cx.arc(s.x,s.y,40,0,7);cx.fill()}
+    cx.fillStyle='#ffd23f';cx.beginPath();cx.ellipse(s.x,s.y,10,6,0,0,7);cx.fill();
+    cx.fillStyle='#0d3b55';cx.beginPath();cx.arc(s.x+4,s.y-1,2.6,0,7);cx.fill();
+    cx.fillStyle='#ffd23f';cx.fillRect(s.x-13,s.y-3,3,6);
+    cx.fillStyle='#03101c';cx.fillRect(s.x-10,s.y+9,20,3);cx.fillStyle=s.bat<8?'#ff5a5a':'#3fd0c9';cx.fillRect(s.x-10,s.y+9,20*Math.max(0,s.bat)/SUBMAX,3);
+  }
+  for(const s of G.subs)if(s.st==='lost'){cx.fillStyle='#ff8a3d';cx.font='600 11px Barlow,sans-serif';cx.fillText(`new sub ${s.rb}`,SX1-58,rowY(s.bay)-6)}
+}
+
+function pos(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}}
+function cell(p){const r=Math.floor((p.y-TOP)/RH);if(r<0||r>=ROWS)return null;if(p.x>=GX){const c=Math.floor((p.x-GX)/TW);if(c>=0&&c<COLS)return{c,r,grid:true}}else if(p.x>=SX0&&p.x<=SX1)return{r,grid:false};return null}
+cv.addEventListener('mousemove',e=>{const q=cell(pos(e));hover=q&&q.grid?q:null});
+cv.addEventListener('mouseleave',()=>hover=null);
+cv.addEventListener('click',e=>{
+  const q=cell(pos(e));if(!q||G.over)return;
+  if(q.grid){send(q.c,q.r);return}
+  const m=G.levels[q.r];if(!m)return;
+  if(M[m.t].use===0){log(`${M[m.t].n} uses no power, so there is nothing to switch off.`);return}
+  m.on=!m.on;log(`${M[m.t].n} on level ${q.r+1} switched ${m.on?'on':'off'}.`);ui();
+});
+$('builds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)build(b.dataset.t)});
+$('builds').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b){const t=b.dataset.t,why=canBuild(t);$('bdesc').textContent=M[t].d+(why?' '+why:'')}});
+function setSpeed(s){speed=s;for(const b of $('speed').querySelectorAll('[data-s]'))b.classList.toggle('on',+b.dataset.s===s)}
+$('speed').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&!G.over&&$('ov').hidden)setSpeed(+b.dataset.s)});
+$('restart').addEventListener('click',()=>{newGame();const ov=$('ov');ov.hidden=true;setSpeed(1)});
+$('go').addEventListener('click',()=>{if(G.over)newGame();$('ov').hidden=true;setSpeed(1)});
+
+renderBuilds();newGame();setSpeed(0);
+let acc=0,last=performance.now();
+function frame(ts){
+  const dt=Math.min(250,ts-last);last=ts;
+  if(speed>0&&!G.over){acc+=dt;const step_ms=1000/speed;while(acc>=step_ms){acc-=step_ms;step()}}
+  draw(ts/1000);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

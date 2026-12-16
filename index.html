@@ -59,7 +59,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 #bmenu{margin-top:6px;background:rgba(3,16,28,.93);border:1px solid #2b5f80;border-radius:12px;padding:8px}
 #bsel[hidden],#bmenu[hidden]{display:none!important}
 #aud{position:fixed;top:8px;right:8px;z-index:60;display:flex;gap:6px}#aud button{min-height:34px;width:40px;min-width:0;padding:0;font-size:17px;background:rgba(3,16,28,.85);border:1px solid #2b5f80;border-radius:10px}#aud button[hidden]{display:none}#aud button.off{opacity:.45;text-decoration:line-through}
-.speed{margin-right:142px;justify-content:flex-end}@media(max-width:600px){.speed{margin-right:118px}#aud{gap:4px;top:6px;right:6px}#aud button{width:34px;min-width:0;min-height:32px;font-size:15px}.speed{margin-right:0}}
+.speed{margin-right:188px;justify-content:flex-end}@media(max-width:600px){.speed{margin-right:156px}#aud{gap:4px;top:6px;right:6px}#aud button{width:34px;min-width:0;min-height:32px;font-size:15px}.speed{margin-right:0}}
 #bBonus{position:fixed;left:50%;transform:translateX(-50%);bottom:112px;z-index:6;font:800 15px Barlow,sans-serif;padding:8px 18px;border-radius:999px;background:linear-gradient(90deg,#ff7ab8,#ffd23f);color:#2a0a20;border:2px solid #fff;box-shadow:0 0 22px rgba(255,210,63,.7);animation:bpulse 1.2s ease-in-out infinite}
 #bBonus[hidden]{display:none}@keyframes bpulse{50%{transform:translateX(-50%) scale(1.07)}}
 .bgw{text-align:center}.bgw canvas{width:100%;max-width:360px;border-radius:12px;border:1px solid #2b5f80;background:#021226;touch-action:none;cursor:pointer}.bgw p{margin:6px 0 0;color:var(--dim);font-size:13px}
@@ -169,15 +169,81 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 #nmIn{width:100%;font:600 17px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #2b5f80;background:#071827;color:var(--ink);margin-bottom:10px}#nmIn:focus{outline:2px solid var(--acc)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .tlv{color:#3fd0c9;font-size:.8em;letter-spacing:1px;margin-left:4px}
+
+#setp{z-index:70;background:rgba(2,10,18,.55)}#setp>div{width:min(460px,100%);max-height:88vh;overflow:auto}
+#setp h2{display:flex;justify-content:space-between;align-items:center}.setx{min-height:32px;padding:2px 12px;font-size:13px}
+.srow{padding:9px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}.srow b{font-size:15px}.srow small{color:var(--dim);font-size:12px;line-height:1.3}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{min-height:32px;padding:3px 12px;font-size:13px;border-radius:999px}.seg button.on{background:var(--acc);color:#03202a;border-color:var(--acc)}
+.sbtns{display:flex;gap:6px;flex-wrap:wrap}#scTxt{width:100%;font:12px ui-monospace,monospace;background:#031423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;resize:vertical}
+/* light menus */
+body.light :is(.sheet,.pop>div,.ov>div,#mis,#bmenu,#bsel){--panel:rgba(246,250,252,.97);--ink:#0c2233;--dim:#4a6577;--line:#b9d3e2;background:var(--panel);color:var(--ink);border-color:#9cc0d4}
+body.light :is(.sheet,.pop>div,.ov>div,#mis,#bmenu) :is(p,ul,li,#log li,.row2 small){color:#2b4657}
+body.light :is(.sheet,.pop>div,.ov>div,#mis,#bmenu) button:not(.on){background:#e3eff6;color:#0c2233;border-color:#9cc0d4}
+body.light :is(.sheet,.pop>div,.ov>div) :is(.card,.mor){background:#eaf3f8;border-color:#b9d3e2}
+body.light :is(.sheet,.pop>div) .row2{border-top-color:#cfe1eb}body.light #mis li.ok{color:#17784a}body.light .builds button .bd{color:#4a6577}
+body.light #scTxt{background:#fff}body.light .pop .res td:last-child,body.light .sheet .res td:last-child{color:#0c2233}body.light .lb td{border-top-color:#cfe1eb}body.light .lb tr.me td{color:#a06a00}
+/* high contrast */
+body.hc{--ink:#fff;--dim:#e0eef5;--line:#ffffff;--acc:#4ff5ee}
+body.hc :is(.sheet,.pop>div,.ov>div,#mis,#bmenu,.chip,.ebox,#toast){background:#000!important;border:2px solid #fff!important;color:#fff}
+body.hc button:not(.on){background:#000;border:2px solid #fff;color:#fff}body.hc :is(p,li,small){color:#fff!important}
+body.hc.light :is(.sheet,.pop>div,.ov>div,#mis,#bmenu){background:#fff!important;border-color:#000!important;color:#000}body.hc.light :is(.sheet,.pop>div,.ov>div,#mis,#bmenu) :is(p,li,small,b,h2,h3){color:#000!important}body.hc.light :is(.sheet,.pop>div,.ov>div,#mis,#bmenu) button:not(.on){background:#fff;color:#000;border-color:#000}
+/* bigger text */
+body.big :is(.hud,.sheet,.pop>div,.ov>div,#mis,.dock,#toast,#bBonus){zoom:1.15}body.big #splash :is(.t2,.mcard){zoom:1.12}
+@media(max-width:600px){body.big :is(.hud,.dock){zoom:1.06}}body.big #setp>div{max-height:76vh}
+/* left-handed */
+body.left .cam{right:auto;left:10px}body.left .tools,body.left #bbar{flex-direction:row-reverse}body.left #mis{left:auto;right:10px}body.left .sheet{right:auto;left:10px}
+@media(max-width:600px){body.left #mis{right:8px;left:auto}}
+/* colour-blind */
+body.cb{--bad:#ff8c1a;--warn:#ffd23f;--acc:#4ea3ff}
+body.cb .chip.low small::before{content:"⚠ "}body.cb #log li.good::before{content:"✓ "}body.cb #log li.bad::before{content:"✕ "}body.cb #log li.warn::before{content:"⚠ "}
+body.cb #toast.good::before{content:"✓ "}body.cb #toast.bad::before{content:"✕ "}body.cb #toast.warn::before{content:"⚠ "}
+body.cb #mis li.ok{color:#9fd0ff}body.cb #mis li.ok i{background:#4ea3ff;border-color:#4ea3ff}
+/* reduced motion */
+body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
+
+#bEv{position:relative}#evDot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ff5a8a;box-shadow:0 0 6px #ff5a8a}#evDot[hidden]{display:none}
+.lgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 10px}.lday{border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;background:rgba(3,16,28,.6)}
+.lday b{display:block;font-size:12px}.lday span{display:block;font-size:17px;margin:2px 0}.lday.got{opacity:.5}.lday.now{border:2px solid var(--acc);box-shadow:0 0 10px rgba(63,208,201,.5)}
+.medal{display:inline-block;width:20px;height:20px;border-radius:50%;text-align:center;font:800 11px/20px Barlow,sans-serif;color:#2a1a00;margin-right:4px}.m1{background:linear-gradient(#f3c68a,#b87333)}.m2{background:linear-gradient(#f4f7f9,#9aa7b1)}.m3{background:linear-gradient(#fff3a6,#e0a800)}
+.pbar{height:8px;border-radius:5px;background:#0f2a40;overflow:hidden;margin:6px 0 4px;position:relative}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#3fd0c9,#ffd23f)}
+.dmods{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.dmods span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:rgba(63,208,201,.1)}
+body.light .lday{background:#eef5f9}.evh{margin:4px 0 2px;font:700 18px "Barlow Condensed",sans-serif}
+
+#cmdr{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:2px solid var(--acc);background:#0a2236;flex:none;margin-right:-2px}#cmdr svg{display:block;width:100%;height:100%}
+.row:first-child{justify-content:flex-start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:52vh;overflow:auto;margin:6px 0}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;min-height:0;font-size:12px;line-height:1.2}.pcard svg{width:58px;height:58px;border-radius:50%}
+.pcard.lock{opacity:.55}.pcard.lock svg{filter:grayscale(1) brightness(.6)}.pcard.cur{border:2px solid var(--acc)}.pcard small{color:var(--dim);font-size:10.5px}
+.stier{display:grid;grid-template-columns:42px 1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:12.5px}.stier.reach b.tn{color:var(--acc)}
+.stier>div{display:flex;justify-content:space-between;align-items:center;gap:4px;background:rgba(3,16,28,.5);border:1px solid var(--line);border-radius:8px;padding:4px 6px;min-height:34px}.stier>div.pr{border-color:#7a5aa8;background:rgba(122,90,168,.15)}
+.stier button{min-height:26px;padding:1px 8px;font-size:12px}.stier .ok{color:#8fe3b0;font-size:12px}.slist2{max-height:44vh;overflow:auto}
+.evcard{border:1px solid #e0a800;background:linear-gradient(90deg,rgba(224,168,0,.15),rgba(63,208,201,.08));border-radius:12px;padding:8px 10px;margin:4px 0 10px}
+body.light .stier>div{background:#eef5f9}
+
+.mn.boss{border-color:#ff5a5a!important;box-shadow:0 0 0 2px #5a1010,0 0 18px rgba(255,60,60,.55),inset 0 0 10px rgba(0,0,0,.8)}.mn.boss::before{content:'☠'!important;color:#ff8a8a!important;text-shadow:0 0 6px rgba(255,60,60,.9)!important}
+.mst{position:absolute;z-index:2;transform:translateX(-50%);font-size:11px;color:#ffd23f;letter-spacing:1px;text-shadow:0 0 4px #000;pointer-events:none;white-space:nowrap}.mst i{font-style:normal;color:rgba(255,255,255,.25)}
+.chest{position:absolute;z-index:2;transform:translate(-50%,-50%);width:38px;height:34px;min-height:0;padding:0;font-size:22px;border-radius:10px;background:rgba(40,24,6,.85);border:2px solid #8a6a2a;filter:grayscale(.7) brightness(.7)}
+.chest.ready{filter:none;border-color:#ffd23f;box-shadow:0 0 14px rgba(255,210,63,.8);animation:mbob 1.4s ease-in-out infinite}.chest.open{filter:grayscale(1) brightness(.5);opacity:.6}
+.stars{font-size:30px;color:#ffd23f;letter-spacing:4px;margin:0 0 2px;text-shadow:0 0 10px rgba(255,210,63,.6)}.stars span{color:rgba(255,255,255,.18);text-shadow:none}
+.chestbig{font-size:54px;text-align:center;margin:4px 0}.chestbig.open{animation:pulse 1s ease-in-out 2}
 </style>
 </head>
 <body>
 <canvas id="sea" aria-label="Station cutaway and surrounding ocean. Drag to move, scroll or pinch to zoom."></canvas>
-<div id="aud"><button id="bMus" aria-label="Music on" title="Music">🎵</button><button id="bSnd" aria-label="Sound on" title="Sound effects">🔊</button><button id="bMenu" aria-label="Main menu" title="Main menu" hidden>☰</button></div>
+<div id="aud"><button id="bMus" aria-label="Music on" title="Music">🎵</button><button id="bSnd" aria-label="Sound on" title="Sound effects">🔊</button><button id="bSet" aria-label="Settings" title="Settings">⚙</button><button id="bMenu" aria-label="Main menu" title="Main menu" hidden>☰</button></div>
+<div class="pop" id="setp" hidden><div class="setbox"><div class="k">Fathom: Deep Station</div><h2>Settings <button id="setX" class="setx">Close</button></h2>
+<div class="srow"><b>Menu theme</b><div class="seg" data-set="theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div><small>Auto follows your phone or computer.</small></div>
+<div class="srow"><b>Reduce motion</b><div class="seg" data-set="rm"><button data-v="auto">Auto</button><button data-v="on">On</button><button data-v="off">Off</button></div><small>Auto follows your phone's setting. On stops flashing, camera glides and shooting stars.</small></div>
+<div class="srow"><b>Layout</b><div class="seg" data-set="left"><button data-v="0">Right-handed</button><button data-v="1">Left-handed</button></div><small>Left-handed moves the zoom buttons and toolbar to the left.</small></div>
+<div class="srow"><b>Colour-blind symbols</b><div class="seg" data-set="cb"><button data-v="0">Off</button><button data-v="1">On</button></div><small>Adds ✓ ⚠ ✕ symbols to colour-coded alerts, leaks and log entries, and uses blue/orange instead of green/red.</small></div>
+<div class="srow"><b>Text size</b><div class="seg" data-set="big"><button data-v="0">Normal</button><button data-v="1">Bigger</button></div></div>
+<div class="srow"><b>High contrast</b><div class="seg" data-set="hc"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+<div class="srow"><b>Move to a new phone</b><small>Copy your save code, then paste it into Fathom on the new device. It works offline, no account needed.</small><div class="sbtns"><button id="scCopy">Copy save code</button><button id="scLoad">Load a save code</button></div><textarea id="scTxt" rows="3" placeholder="Paste a save code here" hidden></textarea><div id="scMsg" class="sub"></div></div>
+</div></div>
 <button id="bBonus" hidden>🎁 Bonus game</button>
 <div class="hud">
   <div class="row">
-    <h1 id="stName" role="button" tabindex="0" title="Rename the station">Deep <span>Station</span> <small>✎</small></h1>
+    <button id="cmdr" aria-label="Commander portrait" title="Commander portrait"></button><h1 id="stName" role="button" tabindex="0" title="Rename the station">Deep <span>Station</span> <small>✎</small></h1>
   <div class="env" id="env"><div class="ebox" title="Time of day"><span id="eClk">☀ 12:00</span><div class="dbar"><i id="eMk"></i></div></div><div class="ebox" title="Wind"><canvas id="eSock" width="68" height="44"></canvas><span><b id="eWk">Wind 0 kn</b><small id="eWd">Calm</small></span><span class="arr" id="eArr">➤</span></div></div>
     <div class="speed" id="speed">
       <button data-s="0">Pause</button><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button id="restart">Restart</button>
@@ -202,6 +268,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
     <button id="bMap">Missions</button>
     <button id="bCrew">Crew</button>
     <button id="bTech">Research</button>
+    <button id="bEv">🗓 Events<i id="evDot" hidden></i></button>
     <button id="bAw">Achievements</button>
     <button id="bLog">Log</button>
     <button id="bMove">Move room</button>
@@ -217,6 +284,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 <section class="sheet" id="sTech" hidden><h2>Research <button data-close>Close</button></h2><p class="sub">Permanent upgrades for the whole station. Each has 5 levels.</p><div id="techl"></div></section>
 <section class="sheet" id="sAw" hidden><h2>Achievements <button data-close>Close</button></h2><div id="awl"></div></section>
 <section class="sheet" id="sRoom" hidden><h2><span id="roomh">Room</span> <button data-close>Close</button></h2><div id="rooml"></div></section>
+<section class="sheet" id="sEv" hidden><h2>Events <button data-close>Close</button></h2><div class="stabs" id="evTabs"></div><div id="evl"></div></section>
 <section class="sheet" id="sLog" hidden><h2>Station log <button data-close>Close</button></h2><ul id="log"></ul></section>
 <div id="splash" role="button" tabindex="0" aria-label="Tap to play">
   <div class="t1">Fathom<span>:</span><br><span class="t1b">Deep Station</span></div>
@@ -227,9 +295,10 @@ h1{font-size:26px}h1 span{color:var(--acc)}
     <button class="mcard" data-mode="camp"><span class="mi">🧭</span><b>Campaign</b><small>The full game: missions, disasters, predators and a tight budget.</small></button>
     <button class="mcard" data-mode="zen"><span class="mi">🌊</span><b>Zen</b><small>Relax and build. No hull breaches or predators, and credits never run out.</small></button>
     <button class="mcard" data-mode="prac"><span class="mi">🎓</span><b>Practice</b><small>Every room unlocked, 5,000 credits, and nobody gets hurt. Try anything.</small></button>
+    <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.28.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.32.0</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -355,7 +424,7 @@ const MISSIONS=[
 ];
 const TOTALM=1000;
 const stv=k=>((G.stats||{})[k]||0)-((G.ms||{})[k]||0);
-const bump=(k,n=1)=>{if(!G||!G.stats)return;G.stats[k]=(G.stats[k]||0)+n};
+const bump=(k,n=1)=>{if(!G||!G.stats)return;G.stats[k]=(G.stats[k]||0)+n;try{weeklyBump(k,n)}catch(e){}};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const GT=[
   [k=>3+Math.floor(k/30),n=>`Analyse ${n} samples in the lab`,n=>stv('samples')>=n],
@@ -383,13 +452,15 @@ const MA=['Silent','Cold','Deep','Hollow','Pale','Iron','Glass','Black','Driftin
 const MN=['Current','Lantern','Trench','Echo','Tide','Anchor','Reef','Signal','Shelf','Plume','Harbour','Vent','Swell','Beacon','Keel','Fathom'];
 const ZN=['Twilight reaches','Midnight drifts','Abyssal plain','Hadal deep'];
 const mcache={};
+const BOSSES=[{n:'the Gulper King',d:'A gulper eel the size of a sub has claimed the trench.'},{n:'the Pale Warden',d:'A ghost-white shark patrols the station at night.'},{n:'Ironjaw',d:'An ancient shark with a jaw scarred by old cables.'},{n:'the Lantern Mother',d:'A huge anglerfish lures crews with her light.'},{n:'Old Thresher',d:'A thresher shark that whips at the hull with its tail.'},{n:'the Hollow Tide',d:'Something vast moves in the dark below the lights.'},{n:'Glasswing',d:'A see-through ray as wide as a level.'},{n:'the Drowned Bell',d:'Sonar rings like a bell whenever it comes near.'}];
 function getMission(i){
   if(i<MISSIONS.length)return MISSIONS[i];if(i>=TOTALM)return null;if(mcache[i])return mcache[i];
   const r=rng(i*7919+13),k=i-MISSIONS.length,a=Math.floor(r()*GT.length);let b=Math.floor(r()*GT.length);if(b===a)b=(a+1+Math.floor(r()*(GT.length-1)))%GT.length;
   const mk=j=>{const T=GT[j],n=T[0](k);return [T[1](n),()=>T[2](n)]};
   const ms=(i+1)%25===0,goals=[mk(a),mk(b)];if(ms){let c=(b+1)%GT.length;if(c===a)c=(c+1)%GT.length;goals.push(mk(c))}
-  const m={n:(ms?'Milestone: ':'')+'Operation '+MA[Math.floor(r()*MA.length)]+' '+MN[Math.floor(r()*MN.length)],d:ms?`A big push for the ${ZN[Math.min(3,Math.floor(i/250))]} chapter.`:'Station command has a new set of orders.',
-    goals,reward:Math.round((50+k*4)*(ms?3:1)/5)*5,unlock:[],opens:'',ms};
+  const bn=ms?BOSSES[(Math.floor((i+1)/25)-1)%BOSSES.length]:null;if(ms)goals.push([`Drive off ${bn.n} 3 times (it attacks every so often)`,()=>G.bossFor===i&&(G.bossHits||0)>=3]);
+  const m={n:ms?'Boss: '+bn.n:'Operation '+MA[Math.floor(r()*MA.length)]+' '+MN[Math.floor(r()*MN.length)],d:ms?`${bn.d} A boss of the ${ZN[Math.min(3,Math.floor(i/250))]} chapter: big rewards if you beat it.`:'Station command has a new set of orders.',
+    goals,reward:Math.round((50+k*4)*(ms?5:1)/5)*5,unlock:[],opens:'',ms,boss:bn};
   return mcache[i]=m;
 }
 const snapMs=()=>{G.ms={...G.stats,awt:G.aw.size+techDone()}};
@@ -434,15 +505,22 @@ function renderMission(){
   const html=`<h3><span>${m.n}</span><small>Mission ${G.mi+1} of ${TOTALM}</small></h3><ul>${m.goals.map(([g,f],gi)=>`<li class="${f()?'ok':''}"><i>${f()?'✓':''}</i><span>${g}<button class="tmm" data-g="${gi}">Tell me more</button></span></li>`).join('')}</ul><div class="rw">${m.reward?`Reward: ${m.reward} credits. `:''}${m.opens?`Unlocks ${m.opens}.`:'Complete it to move on.'} <a href="#" id="misMap">Mission map</a></div>`;
   if(el._h!==html){el.innerHTML=html;el._h=html}
 }
+const parOf=i=>{const m=getMission(i);return 90+20*(m?m.goals.length:2)+Math.min(200,i*4)};
+function starsFor(i,took){const par=parOf(i);return took<=par*.5?3:took<=par?2:1}
+function bossTick(){const m=getMission(G.mi);if(!m||!m.boss||G.over)return;if(G.bossFor!==G.mi){G.bossFor=G.mi;G.bossHits=0;G.bossNext=G.tick+20}
+  if((G.bossHits||0)>=3||G.tick<G.bossNext||!$('pop').hidden)return;G.bossNext=G.tick+40;const B=m.boss,nm=B.n.charAt(0).toUpperCase()+B.n.slice(1);startVis('circ');const v=visOf('circ');if(v)v.boss=1;sfx('bad');
+  popup({k:`Boss attack · ${(G.bossHits||0)}/3 driven off`,h:nm,body:`<p>${B.d} It is circling the station right now.</p>`,choices:[{l:'Floodlights (−25 power)',f:()=>{G.power=Math.max(0,G.power-25);flashT=visT;const v=visOf('circ');if(v){v.st='flee';v.delay=1.2;v.hit=visT}G.bossHits=(G.bossHits||0)+1;log(`${nm} recoiled from the light! Driven off ${G.bossHits} of 3.`,'good')}},
+    {l:'Shock the hull (−35 power)',f:()=>{G.power=Math.max(0,G.power-35);shockT=visT;const v=visOf('circ');if(v){v.st='flee';v.delay=1.3;v.hit=visT}G.bossHits=(G.bossHits||0)+1;log(`The shock stung ${B.n}! Driven off ${G.bossHits} of 3.`,'good')}},
+    {l:'Brace and wait',f:()=>{const v=visOf('circ');const R=rooms().filter(m=>!m.leak&&m.t!=='ops');if(v&&R.length&&G.mode!=='zen'){v.st='ram';v.room=R[rnd(R.length)]}else if(v){v.st='flee';v.delay=2}log(`${nm} is still out there.`,'warn')}}]})}
 function checkMission(){
-  const m=getMission(G.mi);if(!m||G.over)return;
-  if(!m.goals.every(([,f])=>f()))return;
-  cr('Mission rewards',m.reward);m.unlock.forEach(t=>G.locked.delete(t));G.mi++;snapMs();sfx('good');
-  const pe=((G.mi%10===0?5:1)+(G.mi<=5?1:0))*pearlK();G.pearls=(G.pearls||0)+pe;
+  const m=getMission(G.mi);if(!m||G.over)return;if(G.mStart==null)G.mStart=G.tick;
+  if(!m.goals.every(([,f])=>f()))return;const took=G.tick-G.mStart,stn=starsFor(G.mi,took);G.stars=G.stars||{};G.stars[G.mi]=Math.max(G.stars[G.mi]||0,stn);G.mStart=G.tick+1;
+  cr('Mission rewards',m.reward*(dmod('bounty')?2:1));m.unlock.forEach(t=>G.locked.delete(t));G.mi++;seasonXP(60);fxEvent('mission',{index:G.mi,mode:G.mode,score:runScore()});snapMs();sfx('good');
+  const pe=((G.mi%10===0?5:1)+(G.mi<=5?1:0)+(stn===3?1:0)+(m.boss?10:0))*pearlK();G.pearls=(G.pearls||0)+pe;if(m.boss){vis=vis.filter(v=>v.k!=='circ');vis.push({k:'party',T:0,D:8})}
   log(`Mission complete: ${m.n}. +${m.reward} credits, +${pe} Pearls.`,'good');ui();
   const nx=getMission(G.mi);
   if(!nx){popup({k:'All missions complete',h:'Station legend',body:'<p>You finished all 1,000 missions. The trench is yours.</p>',btn:'Keep playing'});return}
-  popup({k:`Mission ${G.mi} of ${TOTALM} complete`,h:m.n,body:`<p>+${m.reward} credits and <i class="prl"></i> +${pe} Pearls.${m.opens?` You unlocked ${m.opens}.`:''}</p><p><b>Next: ${nx.n}.</b> ${nx.d}</p><ul>${nx.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul>`,btn:'Start next mission'});
+  popup({k:`Mission ${G.mi} of ${TOTALM} complete`,h:m.n,body:`<p class="stars">${'★'.repeat(stn)}<span>${'★'.repeat(3-stn)}</span></p><p class="sub">Done in ${took} minutes (par ${parOf(G.mi-1)}). ${stn===3?'Three stars: +1 bonus Pearl!':stn===2?`Finish within ${Math.floor(parOf(G.mi-1)*.5)} minutes for 3 stars.`:`Finish within ${parOf(G.mi-1)} minutes for 2 stars.`}</p>${G.mi%10===0?'<p>🧰 A <b>treasure chest</b> is waiting on the mission map!</p>':''}<p>+${m.reward} credits and <i class="prl"></i> +${pe} Pearls.${m.opens?` You unlocked ${m.opens}.`:''}</p><p><b>Next: ${nx.n}.</b> ${nx.d}</p><ul>${nx.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul>`,btn:'Start next mission'});
 }
 // ---------- mission map ----------
 const MSTEP=74;let mapBuilt=false;
@@ -454,13 +532,16 @@ function buildMap(){
     if(i%250===0)html+=`<div class="mz" style="top:${y-(i?60:92)}px">${ZN[i/250]}<small>Missions ${i+1} to ${i+250}</small></div>`;
     if(i%5===0)html+=`<div class="mdep" style="top:${y}px">${Math.round(200+i*12.8).toLocaleString()} m</div>`;
     const ms=i<MISSIONS.length||(i+1)%25===0;
-    html+=`<button class="mn${ms?' big':''}" data-m="${i}" style="top:${y}px;left:${mapX(i)}%">${i+1}</button>`}
+    const bos=i>=MISSIONS.length&&(i+1)%25===0;html+=`<button class="mn${ms?' big':''}${bos?' boss':''}" data-m="${i}" style="top:${y}px;left:${mapX(i)}%">${i+1}</button><span class="mst" data-s="${i}" style="top:${y+24}px;left:${mapX(i)}%"></span>`;
+    if((i+1)%10===0)html+=`<button class="chest" data-ch="${i+1}" style="top:${y+MSTEP/2}px;left:${mapX(i)+(mapX(i)>50?-22:22)}%" aria-label="Treasure chest">🧰</button>`}
   wrap.innerHTML=`<canvas id="mapBg"></canvas><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" style="height:${h}px"><polyline points="${pts}" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="9" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#3a4a58" stroke-width="5" vector-effect="non-scaling-stroke"/><polyline id="mapDone" points="" fill="none" stroke="#3fd0c9" stroke-width="4" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px #3fd0c9)"/><polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.2" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/></svg>`+html+`<svg class="msub" id="mapSub2" viewBox="0 0 46 26"><ellipse cx="22" cy="14" rx="15" ry="8.5" fill="#ffc21f" stroke="#8a5a0c"/><rect x="17" y="2" width="10" height="6" rx="2" fill="#e8a817"/><circle cx="28" cy="14" r="4.5" fill="#bff3ff" stroke="#167aa0"/><path d="M7 14 L1 8 L2 14 L1 20 Z" fill="#d98f12"/><path d="M36 11 L46 4 L46 24 L36 17 Z" fill="rgba(255,245,200,.45)"/></svg>`;
   mapBuilt=true;
 }
 function openMap(){if(!mapBuilt)buildMap();$('mapv').hidden=false;
-  for(const b of $('mapIn').querySelectorAll('.mn')){const i=+b.dataset.m;b.className='mn'+(b.classList.contains('big')?' big':'')+(i<G.mi?' done':i===G.mi?' cur':' lock');b.textContent=i<G.mi?'✓':i+1}
-  $('mapSub').textContent=`${G.mi} of ${TOTALM} complete`;
+  G.stars=G.stars||{};G.chests=G.chests||[];for(const e of $('mapIn').querySelectorAll('.mst')){const i=+e.dataset.s,n=G.stars[i]||0;e.innerHTML=i<G.mi&&n?'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`:''}
+  for(const c of $('mapIn').querySelectorAll('.chest')){const n=+c.dataset.ch;c.className='chest'+(G.chests.includes(n)?' open':G.mi>=n?' ready':'')}
+  for(const b of $('mapIn').querySelectorAll('.mn')){const i=+b.dataset.m;b.className='mn'+(b.classList.contains('big')?' big':'')+(b.classList.contains('boss')?' boss':'')+(i<G.mi?' done':i===G.mi?' cur':' lock');b.textContent=i<G.mi?'✓':i+1}
+  $('mapSub').textContent=`${G.mi} of ${TOTALM} complete · ★ ${Object.values(G.stars).reduce((a,v)=>a+v,0)} of ${G.mi*3}`;
   {let d='';for(let i=0;i<=Math.min(G.mi,TOTALM-1);i++)d+=`${mapX(i)},${110+i*MSTEP} `;$('mapDone').setAttribute('points',d);const sb=$('mapSub2'),ci=Math.min(G.mi,TOTALM-1);sb.style.top=(110+ci*MSTEP)+'px';sb.style.left=mapX(ci)+'%'}
   const sc=$('mapSc');sc.scrollTop=Math.max(0,110+G.mi*MSTEP-sc.clientHeight/2);mapAnim()}
 // animated deep-sea backdrop for the mission map (procedural)
@@ -526,7 +607,7 @@ const SHARE_URL='https://fathom.modulefest.app/';
 const PARTYR=['hab','mess','galley','gym','aqua','ops'];
 const SUBALT=['teal','coral','lime','arctic','std'];
 const PAINTS={teal:{n:'Lagoon teal',c:['#a8fff4','#22c4b4','#0b5c55','#18998c','#1fb3a4'],pe:8},lime:{n:'Kelp green',c:['#e4ffb0','#8ed23a','#3d6a12','#6aa62a','#7fbf30'],pe:8},std:{n:'Standard yellow',c:['#ffe680','#ffc21f','#c27a0c','#d98f12','#e8a817'],pe:0},coral:{n:'Coral red',c:['#ffb0a0','#e8453a','#8f1f1a','#b8322a','#d44036'],pe:8},arctic:{n:'Arctic white',c:['#ffffff','#dfe8ee','#8fa2b0','#b8c6d0','#cfdbe3'],pe:8},abyss:{n:'Abyss black',c:['#5a6470','#2a3038','#0d1014','#1d2228','#3a424c'],pe:12},sunrise:{n:'Sunrise',c:['#ffd0f0','#ff7ab8','#7a2a8f','#c04aa0','#e060b0'],pe:-1}};
-const PACKS=[{id:'starter',n:'Starter bundle',p:'£2.99',pe:80,c:800,paint:'sunrise',once:1,tag:'One time only'},
+const PACKS=[{id:'noads',n:'Remove ads',p:'£2.99',once:1,noads:1,tag:'Forever'},{id:'starter',n:'Starter bundle',p:'£2.99',pe:80,c:800,paint:'sunrise',once:1,tag:'One time only'},
   {id:'p1',n:'Handful of Pearls',p:'£1.99',pe:60},{id:'p2',n:'Pouch of Pearls',p:'£4.49',pe:150,tag:'Popular'},{id:'p3',n:'Chest of Pearls',p:'£8.99',pe:340,tag:'+13% extra'},{id:'p4',n:'Treasure vault',p:'£17.99',pe:800,tag:'Best value'},
   {id:'c1',n:'Credit crate',p:'£0.99',c:500},{id:'c2',n:'Credit container',p:'£2.49',c:1500},{id:'c3',n:'Credit cargo ship',p:'£5.99',c:4000,tag:'Best value'}];
 const SPEND=[{id:'xch',n:'Exchange',d:'Turn 10 Pearls into 400 credits.',pe:10},
@@ -539,14 +620,29 @@ const PRL='<i class="prl"></i>';
 function openShop(tab){shopTab=tab||shopTab;const pe=G.pearls||0;
   const tabs=`<div class="stabs">${[['buy','Buy'],['spend','Spend Pearls'],['paint','Sub paint']].map(([k,l])=>`<button data-shop="tab:${k}" class="${shopTab===k?'on':''}">${l}</button>`).join('')}</div>`;
   let list='';
-  if(shopTab==='buy'){list=`<p class="demo">Prototype shop: no real payment is taken. Tapping a pack adds it so you can test the balance.</p>`+PACKS.filter(k=>!(k.once&&G.bought.includes(k.id))).map(k=>`<div class="row2 pk${k.id==='starter'?' star':''}"><span><b>${k.n}${k.tag?` <em class="tg">${k.tag}</em>`:''}</b><small>${[k.pe?`${PRL} ${k.pe} Pearls`:'',k.c?`${k.c.toLocaleString()} credits`:'',k.paint?`${PAINTS[k.paint].n} sub paint`:''].filter(Boolean).join(' + ')}</small></span><button class="on" data-shop="buy:${k.id}">${k.p}</button></div>`).join('')}
+  if(shopTab==='buy'){list=(canBuyNative()?'':`<p class="demo">Prototype shop: no real payment is taken. Tapping a pack adds it so you can test the balance.</p>`)+PACKS.filter(k=>!(k.once&&G.bought.includes(k.id))&&!(k.noads&&META.noads)&&!packHidden(k)).map(k=>`<div class="row2 pk${k.id==='starter'?' star':''}"><span><b>${k.n}${k.tag?` <em class="tg">${k.tag}</em>`:''}</b><small>${[k.pe?`${PRL} ${k.pe} Pearls`:'',k.c?`${k.c.toLocaleString()} credits`:'',k.paint?`${PAINTS[k.paint].n} sub paint`:'',k.noads?'No ads, ever, on this device (ads are switched off for now anyway)':''].filter(Boolean).join(' + ')}</small></span><button class="on" data-shop="buy:${k.id}">${priceOf(k.id,k.p)}</button></div>`).join('')}
   if(shopTab==='spend')list=SPEND.map(k=>{const ok=!k.ok||k.ok();return `<div class="row2"><span><b>${k.n}</b><small>${ok?k.d:k.no}</small></span><button data-shop="spend:${k.id}" ${!ok||pe<k.pe?'disabled':''}>${PRL} ${k.pe}</button></div>`}).join('')+`<p class="demo">Earn Pearls from awards (+2 each) and missions (+1, +5 every 10th).</p>`;
-  if(shopTab==='paint')list=Object.entries(PAINTS).map(([k,P])=>{const own=G.paints.includes(k),cur=G.paint===k;return `<div class="row2"><span><b><i class="sw" style="background:linear-gradient(${P.c[0]},${P.c[1]},${P.c[2]})"></i>${P.n}</b><small>${cur?'On your subs now.':own?'Owned.':P.pe<0?'Comes with the Starter bundle.':'Repaint every sub.'}</small></span>${cur?'<button disabled>Using</button>':own?`<button data-shop="paint:${k}">Use</button>`:P.pe<0?'':`<button data-shop="paint:${k}" ${pe<P.pe?'disabled':''}>${PRL} ${P.pe}</button>`}</div>`}).join('');
+  if(shopTab==='paint')list=Object.entries(PAINTS).map(([k,P])=>{const own=G.paints.includes(k),cur=G.paint===k;return `<div class="row2"><span><b><i class="sw" style="background:linear-gradient(${P.c[0]},${P.c[1]},${P.c[2]})"></i>${P.n}</b><small>${cur?'On your subs now.':own?'Owned.':P.pe===-2?'From the season track or a seasonal event.':P.pe<0?'Comes with the Starter bundle.':'Repaint every sub.'}</small></span>${cur?'<button disabled>Using</button>':own?`<button data-shop="paint:${k}">Use</button>`:P.pe<0?'':`<button data-shop="paint:${k}" ${pe<P.pe?'disabled':''}>${PRL} ${P.pe}</button>`}</div>`}).join('');
   popup({k:'Station shop',h:`Shop <span class="bal">${PRL} ${pe} Pearls · ${G.credits.toLocaleString()} credits</span>`,body:tabs+`<div class="slist">${list}</div>`,btn:'Close'})}
+// ---- purchases: demo grants on the web, real store purchases in the app (window.fathomNative.canBuy) ----
+const canBuyNative=()=>!!(window.fathomNative&&window.fathomNative.canBuy&&window.fathomNative.buy);
+let storeBusy=null;
+const storePrices=()=>{try{return (window.fathomNative&&window.fathomNative.prices&&window.fathomNative.prices())||{}}catch(e){return {}}};
+const priceOf=(id,fb)=>storePrices()[id]||fb;
+const packHidden=x=>{if(x.noads&&window.fathomNative&&window.fathomNative.available)return true;if(!canBuyNative())return false;const P=storePrices();return Object.keys(P).length>0&&!P[x.id]};
+function grantPack(id,info){info=info||{};if(id==='seasonpass'){const S=seasonState();if(S.pass)return;S.pass=true;metaSave();log(`Season Pass unlocked${info.demo?' (demo, no payment taken)':''}. Premium rewards are ready to claim.`,'good');sfx('good');fxEvent('purchase',{id,price:info.price||'£4.99',demo:!!info.demo});evDot();renderSheets();return}
+  const x=PACKS.find(q=>q.id===id);if(!x||!G)return;if(x.once&&G.bought.includes(x.id))return;const P=G.pearls||0;if(x.pe)G.pearls=P+x.pe;if(x.c)cr(info.demo?'Shop (demo)':'Shop',x.c);if(x.paint&&!G.paints.includes(x.paint))G.paints.push(x.paint);if(x.once)G.bought.push(x.id);if(x.noads){META.noads=1;metaSave();window.FATHOM_NOADS=true}
+  fxEvent('purchase',{id:x.id,price:info.price||x.p,demo:!!info.demo});log(`Shop: ${x.n} added${x.pe?`, +${x.pe} Pearls`:''}${x.c?`, +${x.c.toLocaleString()} credits`:''}.${info.demo?' (Demo, no payment taken.)':' Thank you!'}`,'good');sfx('good');vis.push({k:'party',T:0,D:4});saveGame();ui();if(!$('pop').hidden&&$('popc').querySelector('[data-shop]'))openShop()}
+async function storeBuy(id){if(storeBusy)return;storeBusy=id;for(const b of document.querySelectorAll(`[data-shop="buy:${id}"],[data-ev="pass"]`)){b.disabled=true;b.textContent='…'}
+  let r=null;try{r=await window.fathomNative.buy(id)}catch(e){r={ok:false,reason:e&&e.message||'The store did not respond.'}}storeBusy=null;
+  if(r&&r.ok)grantPack(id,{price:r.price,demo:false});else if(r&&!r.cancelled)log(`Purchase did not go through: ${r.reason||'please try again.'}`,'warn');
+  if(!$('pop').hidden&&$('popc').querySelector('[data-shop]'))openShop();renderSheets()}
+window.addEventListener('fathom:grant',e=>{const id=e.detail&&e.detail.id;if(id)grantPack(id,{demo:false,price:e.detail.price})});
+window.addEventListener('fathom:prices',()=>{if(G&&!$('pop').hidden&&$('popc').querySelector('[data-shop]'))openShop();renderSheets()});
 function shopAct(a,k){const P=G.pearls||0;
   if(a==='tab'){openShop(k);return}
-  if(a==='buy'){const x=PACKS.find(q=>q.id===k);if(!x)return;if(x.pe)G.pearls=P+x.pe;if(x.c)cr('Shop (demo)',x.c);if(x.paint&&!G.paints.includes(x.paint))G.paints.push(x.paint);if(x.once)G.bought.push(x.id);
-    log(`Shop: ${x.n} added${x.pe?`, +${x.pe} Pearls`:''}${x.c?`, +${x.c.toLocaleString()} credits`:''}. (Demo, no payment taken.)`,'good');sfx('good')}
+  if(a==='buy'){const x=PACKS.find(q=>q.id===k);if(!x)return;if(x.once&&G.bought.includes(x.id))return;
+    if(canBuyNative()){storeBuy(x.id);return}grantPack(x.id,{demo:true,price:x.p})}
   if(a==='spend'){const x=SPEND.find(q=>q.id===k);if(!x||P<x.pe||(x.ok&&!x.ok()))return;G.pearls=P-x.pe;sfx('good');
     if(k==='xch'){cr('Pearl exchange',400);log('Exchanged 10 Pearls for 400 credits.','good')}
     if(k==='rech'){for(const s of G.subs)if(s.st!=='lost')s.bat=subMax(s);log('All subs recharged to full.','good')}
@@ -711,7 +807,7 @@ const AW=[
   ['aquaA','Fish tank','Build the Aquarium lounge',()=>has('aqua')],
   ['partyA','Party animal','Throw a crew party',()=>((G.stats||{}).party||0)>=1],
   ['rich5k','Deep pockets','Hold 5,000 credits',()=>G.credits>=5000],
-  ['crew30','Full house','Have 30 crew',()=>crew()>=30],
+  ['crew30','Packed house','Have 30 crew',()=>crew()>=30],
   ['m25','Veteran','Complete 25 missions',()=>G.mi>=25],
   ['m100','Commander','Complete 100 missions',()=>G.mi>=100],
   ['arch','Architect','Build 25 different room types',()=>new Set(rooms().map(m=>m.t)).size>=25],
@@ -730,7 +826,7 @@ const AW=[
   ['tech3','Inventor','Finish 3 research projects',()=>techDone()>=3],
   ['dry','Dry feet','Go 300 minutes without a leak',()=>G.tick-(G.lastLeak||0)>=300]
 ];
-function checkAwards(){for(const [id,n,d,f] of AW)if(!G.aw.has(id)&&f()){G.aw.add(id);G.pearls=(G.pearls||0)+2*pearlK();log(`Achievement unlocked: ${n}! +${2*pearlK()} Pearls.`,'good');sfx('good')}}
+function checkAwards(){for(const [id,n,d,f] of AW)if(!G.aw.has(id)&&f()){G.aw.add(id);seasonXP(30);fxEvent('achievement',{id,name:n,mode:G.mode});G.pearls=(G.pearls||0)+2*pearlK();log(`Achievement unlocked: ${n}! +${2*pearlK()} Pearls.`,'good');sfx('good')}}
 // ---------- random events ----------
 const EVENTS=[
   {h:'Distress beacon',p:'A drifting research buoy is pinging out in the ocean grid (the flashing red marker). Recovering it could pay well, but the current there is strong.',ok:()=>!!beaconPlan(),
@@ -826,13 +922,196 @@ function stopMusic(){stopGenMusic();if(MF.cur){const a=MF.cur;mfFade(a,0,600,()=
 function setMusic(v){musicOn=v;try{localStorage.setItem('abyssal-music',v?'1':'0')}catch(e){}$('bMus').classList.toggle('off',!v);$('bMus').setAttribute('aria-label',v?'Music on':'Music off');if(v)startMusic();else stopMusic()}
 function setMute(v){muted=v;$('bSnd').classList.toggle('off',v);try{if(AC&&AC._storm&&v){AC._storm.gain.value=0;AC._surf.gain.value=0}}catch(e){}try{localStorage.setItem('abyssal-mute',v?'1':'0')}catch(e){}$('bSnd').textContent=v?'🔇':'🔊';$('bSnd').setAttribute('aria-label',v?'Sound off':'Sound on');if(v){if(amb)amb.gain.value=0;if(ambF)ambF.pause()}else audioOn()}
 // ---------- save / continue ----------
+// ---- settings (theme, motion, layout, accessibility) ----
+const SETK='abyssal-settings';let SET={theme:'dark',rm:'auto',left:'0',cb:'0',big:'0',hc:'0'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'))}catch(e){}
+let RM=false,CB=false;const mqRM=matchMedia('(prefers-reduced-motion: reduce)'),mqLight=matchMedia('(prefers-color-scheme: light)');
+function applySet(){const b=document.body;RM=SET.rm==='on'||(SET.rm==='auto'&&mqRM.matches);CB=SET.cb==='1';
+  b.classList.toggle('light',SET.theme==='light'||(SET.theme==='auto'&&mqLight.matches));b.classList.toggle('rm',RM);b.classList.toggle('left',SET.left==='1');b.classList.toggle('cb',CB);b.classList.toggle('big',SET.big==='1');b.classList.toggle('hc',SET.hc==='1');
+  for(const g of document.querySelectorAll('#setp .seg'))for(const x of g.children)x.classList.toggle('on',x.dataset.v===SET[g.dataset.set]);fxEvent('settings',{...SET})}
+mqRM.addEventListener&&mqRM.addEventListener('change',applySet);mqLight.addEventListener&&mqLight.addEventListener('change',applySet);
+// ---- one place for score / achievement / progress events (native Game Center / Play Games builds hook in here) ----
+// window.FathomHooks.on(fn) receives (type,data). Types: achievement, mission, score, daily, weekly, season, purchase, settings.
+const FXL=[];window.FathomHooks={on:f=>FXL.push(f),off:f=>{const i=FXL.indexOf(f);if(i>=0)FXL.splice(i,1)},state:()=>{try{return G?{achievements:[...G.aw],mode:G.mode,score:runScore(),mission:G.mi,over:!!G.over}:{}}catch(e){return {}}}};
+const nativeOn=()=>!!(window.fathomNative&&window.fathomNative.available);const nativeName=()=>(window.fathomNative&&window.fathomNative.serviceName)||'Game Center';
+async function nativeOpen(what){const N=window.fathomNative;if(!N||!N.available)return;try{let ok=true;if(N.isSignedIn&&!(await N.isSignedIn()))ok=N.signIn?await N.signIn():false;if(!ok){log(`Could not sign in to ${nativeName()}.`,'warn');return}if(what==='aw'&&N.showAchievements)N.showAchievements();else if(N.showLeaderboards)N.showLeaderboards(G?G.mode:'camp')}catch(e){log(`${nativeName()} is not available right now.`,'warn')}}
+function fxEvent(type,data){for(const f of FXL){try{f(type,data)}catch(e){}}try{window.dispatchEvent(new CustomEvent('fathom:'+type,{detail:data}))}catch(e){}
+  try{const msg=JSON.stringify({type,data});if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.fathom)window.webkit.messageHandlers.fathom.postMessage(msg);if(window.FathomNative&&window.FathomNative.postMessage)window.FathomNative.postMessage(msg)}catch(e){}}
+// ---- save code: move progress to a new phone without an account ----
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function zipB(u8,inflate){const st=new Blob([u8]).stream().pipeThrough(inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function makeSaveCode(){try{saveGame()}catch(e){}const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('abyssal')&&k!==SETK)o[k]=localStorage.getItem(k)}
+  const raw=new TextEncoder().encode(JSON.stringify({v:1,t:Date.now(),o}));if(typeof CompressionStream!=='undefined'){try{return 'FDS1z.'+b64u(await zipB(raw))}catch(e){}}return 'FDS1.'+b64u(raw)}
+const confirmLoad={armed:0};
+async function readSaveCode(code){code=(code||'').trim().replace(/\s+/g,'');const m=code.match(/^FDS1(z?)\.([A-Za-z0-9_-]+)$/);if(!m)throw new Error('That does not look like a Fathom save code.');
+  let u=ub64(m[2]);if(m[1])u=await zipB(u,true);const d=JSON.parse(new TextDecoder().decode(u));if(!d||d.v!==1||!d.o)throw new Error('That save code is damaged.');return d}
+// ---- meta progress across games (daily, weekly, login, season): stays on this device, works offline ----
+const MK='abyssal-meta';let META={};try{META=JSON.parse(localStorage.getItem(MK)||'{}')||{}}catch(e){META={}}
+const metaSave=()=>{try{localStorage.setItem(MK,JSON.stringify(META))}catch(e){}};
+const p2=n=>String(n).padStart(2,'0');const dayKey=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const dayNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};const keyOfNum=n=>{const d=new Date(n*864e5);return `${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`};
+const weekNo=(k=dayKey())=>Math.floor((dayNum(k)+3)/7);// weeks start on Monday
+const hashS=str=>{let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const RAND0=Math.random;
+function pearlsTo(n,why){if(G&&!G.over&&G.mode!=='daily'){G.pearls=(G.pearls||0)+n;return 'now'}
+  try{const raw=localStorage.getItem(STASH)||localStorage.getItem(SK);if(raw){const o=JSON.parse(raw);o.pearls=(o.pearls||0)+n;localStorage.setItem(localStorage.getItem(STASH)?STASH:SK,JSON.stringify(o));return 'saved'}}catch(e){}
+  META.bankP=(META.bankP||0)+n;metaSave();return 'bank'}
+function creditsTo(n){if(G&&!G.over&&G.mode!=='daily'){cr('Rewards',n);vis.push({k:'ftxt',x:HX1-120,y:DECK-30,txt:'+'+n,T:0});return true}META.bankC=(META.bankC||0)+n;metaSave();return false}
+function claimBank(){if(!G||G.mode==='daily')return;if(META.bankP){G.pearls=(G.pearls||0)+META.bankP;log(`${META.bankP} saved-up Pearls added.`,'good');META.bankP=0}if(META.bankC){cr('Rewards',META.bankC);log(`${META.bankC} saved-up reward credits added.`,'good');META.bankC=0}metaSave()}
+// daily login reward, 7-day streak
+const LOGINR=[{cr:100},{pe:1},{cr:200},{pe:2},{cr:300},{pe:3},{cr:500,pe:5}];
+const loginState=()=>{const L=META.login||{last:'',streak:0},today=dayKey(),y=keyOfNum(dayNum(today)-1);const can=L.last!==today;const next=can?(L.last===y?(L.streak%7)+1:1):L.streak;return {can,next,streak:L.streak,cont:L.last===y}};
+function claimLogin(){const S=loginState();if(!S.can)return;if(G&&G.mode==='daily'){log('Claim your daily reward back at your own station.','warn');return}
+  const r=LOGINR[S.next-1];META.login={last:dayKey(),streak:S.next};metaSave();if(r.cr)creditsTo(r.cr);if(r.pe)pearlsTo(r.pe);
+  seasonXP(40);log(`Daily reward, day ${S.next} of 7: ${[r.cr?r.cr+' credits':'',r.pe?r.pe+' Pearls':''].filter(Boolean).join(' and ')}.`,'good');sfx('good');fxEvent('daily',{kind:'login',streak:S.next});
+  if(G){vis=vis.filter(v=>v.k!=='party');vis.push({k:'party',T:0,D:5})}evDot();renderSheets();ui()}
+function loginHtml(){const S=loginState();return `<h3 class="evh">🎁 Daily reward</h3><p class="sub">Come back every day. Miss a day and the streak starts again from day 1.</p><div class="lgrid">${LOGINR.map((r,i)=>{const d=i+1,got=S.can?d<S.next:d<=S.streak&&S.cont!==undefined&&d<=S.next,now=S.can&&d===S.next;return `<div class="lday ${now?'now':''} ${(!S.can&&d<=S.streak)||(S.can&&d<S.next)?'got':''}"><b>Day ${d}</b><span>${r.pe&&r.cr?'💎':r.pe?'<i class="prl"></i>':'🪙'}</span>${r.cr?r.cr+' cr':''}${r.cr&&r.pe?'<br>':''}${r.pe?'+'+r.pe+' <i class="prl"></i>':''}</div>`}).join('')}</div>
+  ${S.can?`<button class="on" data-ev="claim">Claim day ${S.next} reward</button>`:`<p class="sub">Claimed today (day ${S.streak}). Next reward tomorrow.</p>`}`}
+// daily dive: same seeded station and rules for every player on the same date
+const STASH='abyssal-stash',DLEN=300;
+const DMODS=[{id:'shoe',n:'Shoestring',d:'Start with only 60 credits'},{id:'rich',n:'Investor day',d:'Start with 400 credits'},{id:'leaky',n:'Old rivets',d:'60% more hull breaches'},{id:'sturdy',n:'Fresh welds',d:'Half the hull breaches'},
+  {id:'bounty',n:'Bounty board',d:'Mission rewards are doubled'},{id:'calm',n:'Quiet waters',d:'No predators today'},{id:'cheap',n:'Flat-pack week',d:'Rooms cost 25% less'},{id:'lab',n:'Lab grant',d:'Start with a free Lab'}];
+function dailyInfo(k=dayKey()){const rr=mulberry(hashS('fathom-daily-'+k));const a=Math.floor(rr()*DMODS.length);let b=Math.floor(rr()*DMODS.length);const clash=(x,y)=>x===y||[x,y].sort().join()==='rich,shoe'||[x,y].sort().join()==='leaky,sturdy';let g=0;while(clash(a,b)&&g++<20)b=Math.floor(rr()*DMODS.length);return {k,seed:hashS('fathom-seed-'+k),mods:[DMODS[a],DMODS[b]]}}
+const dmod=id=>!!(G&&G.mode==='daily'&&G.dmods&&G.dmods.includes(id));
+function startDailySetup(){const D=dailyInfo();G.dday=D.k;G.dmods=D.mods.map(m=>m.id);if(dmod('shoe'))G.credits=60;if(dmod('rich'))G.credits=400;if(dmod('lab'))try{place(0,2,'bay');}catch(e){}
+  if(dmod('lab')){G.levels[1]=G.levels[1]||[null,null,null];place(1,1,'lab')}log(`Daily dive for ${D.k}: ${D.mods.map(m=>m.n+' ('+m.d.toLowerCase()+')').join(', ')}. ${DLEN} minutes on the clock.`,'good')}
+function dailyBoard(){const H=(META.daily&&META.daily.best)||{};return Object.entries(H).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14)}
+function stashForDaily(){try{if(G&&G.mode!=='daily'&&!G.over){saveGame();const s=localStorage.getItem(SK);if(s)localStorage.setItem(STASH,s)}}catch(e){}}
+function startDailyFromGame(){if(G&&G.mode==='daily')return;stashForDaily();for(const x of document.querySelectorAll('.sheet'))x.hidden=true;clearSave();sel=null;showSel();newGame('daily');ui();modeBadge();popResume=1;setSpeed(1);briefMission&&briefMission()}
+function endDaily(){if(G.over)return;G.over=true;setSpeed(0);const sc=runScore(),k=G.dday||dayKey();META.daily=META.daily||{best:{},streak:0,last:'',runs:{}};const D=META.daily;
+  const prev=D.best[k]||0,isBest=sc>prev;D.best[k]=Math.max(prev,sc);D.runs[k]=(D.runs[k]||0)+1;let newDay=false;
+  if(D.last!==k){newDay=true;D.streak=D.last===keyOfNum(dayNum(k)-1)?D.streak+1:1;D.last=k}const pe=newDay?Math.min(6,2+D.streak):0;metaSave();
+  Math.random=RAND0;fxEvent('daily',{kind:'challenge',board:'daily',date:k,score:sc,best:D.best[k],streak:D.streak});fxEvent('score',{board:'daily',date:k,mode:'daily',score:sc});
+  if(pe)pearlsTo(pe);{const G0=G;G.mode='camp';seasonXP(150);G0.mode='daily'}
+  tripResult('Daily dive complete',[['Date',k],['Score',sc.toLocaleString()],['Best today',(D.best[k]).toLocaleString()+(isBest&&prev?' (new best!)':'')],['Daily streak',D.streak+' day'+(D.streak>1?'s':'')],['Missions',G.mi],['Species',G.cat.size],...(pe?[['Reward',pe+' Pearls (added to your station)']]:[])],'good','Daily dive');
+  const o=$('pop')._o;if(o){o.btn='Back to my station';const ok=$('popc').querySelector('[data-p="ok"]');if(ok)ok.textContent='Back to my station';o.onOk=()=>{closePop();backFromDaily()}}evDot()}
+function backFromDaily(){Math.random=RAND0;let st=null;try{st=localStorage.getItem(STASH)}catch(e){}if(st){localStorage.setItem(SK,st);localStorage.removeItem(STASH)}else clearSave();
+  if(st&&loadGame()){G.over=false;popResume=1;setSpeed(1);modeBadge();renderCat&&renderCat();log('Back at your station.','good');ui()}else{newGame('camp');ui();briefMission()}}
+function dailyHtml(){const D=dailyInfo(),M2=META.daily||{best:{},streak:0,last:''},today=dayKey(),b=dailyBoard();
+  return `<h3 class="evh">📅 Daily dive · ${today}</h3><p class="sub">The same station, sea floor and rules for every player today. ${DLEN} minutes to score as high as you can. Your own station is kept safe while you play.</p><div class="dmods">${D.mods.map(m=>`<span><b>${m.n}</b>: ${m.d}</span>`).join('')}</div>
+  <p class="sub">Today's best: <b>${(M2.best[today]||0).toLocaleString()}</b> · Streak: <b>${M2.last===today||M2.last===keyOfNum(dayNum(today)-1)?M2.streak:0} day(s)</b>. Finishing your first dive each day pays 2+ Pearls (more with a streak).</p>
+  ${G&&G.mode==='daily'?`<p class="sub">You're in today's dive: ${Math.max(0,DLEN-G.tick)} minutes left.</p>`:`<button class="on" data-ev="daily">Start today's dive</button>`}
+  <h3 style="margin:10px 0 2px">🏆 Daily board</h3><p class="sub">Your best score each day on this device.</p><table class="lb"><tr><th>Date</th><th>Best</th></tr>${b.map(([k,v])=>`<tr class="${k===today?'me':''}"><td>${k}</td><td>${v.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="2">No dives yet. Today could be the first.</td></tr>'}</table>`}
+// weekly event with medals
+const WEEKLY=[{k:'ship',n:'Cargo rush',d:'Ship containers out on the supply ship',t:[10,25,50],ic:'📦'},{k:'dives',n:'Deep divers',d:'Finish airlock dive missions',t:[3,8,15],ic:'🤿'},{k:'trips',n:'Explorers week',d:'Send subs on expeditions',t:[4,10,20],ic:'🛥'},
+  {k:'built',n:'Construction week',d:'Build or upgrade rooms and subs',t:[8,20,40],ic:'🛠'},{k:'samples',n:'Sample week',d:'Analyse samples in the lab',t:[5,12,25],ic:'🔬'},{k:'events',n:'Crisis week',d:'Handle station events',t:[3,8,15],ic:'⚠'}];
+const MEDALN=['Bronze','Silver','Gold'],MEDALP=[2,4,8];
+function weekState(){const wk=weekNo();META.weekly=META.weekly||{wk,p:0,m:0,hist:[]};const W=META.weekly;if(W.wk!==wk){if(W.p>0)W.hist.unshift({wk:W.wk,th:W.th,p:W.p,m:W.m});W.hist=W.hist.slice(0,12);W.wk=wk;W.p=0;W.m=0}W.th=WEEKLY[((wk%WEEKLY.length)+WEEKLY.length)%WEEKLY.length].k;return W}
+const weekTheme=()=>WEEKLY.find(w=>w.k===weekState().th);
+function weeklyBump(k,n){if(!G||G.mode==='prac')return;const W=weekState();if(k!==W.th)return;W.p+=n;const T=weekTheme();
+  while(W.m<3&&W.p>=T.t[W.m]){const md=W.m;W.m++;const pe=MEDALP[md];META.medals=META.medals||[0,0,0];META.medals[md]++;pearlsTo(pe);seasonXP(100);log(`${['🥉','🥈','🥇'][md]} ${MEDALN[md]} medal in ${T.n}! +${pe} Pearls.`,'good');sfx('good');fxEvent('weekly',{week:W.wk,theme:T.k,medal:MEDALN[md].toLowerCase(),progress:W.p});vis.push({k:'party',T:0,D:4})}
+  metaSave()}
+function weeklyHtml(){const W=weekState(),T=weekTheme(),mx=T.t[2],now=new Date(),dl=7-((now.getDay()+6)%7);const md=META.medals||[0,0,0];
+  return `<h3 class="evh">${T.ic} Weekly event: ${T.n}</h3><p class="sub">${T.d}. Any mode except Practice counts. Ends in ${dl} day${dl>1?'s':''} (Sunday midnight).</p>
+  <div class="pbar"><i style="width:${Math.min(100,W.p/mx*100)}%"></i></div><p class="sub"><b>${W.p}</b> so far · ${T.t.map((v,i)=>`<span class="medal m${i+1}">${['B','S','G'][i]}</span>${v}${W.m>i?' ✓':''}`).join(' &nbsp; ')}</p>
+  <p class="sub">Medals pay ${MEDALP.join(', ')} Pearls. Your medal case: 🥇 ${md[2]} · 🥈 ${md[1]} · 🥉 ${md[0]}</p>
+  <h3 style="margin:10px 0 2px">🏆 Past weeks</h3><table class="lb"><tr><th>Week</th><th>Event</th><th>Score</th><th>Medal</th></tr>${(W.hist||[]).map(h=>{const t=WEEKLY.find(w=>w.k===h.th)||{n:h.th};return `<tr><td>${keyOfNum(h.wk*7-3)}</td><td>${t.n}</td><td>${h.p}</td><td>${h.m?['🥉','🥈','🥇'][h.m-1]:'–'}</td></tr>`}).join('')||'<tr><td colspan="4">Your past weeks will show here.</td></tr>'}</table>`}
+// ---- commander portraits (original drawn avatars) ----
+const PORTS=[{id:'chief',n:'Station chief',sk:'#c68863',hr:'short',hc:'#2b1a10',su:'#1f5f8a',bg:'#0d3550'},{id:'pilot',n:'Sub pilot',sk:'#8d5a3b',hr:'helmet',hc:'#ffc21f',su:'#c27a0c',bg:'#13405e'},
+ {id:'bio',n:'Marine biologist',sk:'#f1c7a8',hr:'long',hc:'#a0522d',su:'#2f8f7a',bg:'#0c3a44',acc:'glasses'},{id:'eng',n:'Engineer',sk:'#5c3a24',hr:'cap',hc:'#e06a2c',su:'#e06a2c',bg:'#3a2a1a'},
+ {id:'diver',n:'Diver',sk:'#d9a27c',hr:'mask',hc:'#22c4b4',su:'#173148',bg:'#06304c',u:{k:'aw',v:5,t:'Earn 5 achievements in one game'}},
+ {id:'sonar',n:'Sonar officer',sk:'#b07850',hr:'bun',hc:'#1a1a1a',su:'#3b4f6a',bg:'#132a3a',acc:'headset',u:{k:'mi',v:10,t:'Reach mission 10'}},
+ {id:'medic',n:'Station medic',sk:'#f0d0b8',hr:'short',hc:'#e8c070',su:'#e9edf0',bg:'#3a1420',acc:'cross',u:{k:'dstreak',v:3,t:'Play a 3-day Daily dive streak'}},
+ {id:'salt',n:'Old salt',sk:'#c99a74',hr:'beanie',hc:'#8f2a22',su:'#2b2f33',bg:'#1a2228',acc:'beard',u:{k:'mi',v:25,t:'Reach mission 25'}},
+ {id:'gold',n:'Gold medallist',sk:'#7a4a2e',hr:'short',hc:'#111',su:'#b8861f',bg:'#3a2a00',acc:'medal',u:{k:'gold',v:1,t:'Win a gold medal in a weekly event'}},
+ {id:'season',n:'Season captain',sk:'#e2b08c',hr:'cap',hc:'#3fd0c9',su:'#0b5c55',bg:'#073a38',u:{k:'cos',t:'Season track tier 20'}},
+ {id:'elite',n:'Elite captain',sk:'#9c6644',hr:'cap',hc:'#ffd23f',su:'#5a2a8f',bg:'#2a1050',acc:'medal',u:{k:'cos',t:'Season Pass tier 30'}},
+ {id:'frost',n:'Frost commander',sk:'#f1c7a8',hr:'santa',hc:'#d4202a',su:'#1f6b3a',bg:'#0a2a1a',acc:'beard',u:{k:'cos',t:'Festive Deep event (December)'}},
+ {id:'pumpkin',n:'Pumpkin skipper',sk:'#d9a27c',hr:'witch',hc:'#2b1a3a',su:'#e06a2c',bg:'#2a1206',u:{k:'cos',t:'Trench of Terror event (late October)'}},
+ {id:'heart',n:'Sweetheart diver',sk:'#8d5a3b',hr:'long',hc:'#2b1a10',su:'#e0457a',bg:'#3a0a20',acc:'heart',u:{k:'cos',t:'Deep Love event (February)'}},
+ {id:'sun',n:'Regatta captain',sk:'#c68863',hr:'sunhat',hc:'#f2d08a',su:'#2a8fbf',bg:'#0a3a5a',acc:'glasses',u:{k:'cos',t:'Summer Regatta event (July-August)'}}];
+function portSVG(P){const s=P.sk,h=P.hc;let hair='',top='',acc='';
+  if(P.hr==='short')hair=`<path d="M30 40 Q30 22 50 21 Q70 22 70 40 Q66 31 50 30 Q36 30 30 40Z" fill="${h}"/>`;
+  if(P.hr==='long')hair=`<path d="M28 44 Q27 20 50 19 Q73 20 72 44 L74 70 Q66 64 66 46 Q60 32 50 31 Q40 32 34 46 Q34 64 26 70Z" fill="${h}"/>`;
+  if(P.hr==='bun')hair=`<circle cx="50" cy="17" r="8" fill="${h}"/><path d="M30 40 Q30 22 50 22 Q70 22 70 40 Q64 30 50 30 Q36 30 30 40Z" fill="${h}"/>`;
+  if(P.hr==='cap')top=`<path d="M29 36 Q30 18 50 18 Q70 18 71 36Z" fill="${h}"/><rect x="44" y="24" width="12" height="6" rx="2" fill="#fff" opacity=".8"/><path d="M60 35 Q76 35 80 39 L60 39Z" fill="${h}"/>`;
+  if(P.hr==='beanie')top=`<path d="M29 38 Q29 16 50 16 Q71 16 71 38Z" fill="${h}"/><rect x="28" y="34" width="44" height="7" rx="3" fill="${h}" stroke="#000" stroke-opacity=".2"/><circle cx="50" cy="14" r="4" fill="#eee"/>`;
+  if(P.hr==='helmet')top=`<path d="M25 44 Q24 14 50 13 Q76 14 75 44 L70 44 Q70 26 50 25 Q30 26 30 44Z" fill="${h}"/><circle cx="50" cy="19" r="3.5" fill="#fff9c4"/>`;
+  if(P.hr==='mask')top=`<path d="M28 38 Q30 21 50 21 Q70 21 72 38Z" fill="#173148"/><rect x="31" y="36" width="38" height="14" rx="7" fill="${h}" opacity=".85" stroke="#0b2a3a" stroke-width="2"/><path d="M70 48 Q80 52 76 66" stroke="#ffd23f" stroke-width="3" fill="none"/>`;
+  if(P.hr==='santa')top=`<path d="M28 36 Q34 12 58 14 Q74 18 78 34 L70 30 Q60 22 50 24 Q36 26 28 36Z" fill="${h}"/><rect x="26" y="32" width="48" height="8" rx="4" fill="#fff"/><circle cx="79" cy="35" r="5" fill="#fff"/>`;
+  if(P.hr==='witch')top=`<path d="M22 36 L78 36 L72 32 L56 30 L52 4 L40 30 L28 32Z" fill="${h}"/><rect x="38" y="29" width="22" height="4" fill="#e06a2c"/>`;
+  if(P.hr==='sunhat')top=`<ellipse cx="50" cy="33" rx="30" ry="7" fill="${h}"/><path d="M34 33 Q35 18 50 18 Q65 18 66 33Z" fill="${h}"/><rect x="35" y="28" width="30" height="4" fill="#e0457a"/>`;
+  if(P.acc==='glasses')acc=`<g fill="none" stroke="#1a1a1a" stroke-width="2"><circle cx="42" cy="44" r="5"/><circle cx="58" cy="44" r="5"/><path d="M47 44 L53 44"/></g>`;
+  if(P.acc==='beard')acc=`<path d="M35 50 Q36 66 50 68 Q64 66 65 50 Q60 58 50 58 Q40 58 35 50Z" fill="${P.hr==='santa'?'#fff':'#6b5a4a'}"/>`;
+  if(P.acc==='headset')acc=`<path d="M30 44 Q30 22 50 22 Q70 22 70 44" stroke="#333" stroke-width="3" fill="none"/><rect x="26" y="40" width="6" height="10" rx="2" fill="#333"/><rect x="68" y="40" width="6" height="10" rx="2" fill="#333"/><path d="M70 50 Q66 58 56 57" stroke="#333" stroke-width="2" fill="none"/>`;
+  if(P.acc==='cross')acc=`<rect x="44" y="76" width="12" height="4" fill="#d4202a"/><rect x="48" y="72" width="4" height="12" fill="#d4202a"/>`;
+  if(P.acc==='medal')acc=`<path d="M44 66 L50 78 L56 66" stroke="#2a5878" stroke-width="3" fill="none"/><circle cx="50" cy="82" r="5" fill="#ffd23f" stroke="#a06a00"/>`;
+  if(P.acc==='heart')acc=`<path d="M62 80 q4 -6 8 0 q4 -6 8 0 q0 6 -8 11 q-8 -5 -8 -11z" fill="#ff5a8a"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="${P.bg}"/><path d="M14 100 Q16 70 50 68 Q84 70 86 100Z" fill="${P.su}"/><path d="M42 62 L50 72 L58 62Z" fill="#fff" opacity=".25"/><rect x="44" y="54" width="12" height="12" fill="${s}"/>${P.hr==='long'?hair:''}<ellipse cx="50" cy="44" rx="19" ry="21" fill="${s}"/><circle cx="43" cy="44" r="2" fill="#1a1a1a"/><circle cx="57" cy="44" r="2" fill="#1a1a1a"/><path d="M44 53 Q50 57 56 53" stroke="#5a2a1a" stroke-width="1.6" fill="none"/>${P.hr!=='long'?hair:''}${top}${acc}</svg>`}
+const cosHas=(k,id)=>!!(META.cos&&META.cos[k]&&META.cos[k].includes(id));
+function cosAdd(k,id){META.cos=META.cos||{};META.cos[k]=META.cos[k]||[];if(!META.cos[k].includes(id)){META.cos[k].push(id);metaSave();return true}return false}
+function portOk(P){const u=P.u;if(!u)return true;if(cosHas('port',P.id))return true;if(u.k==='aw')return (META.awBest||0)>=u.v;if(u.k==='mi')return (META.miBest||0)>=u.v;if(u.k==='gold')return ((META.medals||[])[2]||0)>=u.v;if(u.k==='dstreak')return ((META.daily||{}).streak||0)>=u.v;return false}
+function showPort(){const P=PORTS.find(x=>x.id===META.port)||PORTS[0];const b=$('cmdr');if(b){b.innerHTML=portSVG(P);b.title='Commander: '+P.n}}
+function openPorts(){const cur=META.port||'chief';popup({k:'Your commander',h:'Commander portrait',body:`<p>Pick the face of your station. Unlock more from achievements, missions, daily dives, medals, the season track and seasonal events.</p><div class="pgrid">${PORTS.map(P=>{const ok=portOk(P);return `<button class="pcard ${ok?'':'lock'} ${cur===P.id?'cur':''}" data-port="${P.id}" ${ok?'':'disabled'}>${portSVG(P)}<b>${P.n}</b><small>${ok?(cur===P.id?'In use':'Tap to use'):'🔒 '+P.u.t}</small></button>`}).join('')}</div>`,btn:'Done'})}
+// ---- monthly season track: 30 tiers earned by playing, optional premium pass (demo purchase) ----
+const SXP=150,STIERS=30,MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MPAINT=[['ice','Glacier',['#f0fbff','#9fdcf5','#2f6f8f','#6fb6d6','#8fcbe6']],['rose','Rose quartz',['#ffe0ea','#f28bb0','#8f2a55','#c95a85','#e07aa0']],['clover','Clover',['#e0ffd8','#5fc45a','#1f5a1a','#3f9a3a','#52b04c']],['blossom','Blossom',['#fff0f8','#f5b8d8','#a0507a','#d88ab0','#eaa4c6']],['meadow','Meadow',['#fbffd0','#c8d84a','#5a6a10','#9ab02a','#b0c43a']],['solstice','Solstice',['#fff6c0','#ffb02a','#8f4a00','#d97a10','#f0961a']],
+ ['reef','Reef',['#d8fff8','#2ad8c8','#0a5a6a','#18a8a8','#20c0b8']],['dusk','Sunset',['#ffe0c8','#ff7a4a','#7a2a1a','#c84a2a','#e8603a']],['harvest','Harvest',['#fff0c8','#d8a040','#6a3a10','#a87020','#c08a30']],['ember','Ember',['#ffd8b0','#e05a1a','#5a1a00','#a83a10','#c84a14']],['storm','Stormcloud',['#e8eef4','#7a8a9a','#2a3440','#4a5a6a','#62727f']],['holly','Holly',['#e8ffe8','#2a9a4a','#0a3a1a','#c8202a','#1f7a3a']]];
+for(const [k,n,c] of MPAINT)PAINTS[k]={n:n+' (season)',c,pe:-2};
+PAINTS.aurora={n:'Aurora (Season Pass)',c:['#e0fff0','#5affc0','#2a4a8f','#8a5aff','#40d0c0'],pe:-2};PAINTS.tinsel={n:'Tinsel (Festive Deep)',c:['#fff8d0','#ffd23f','#8f1a1a','#d4202a','#e8b020'],pe:-2};PAINTS.pumpkin={n:'Pumpkin (Trench of Terror)',c:['#ffe0b0','#ff8a1a','#3a1a0a','#c85a10','#e0700f'],pe:-2};PAINTS.beach={n:'Beach ball (Summer Regatta)',c:['#ffffff','#2a8fdf','#d4202a','#ffd23f','#f0f0f0'],pe:-2};
+const seasonId=()=>dayKey().slice(0,7);
+function seasonState(){const id=seasonId();if(!META.season||META.season.id!==id){META.season={id,xp:0,cf:[],cp:[],pass:false};metaSave()}return META.season}
+function seasonXP(n){if(!G||G.mode==='prac')return;const S=seasonState(),before=Math.floor(S.xp/SXP);S.xp+=n;const after=Math.floor(S.xp/SXP);if(after>before&&before<STIERS){log(`Season tier ${Math.min(STIERS,after)} reached! Claim it in Events, Season.`,'good');fxEvent('season',{season:S.id,tier:Math.min(STIERS,after),xp:S.xp});evDot()}if(n>=20)metaSave()}
+function sRew(t,prem){const mp=MPAINT[+seasonId().slice(5)-1];if(!prem){if(t===10)return {paint:mp[0],txt:`${mp[1]} sub paint`};if(t===20)return {port:'season',txt:'Season captain portrait'};if(t===30)return {pe:15,txt:'15 Pearls'};return t%2?{cr:100+t*20,txt:`${100+t*20} cr`}:{pe:1+Math.floor(t/10),txt:`${1+Math.floor(t/10)} Pearl${t<10?'':'s'}`}}
+  if(t===15)return {paint:'aurora',txt:'Aurora sub paint'};if(t===30)return {port:'elite',pe:20,txt:'Elite captain + 20 Pearls'};return t%5===0?{cr:400+t*20,txt:`${400+t*20} cr`}:{pe:2+Math.floor(t/8),txt:`${2+Math.floor(t/8)} Pearls`}}
+function grantRew(r){if(r.cr)creditsTo(r.cr);if(r.pe)pearlsTo(r.pe);if(r.paint){cosAdd('paint',r.paint);syncCos()}if(r.port)cosAdd('port',r.port);if(G)vis.push({k:'party',T:0,D:3})}
+function syncCos(){if(!G||!G.paints)return;for(const k of (META.cos&&META.cos.paint)||[])if(!G.paints.includes(k))G.paints.push(k)}
+function seasonClaimable(){const S=seasonState(),tr=Math.min(STIERS,Math.floor(S.xp/SXP));let n=0;for(let t=1;t<=tr;t++){if(!S.cf.includes(t))n++;if(S.pass&&!S.cp.includes(t))n++}return n}
+function seasonAct(a){const S=seasonState();if(G&&G.mode==='daily'&&a!=='pass'){log('Claim season rewards back at your own station.','warn');return}
+  if(a==='pass'){if(S.pass)return;if(canBuyNative()){storeBuy('seasonpass');return}grantPack('seasonpass',{demo:true,price:'£4.99'})}
+  else if(a==='event'){const E=activeEvent();if(E&&!(META.evGot||[]).includes(E.id+dayKey().slice(0,4))){META.evGot=(META.evGot||[]).concat(E.id+dayKey().slice(0,4));cosAdd('port',E.port);if(E.paint){cosAdd('paint',E.paint);syncCos()}if(E.pe)pearlsTo(E.pe);metaSave();log(`${E.n} gift collected: ${E.gift}.`,'good');sfx('good');if(G)vis.push({k:'party',T:0,D:5})}}
+  else{const [kind,ts]=a.split(':'),t=+ts,tr=Math.floor(S.xp/SXP);if(!(t>=1&&t<=Math.min(STIERS,tr)))return;const prem=kind==='sp',L=prem?S.cp:S.cf;if(L.includes(t)||(prem&&!S.pass))return;L.push(t);const r=sRew(t,prem);grantRew(r);metaSave();log(`Season tier ${t}${prem?' (Pass)':''}: ${r.txt}.`,'good');sfx('good');fxEvent('season',{season:S.id,tier:t,claimed:prem?'premium':'free'})}
+  evDot();renderSheets();ui()}
+// ---- seasonal events by date, with themed decorations and cosmetics ----
+const SEASONAL=[{id:'newyear',n:'New Year splash',a:'12-31',b:'01-03',ic:'🎆',port:'gold',pe:5,gift:'5 Pearls',d:'Fireworks over the platform at night.'},
+ {id:'xmas',n:'Festive Deep',a:'12-01',b:'12-30',ic:'🎄',port:'frost',paint:'tinsel',pe:3,gift:'Frost commander portrait, Tinsel sub paint and 3 Pearls',d:'Snow on the platform, fairy lights and a tree on the deck.'},
+ {id:'valentine',n:'Deep Love',a:'02-07',b:'02-15',ic:'💗',port:'heart',pe:3,gift:'Sweetheart diver portrait and 3 Pearls',d:'Hearts drift up from the deck.'},
+ {id:'spring',n:'Spring Tide',a:'03-20',b:'04-20',ic:'🌸',port:'bio',pe:3,gift:'3 Pearls',d:'Bunting across the platform.'},
+ {id:'summer',n:'Summer Regatta',a:'07-01',b:'08-31',ic:'⛱',port:'sun',paint:'beach',pe:3,gift:'Regatta captain portrait, Beach ball sub paint and 3 Pearls',d:'Bunting and a beach umbrella on the deck.'},
+ {id:'halloween',n:'Trench of Terror',a:'10-20',b:'11-02',ic:'🎃',port:'pumpkin',paint:'pumpkin',pe:3,gift:'Pumpkin skipper portrait, Pumpkin sub paint and 3 Pearls',d:'Glowing pumpkins on the deck and bats at night.'}];
+function activeEvent(k=dayKey()){const md=k.slice(5);for(const E of SEASONAL){if(E.a<=E.b?(md>=E.a&&md<=E.b):(md>=E.a||md<=E.b))return E}return null}
+let snowF=null;
+function drawSeasonal(t){const E=activeEvent();if(!E)return;const D=WL-72,nt=G.night||0;
+  if(E.id==='xmas'){if(!snowF)snowF=Array.from({length:110},(_,i)=>[(i*97.3)%(W+600)-300,(i*53.1)%(WL+300),.5+((i*7)%10)/10]);
+    cx.fillStyle='rgba(255,255,255,.85)';for(const f of snowF){const y=RM?f[1]%WL:((f[1]+t*18*f[2])%(WL+300))-300;if(y>WL)continue;const x=f[0]+(RM?0:Math.sin(t*.8+f[1])*6);cx.beginPath();cx.arc(x,y,1.1+f[2],0,7);cx.fill()}
+    cx.fillStyle='rgba(245,250,255,.9)';cx.fillRect(14,D-3,672,3);
+    // tree on the deck
+    const tx=228,ty=D;cx.fillStyle='#5a3a1a';cx.fillRect(tx-3,ty-10,6,10);for(let i=0;i<3;i++){cx.fillStyle=i%2?'#1f7a3a':'#18602e';cx.beginPath();cx.moveTo(tx-20+i*5,ty-8-i*12);cx.lineTo(tx+20-i*5,ty-8-i*12);cx.lineTo(tx,ty-30-i*12);cx.fill()}
+    cx.fillStyle='#ffd23f';cx.beginPath();for(let k=0;k<5;k++){const a=-Math.PI/2+k*1.2566,a2=a+.628;cx.lineTo(tx+Math.cos(a)*5,ty-55+Math.sin(a)*5);cx.lineTo(tx+Math.cos(a2)*2,ty-55+Math.sin(a2)*2)}cx.fill();
+    const cols=['#ff4a4a','#ffd23f','#4ad8ff','#7aff6a','#ff7ae0'];
+    for(let i=0;i<9;i++){const bx=tx-14+((i*11)%28),by=ty-14-((i*13)%36);cx.fillStyle=cols[i%5];cx.beginPath();cx.arc(bx,by,1.8,0,7);cx.fill()}
+    // fairy lights along the deck rail
+    cx.strokeStyle='rgba(30,40,30,.8)';cx.lineWidth=1;cx.beginPath();for(let x=20;x<680;x+=40){cx.moveTo(x,D-22);cx.quadraticCurveTo(x+20,D-12,x+40,D-22)}cx.stroke();
+    cx.globalCompositeOperation='lighter';for(let x=20,i=0;x<680;x+=8,i++){const u=((x-20)%40)/40,y=D-22+Math.sin(u*Math.PI)*7.5;const on=RM?1:(.55+.45*Math.sin(t*3+i*1.3));glow(x,y,3+5*nt,cols[i%5],(.5+.5*nt)*on)}cx.globalCompositeOperation='source-over'}
+  if(E.id==='halloween'){for(const [px,sz] of [[150,9],[176,7],[560,8],[588,10]]){cx.fillStyle='#e0700f';cx.beginPath();cx.ellipse(px,D-sz,sz*1.2,sz,0,0,7);cx.fill();cx.fillStyle='#3a6a1a';cx.fillRect(px-1.5,D-sz*2-3,3,5);
+      cx.fillStyle=nt>.15?'#ffd23f':'#3a1a0a';cx.beginPath();cx.moveTo(px-5,D-sz-2);cx.lineTo(px-2,D-sz-5);cx.lineTo(px-1,D-sz-1);cx.moveTo(px+5,D-sz-2);cx.lineTo(px+2,D-sz-5);cx.lineTo(px+1,D-sz-1);cx.fill();cx.fillRect(px-4,D-sz+2,8,2);
+      if(nt>.15){cx.globalCompositeOperation='lighter';glow(px,D-sz,sz*3,'#ff8a1a',.35*nt*2);cx.globalCompositeOperation='source-over'}}
+    if(nt>.2){cx.fillStyle='#120818';for(let i=0;i<5;i++){const bx=((t*(RM?0:40)+i*230)%(W+200))-100,by=60+i*22+Math.sin(t*3+i)*12,f=RM?0:Math.sin(t*14+i)*4;cx.beginPath();cx.moveTo(bx,by);cx.quadraticCurveTo(bx-6,by-6-f,bx-12,by);cx.quadraticCurveTo(bx-6,by-2,bx,by+1);cx.quadraticCurveTo(bx+6,by-2,bx+12,by);cx.quadraticCurveTo(bx+6,by-6-f,bx,by);cx.fill()}}}
+  if(E.id==='spring'||E.id==='summer'){const cols=E.id==='spring'?['#ffb8d8','#fff0a0','#b8f0c8','#b8d8ff']:['#ff4a4a','#ffd23f','#2a8fdf','#ffffff'];for(let x=20,i=0;x<660;x+=60){for(let k=0;k<6;k++){const u=k/6,xx=x+u*60,y=D-30+Math.sin(u*Math.PI)*8;cx.fillStyle=cols[(i+k)%4];cx.beginPath();cx.moveTo(xx,y);cx.lineTo(xx+8,y);cx.lineTo(xx+4,y+9);cx.fill()}i++}
+    if(E.id==='summer'){cx.strokeStyle='#ddd';cx.lineWidth=2;cx.beginPath();cx.moveTo(250,D);cx.lineTo(250,D-34);cx.stroke();cx.fillStyle='#ff4a4a';cx.beginPath();cx.moveTo(226,D-30);cx.quadraticCurveTo(250,D-50,274,D-30);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(244,D-32);cx.quadraticCurveTo(250,D-49,256,D-32);cx.fill()}}
+  if(E.id==='valentine'){for(let i=0;i<7;i++){const u=RM?.5:((t*.12+i/7)%1),x=80+i*85+Math.sin(t+i)*10,y=D-10-u*140;cx.globalAlpha=Math.sin(u*Math.PI)*.8;cx.fillStyle='#ff5a8a';cx.beginPath();cx.moveTo(x,y);cx.bezierCurveTo(x-7,y-6,x-4,y-12,x,y-8);cx.bezierCurveTo(x+4,y-12,x+7,y-6,x,y);cx.fill()}cx.globalAlpha=1}
+  if(E.id==='newyear'&&nt>.25){for(let i=0;i<3;i++){const ph=RM?.5:((t*.35+i*.33)%1),cx0=200+i*230,cy0=40+i*20;if(ph<.15)continue;const r=(ph-.15)*120,al=1-ph;const col=['#ffd23f','#ff5a8a','#4ad8ff'][i];cx.globalCompositeOperation='lighter';for(let k=0;k<14;k++){const a=k/14*6.283;glow(cx0+Math.cos(a)*r,cy0+Math.sin(a)*r,4,col,al)}cx.globalCompositeOperation='source-over'}}
+}
+function eventCard(){const E=activeEvent();if(!E)return `<p class="sub">No seasonal event today. Look out for Festive Deep (December), Deep Love (February), Spring Tide, Summer Regatta and Trench of Terror (Halloween).</p>`;const got=(META.evGot||[]).includes(E.id+dayKey().slice(0,4));
+  return `<div class="evcard"><h3 class="evh">${E.ic} ${E.n}</h3><p class="sub">${E.d} Event gift: ${E.gift}.</p>${got?'<p class="sub">✓ Gift collected. Enjoy the decorations!</p>':'<button class="on" data-ev="event">Collect event gift</button>'}</div>`}
+function seasonHtml(){const S=seasonState(),tr=Math.floor(S.xp/SXP),cur=Math.min(STIERS,tr),into=S.xp%SXP,mon=MON[+S.id.slice(5)-1];const now=new Date(),last=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),dl=last-now.getDate()+1;
+  let rows='';for(let t=1;t<=STIERS;t++){const fr=sRew(t,false),pr=sRew(t,true),re=t<=tr;rows+=`<div class="stier ${re?'reach':''}"><b class="tn">${t}</b><div><span>${fr.txt}</span>${S.cf.includes(t)?'<span class="ok">✓</span>':re?`<button class="on" data-ev="sf:${t}">Claim</button>`:''}</div><div class="pr"><span>${pr.txt}</span>${S.cp.includes(t)?'<span class="ok">✓</span>':!S.pass?'🔒':re?`<button class="on" data-ev="sp:${t}">Claim</button>`:''}</div></div>`}
+  return eventCard()+`<h3 class="evh">🧭 ${mon} season</h3><p class="sub">Earn season points by playing: every minute in a game, missions, achievements, daily dives, daily rewards and medals. ${dl} day${dl>1?'s':''} left. A new track starts each month.</p>
+  <div class="pbar"><i style="width:${cur>=STIERS?100:into/SXP*100}%"></i></div><p class="sub">Tier <b>${cur}</b> of ${STIERS}${cur<STIERS?` · ${SXP-into} points to tier ${cur+1}`:' · track complete!'}</p>
+  ${S.pass?'<p class="sub">✓ Season Pass active: premium rewards unlocked.</p>':packHidden({id:'seasonpass'})?'':`<div class="row2 star"><span><b>Season Pass</b><small>Unlock the premium track for this month: more Pearls, Aurora sub paint and the Elite captain portrait.</small></span><button class="on" data-ev="pass">${priceOf('seasonpass','£4.99')}</button></div>${canBuyNative()?'':'<p class="demo">Prototype: no real payment is taken.</p>'}`}
+  <div class="stier"><b></b><b>Free</b><b>Season Pass</b></div><div class="slist2">${rows}</div>`}
+let evTab='today';
+function evHtml(){const tabs=[['today','Daily'],['week','Weekly']].concat(typeof seasonHtml==='function'?[['season','Season']]:[]);$('evTabs').innerHTML=tabs.map(([k,n])=>`<button data-evt="${k}" class="${evTab===k?'on':''}">${n}</button>`).join('');
+  return evTab==='week'?weeklyHtml():evTab==='season'?seasonHtml():loginHtml()+dailyHtml()}
+function evDot(){const d=$('evDot');if(d)d.hidden=!(loginState().can||seasonClaimable()>0||(activeEvent()&&!(META.evGot||[]).includes(activeEvent().id+dayKey().slice(0,4))))}
 const SK='abyssal-station-save-v1';
 const LBK='abyssal-lb';
 function runScore(){if(G.mode==='prac')return 0;const b=G.mi*100+G.cat.size*250+deepest()*150+G.aw.size*50+Math.floor(Math.max(0,(G.la&&Object.values(G.la).filter(v=>v>0).reduce((a,v)=>a+v,0))||0)/20);return Math.round(b*(G.mode==='hard'?1.5:G.mode==='zen'?.5:1))}
-function lbSave(){if(!G||G.mode==='prac')return;try{const L=JSON.parse(localStorage.getItem(LBK)||'[]').filter(r=>r.id!==G.runId);L.push({id:G.runId,n:G.name||'Deep Station',m:G.mode||'camp',s:runScore(),mi:G.mi,d:DEPTH[deepest()],t:Date.now()});L.sort((a,b)=>b.s-a.s);localStorage.setItem(LBK,JSON.stringify(L.slice(0,25)))}catch(e){}}
+function lbSave(){if(!G||G.mode==='prac'||G.mode==='daily')return;try{const L=JSON.parse(localStorage.getItem(LBK)||'[]').filter(r=>r.id!==G.runId);L.push({id:G.runId,n:G.name||'Deep Station',m:G.mode||'camp',s:runScore(),mi:G.mi,d:DEPTH[deepest()],t:Date.now()});L.sort((a,b)=>b.s-a.s);localStorage.setItem(LBK,JSON.stringify(L.slice(0,25)));const sc=runScore();if(sc!==lbSave.last){lbSave.last=sc;fxEvent('score',{board:'alltime',mode:G.mode||'camp',score:sc,mission:G.mi,depth:DEPTH[deepest()]})}}catch(e){}}
 function lbHtml(){let L=[];try{L=JSON.parse(localStorage.getItem(LBK)||'[]')}catch(e){}const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-  return `<h3 style="margin:4px 0 2px">🏆 Leaderboard</h3><p class="sub">Your best stations on this device. Your score now: <b>${runScore().toLocaleString()}</b>${G.mode==='prac'?' (Practice runs are not ranked)':''}. Online leaderboards are coming later.</p><table class="lb"><tr><th>#</th><th>Station</th><th>Mode</th><th>Missions</th><th>Score</th></tr>${L.slice(0,10).map((r,i)=>`<tr class="${r.id===G.runId?'me':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${MODES[r.m]||''}</td><td>${r.mi}</td><td>${r.s.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="5">Play a while and your station appears here.</td></tr>'}</table>`}
-function saveGame(){lbSave();if(!G||G.over)return;try{const o={...G,cat:[...G.cat],locked:[...G.locked],aw:[...G.aw],log:G.log.slice(0,12),SUBMAX,
+  return `<h3 style="margin:4px 0 2px">🏆 Leaderboard</h3><p class="sub">Your best stations on this device. Your score now: <b>${runScore().toLocaleString()}</b>${G.mode==='prac'?' (Practice runs are not ranked)':''}${nativeOn()?`. Compare with other players on ${nativeName()}.</p><div class="sbtns"><button class="on" data-nat="lb">🏆 ${nativeName()} leaderboards</button><button data-nat="aw">🏅 ${nativeName()} achievements</button></div>`:'. Online leaderboards are coming later.</p>'}<table class="lb"><tr><th>#</th><th>Station</th><th>Mode</th><th>Missions</th><th>Score</th></tr>${L.slice(0,10).map((r,i)=>`<tr class="${r.id===G.runId?'me':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${MODES[r.m]||''}</td><td>${r.mi}</td><td>${r.s.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="5">Play a while and your station appears here.</td></tr>'}</table>`}
+function saveGame(){lbSave();if(!G||G.over)return;try{const o={...G,savedAt:Date.now(),cat:[...G.cat],locked:[...G.locked],aw:[...G.aw],log:G.log.slice(0,12),SUBMAX,
   levels:G.levels.map(L=>L.map(m=>m?{...m}:null)),subs:G.subs.map(s=>({...s,bay:[s.bay.lv,s.bay.side]}))};localStorage.setItem(SK,JSON.stringify(o))}catch(e){}}
 function hasSave(){try{return !!localStorage.getItem(SK)}catch(e){return false}}
 function clearSave(){try{localStorage.removeItem(SK)}catch(e){}}
@@ -842,6 +1121,7 @@ function loadGame(){try{const o=JSON.parse(localStorage.getItem(SK));if(!o)retur
 // ---------- sheets ----------
 const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
 function renderSheets(){
+  if($('sEv')&&!$('sEv').hidden)setH($('evl'),evHtml());
   if(!G)return;
   if(!$('sCrew').hidden){const n=crew();
     setH($('crewl'),`<p class="sub"><b>${crew()} experts</b> (from Crew quarters, listed below, and shown on the station with a gold <span style="color:#ffd23f">◆</span> above their heads) run the science and repairs. <b>${support()} general support staff</b> (porters, techs, cooks and cleaners) come with your rooms: one per room (not Crew quarters) plus a core team of 6, paid through room upkeep. Only experts use the gym, lounges, mess and movie nights, so only experts lift morale. Everyone you see on the station is one of these.</p><p class="sub">Tap a role to retrain an expert (5 credits). ${ROLES.map(r=>`${r}s: ${roleN(r)}`).join(' · ')}</p>`+
@@ -983,7 +1263,7 @@ function drawVis(t,front){
         cx.globalAlpha=fade;cx.fillStyle='#c0c8d0';cx.beginPath();cx.arc(x+w/2,y+5,3.5,0,7);cx.fill();for(let k=0;k<6;k++){cx.fillStyle=`hsl(${(t*200+k*60)%360},100%,70%)`;cx.fillRect(x+w/2-3+((k*2)%6),y+3+(k%3)*1.5,1.2,1.2)}
         cx.restore()}
       cx.save();cx.globalAlpha=fade;cx.font='800 18px Barlow,sans-serif';cx.textAlign='center';const bx=(HX0+HX1)/2,by=TOP-30;cx.fillStyle='rgba(3,12,22,.85)';rr(bx-100,by-18,200,26,13);cx.fill();cx.fillStyle=`hsl(${(t*120)%360},100%,70%)`;cx.fillText('🎉 CREW PARTY! 🎉',bx,by);cx.restore();cx.textAlign='left'}}
-    if(v.k==='circ'&&((v.z>=0)===front)){cx.save();if(!front)cx.globalAlpha=.5;try{cx.filter='brightness(.28) blur(.6px)'}catch(e){}const sc=1.9*(1+.18*v.z);drawShark(cx,v.x,v.y,v.dir,t*1.4,sc,.92);cx.restore();
+    if(v.k==='circ'&&((v.z>=0)===front)){cx.save();if(!front)cx.globalAlpha=.5;try{cx.filter='brightness(.28) blur(.6px)'}catch(e){}const sc=(v.boss?2.9:1.9)*(1+.18*v.z);drawShark(cx,v.x,v.y,v.dir,t*1.4,sc,.92);cx.restore();if(v.boss&&front){cx.globalCompositeOperation='lighter';glow(v.x+v.dir*sc*14,v.y-sc*3,10,'#ff3b3b',.8);cx.globalCompositeOperation='source-over'}
       if(front&&v.hit&&t-v.hit<.6){cx.globalCompositeOperation='lighter';glow(v.x,v.y,70,'#ffffff',.5*(1-(t-v.hit)/.6));cx.globalCompositeOperation='source-over'}}
     if(!front)continue;
     if(v.k==='squid'){const sh=t-shockT<1.3?Math.sin(t*60)*2:0;cx.save();cx.translate(v.x+sh,v.y);cx.rotate(-.12);drawSquid(cx,0,0,1,t,1.5,v.al);cx.restore()}
@@ -1025,7 +1305,7 @@ function drawVis(t,front){
     const hy=D-66+(G.heliY||0);if((G.heli.s==='landed')){cx.strokeStyle='#ffd23f';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(49-22,hy+2);cx.lineTo(49-40,D-58);cx.moveTo(49+22,hy+2);cx.lineTo(49+40,D-58);cx.stroke()}
     cx.fillStyle='rgba(30,20,4,.9)';rr(536,D-58,64,12,3);cx.fill();cx.fillStyle='#ff8a3d';cx.font='700 8px Barlow,sans-serif';cx.textAlign='center';cx.fillText('SECURED',568,D-49);cx.textAlign='left'}
   const fe=t-flashT;
-  if(fe>=0&&fe<2.6){const on=Math.floor(fe*9)%2===0,k=1-fe/2.6;
+  if(fe>=0&&fe<2.6){const on=RM||Math.floor(fe*9)%2===0,k=1-fe/2.6;
     if(on){cx.globalCompositeOperation='lighter';for(let r=0;r<nLv();r++){const y=TOP+r*RH+RH/2;
       for(const [lx,dr] of [[HX0-6,-1],[HX1+6,1]]){const g=cx.createLinearGradient(lx,0,lx+dr*320,0);g.addColorStop(0,`rgba(235,250,255,${.55*k})`);g.addColorStop(1,'rgba(235,250,255,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(lx,y-5);cx.lineTo(lx+dr*320,y-60);cx.lineTo(lx+dr*320,y+60);cx.lineTo(lx,y+5);cx.fill();glow(lx,y,46,'#ffffff',.9*k)}}
       cx.fillStyle=`rgba(220,240,255,${.16*k})`;cx.fillRect(HX0-400,TOP-20,HX1-HX0+800,nLv()*RH+40);cx.globalCompositeOperation='source-over'}}
@@ -1116,7 +1396,7 @@ function updFauna(dt){
 }
 function drawFauna(t){for(const f of fauna){const al=f.y>TOP+(deepest()+1)*RH+200?.35:.85;
   if(f.k==='shark')drawShark(cx,f.x,f.y+Math.sin(t+f.ph)*4,f.dir,t+f.ph,f.s,al);else if(f.k==='octo')drawOcto(cx,f.x,f.y,t+f.ph,f.s,al);else drawSquid(cx,f.x,f.y+Math.sin(t*.6+f.ph)*8,f.dir,t+f.ph,f.s,al)}}
-function spawnPred(){if(G.mode==='zen')return;const r=rnd(deepest()+1),c=rnd(COLS),tl=G.tiles[r][c];if(tl.pr)return;
+function spawnPred(){if(G.mode==='zen'||dmod('calm'))return;const r=rnd(deepest()+1),c=rnd(COLS),tl=G.tiles[r][c];if(tl.pr)return;
   const ks=Object.keys(PRED).filter(k=>PRED[k].bands.includes(band(r)));if(ks.length)tl.pr=ks[rnd(ks.length)]}
 function meetPred(s,tl,p){if(s.trip&&tl.pr!=='octo')s.trip.hits++;const k=tl.pr,P=PRED[k];tl.pr=null;G.tags=G.tags||{};G.tags[k]=(G.tags[k]||0)+1;bump('tag_'+k);cr('Predator tags',10);
   if(k==='octo'){const lost=s.cargo.length?s.cargo.pop():null;log(lost!=null?`A ${P.n} pried open the sample locker and stole a sample! Tagged it anyway. +10 credits.`:`A ${P.n} inspected the sub, then jetted away. Tagged. +10 credits.`,'warn')}
@@ -1163,10 +1443,10 @@ function sellRoom(m){const why=sellWhy(m);if(why){log(why,'warn');return}
       while(G.levels.length>1&&G.levels[G.levels.length-1].every(x=>!x))G.levels.pop();
       cr('Room sales',v);$('sRoom').hidden=true;roomSel=null;log(`Sold the ${M[m.t].n} for ${v} credits.`,'good');sfx('build');ui()}},{l:'Keep it',f:()=>{}}]});
 }
-const MODES={camp:'Campaign',zen:'Zen',prac:'Practice',hard:'Hardcore'};
+const MODES={camp:'Campaign',zen:'Zen',prac:'Practice',hard:'Hardcore',daily:'Daily dive'};
 function modeBadge(){let b=$('modeB');if(!b){b=document.createElement('span');b.id='modeB';$('stName').after(b)}b.textContent=MODES[G.mode||'camp'];b.hidden=!G.mode||G.mode==='camp'}
 const pearlK=()=>G.mode==='hard'?2:1;
-function newGame(mode){$('bBonus').hidden=true;
+function newGame(mode){$('bBonus').hidden=true;Math.random=mode==='daily'?mulberry(dailyInfo().seed):RAND0;
   G={credits:120,power:30,o2:60,lost:0,levels:[],subs:[],tiles:[],queue:[],labProg:0,cat:new Set(),log:[],tick:0,o2zero:0,over:false,pnet:0,onet:0,stats:{},ms:{},morale:60,tech:{},aw:new Set(),roles:[],nextEv:140,lastLeak:0,mi:0,locked:new Set(['flood','bay','bay2','brace','tap','pen','med','hydro','work','store','sonar','dive','reactor','comms','aqua','drone','salv','studio','ptest','pods','decomp','sec','swap']),water:80,parts:0,pearls:5,paint:'std',paints:['std'],bought:[],done:false,lift:0,liftY:TOP+8,liftB:0,liftBY:TOP+8,pen:0,boatX:0,heliY:0};
   for(let r=0;r<ROWS;r++){G.tiles[r]=[];for(let c=0;c<COLS;c++)G.tiles[r][c]={seen:false,cr:-1}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(Math.random()<(c<2?.06:.14))G.tiles[r][c].cr=pick(r);
@@ -1176,7 +1456,7 @@ function newGame(mode){$('bBonus').hidden=true;
   log('Level 1 is online at 200 m: crew quarters, operations and the moon pool.','good');
   SUBMAX=30;snapMs();initLogistics();walkers=[];
   G.mode=mode||'camp';G.runId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  if(G.mode==='prac'){G.credits=5000;G.pearls=30;G.locked.clear()}if(G.mode==='zen')G.credits=400;if(G.mode==='hard')G.credits=80;
+  if(G.mode==='prac'){G.credits=5000;G.pearls=30;G.locked.clear()}if(G.mode==='daily')startDailySetup();if(G.mode==='zen')G.credits=400;if(G.mode==='hard')G.credits=80;
   if(typeof modeBadge==='function'&&$('stName'))modeBadge();
   renderCat();ui();
 }
@@ -1200,7 +1480,7 @@ const cntL=t=>rooms().filter(m=>m.t===t&&running(m)&&(t!=='comms'||opsAdj(m))&&(
 const support=()=>G?Math.min(40,6+rooms().filter(m=>m.t!=='ops'&&m.t!=='hab').length):0;
 const MORALE_ROOMS=new Set(['gym','rec','quiet','aqua','mess','flood']);
 const crew=()=>Math.max(0,rooms().filter(m=>m.t==='hab').reduce((a,m)=>a+1+(m.lvl||1),0)-G.lost);
-const cost=(t,lv)=>Math.round(M[t].cost*(1+.25*band(lv))*(G&&G.tech?tv('cheap'):1)/5)*5;
+const cost=(t,lv)=>Math.round(M[t].cost*(1+.25*band(lv))*(G&&G.tech?tv('cheap'):1)*(dmod('cheap')?.75:1)/5)*5;
 const running=m=>m&&m.on&&!m.leak&&m.pw;
 const lvHas=(lv,t)=>!!(G.levels[lv]&&G.levels[lv].some(m=>m&&m.t===t&&!m.leak));
 const braced=lv=>[lv-1,lv,lv+1].some(j=>lvHas(j,'brace'));
@@ -1334,14 +1614,14 @@ function neighbours(m){
 
 function step(){
   if(G.over)return;
-  G.tick++;ledRoll();
+  G.tick++;ledRoll();bossTick();if(!G.over&&G.mode!=='prac'){seasonXP(1);if(G.tick%20===0){META.awBest=Math.max(META.awBest||0,G.aw.size);META.miBest=Math.max(META.miBest||0,G.mi);syncCos();metaSave()}}if(G.mode==='daily'){const b=$('modeB');if(b)b.textContent=`Daily · ${Math.max(0,DLEN-G.tick)} min`;if(G.tick>=DLEN){endDaily();return}}
   const R=rooms();
   if(G.mode==='zen'||G.mode==='prac')G.lost=0;if(G.mode==='zen'&&G.credits<300)G.credits=300;
   if(G.bonusAt==null)G.bonusAt=G.tick+25;if(G.tick>=G.bonusAt&&!G.bonusOn&&$('ov').hidden&&$('splash').hidden){G.bonusOn=G.tick+40;$('bBonus').hidden=false;sfx('alert');log('A bonus game is available! Tap the 🎁 button.','good')}if(G.bonusOn&&G.tick>G.bonusOn){G.bonusOn=0;G.bonusAt=G.tick+60+rnd(50);$('bBonus').hidden=true}
   const ptestK=1-R.filter(m=>m.t==='ptest'&&running(m)).reduce((a,m)=>Math.max(a,.3+.1*(m.lvl-1)),0);
   for(const m of R){
     if(m.leak)continue;
-    let p=.0009*(1+m.lv*.4);if(braced(m.lv))p*=.4;if(m.t==='pen')p*=3;if(m.t==='reactor')p*=1.5;if(G.hullCare>G.tick)p*=.5;p*=tv('hull');if(m.od>0)p*=4;p*=ptestK*(G.mode==='zen'?0:G.mode==='hard'?1.8:1);
+    let p=.0009*(1+m.lv*.4);if(braced(m.lv))p*=.4;if(m.t==='pen')p*=3;if(m.t==='reactor')p*=1.5;if(G.hullCare>G.tick)p*=.5;p*=tv('hull');if(dmod('leaky'))p*=1.6;if(dmod('sturdy'))p*=.5;if(m.od>0)p*=4;p*=ptestK*(G.mode==='zen'?0:G.mode==='hard'?1.8:1);
     if(m.t==='tap'&&m.on&&Math.random()<.004){m.leak=true;m.fix=0;log(`Vent surge! The thermal tap on ${where(m)} cracked its hull.`,'bad');continue}
     if(Math.random()<p){m.leak=true;m.fix=0;G.lastLeak=G.tick;sfx('bad');log(m.t==='pen'?`The specimen cracked its tank on ${where(m)}!`:`Hull breach in the ${M[m.t].n} on ${where(m)}.`,'bad')}
   }
@@ -1933,9 +2213,9 @@ function drawRoomInner(m,x,y,w,h,t){
   frontFrame(m,x,y,w,h,on,t);
 
   cx.font='700 7.5px Barlow,sans-serif';const lw=cx.measureText(M[m.t].n).width+15;cx.fillStyle='rgba(4,12,20,.72)';rr(x+4,y+4,lw,11,5.5);cx.fill();cx.fillStyle=M[m.t].col;cx.beginPath();cx.arc(x+9.5,y+9.5,2.2,0,7);cx.fill();cx.fillStyle='#eaf6fb';cx.textAlign='left';cx.fillText(M[m.t].n,x+14,y+12.3);
-  if(!m.on||(!m.pw&&!m.leak)){cx.fillStyle='rgba(3,10,18,.55)';cx.fillRect(x,y,w,h);cx.fillStyle=m.on?'#ff8a3d':'#ffd23f';cx.font='700 12px Barlow,sans-serif';cx.textAlign='right';cx.fillText(m.on?'NO POWER':'OFF',x+w-6,y+32);cx.textAlign='left'}
+  if(!m.on||(!m.pw&&!m.leak)){cx.fillStyle='rgba(3,10,18,.55)';cx.fillRect(x,y,w,h);cx.fillStyle=m.on?'#ff8a3d':'#ffd23f';cx.font='700 12px Barlow,sans-serif';cx.textAlign='right';cx.fillText((CB?'⚡✕ ':'')+(m.on?'NO POWER':'OFF'),x+w-6,y+32);cx.textAlign='left'}
   if(m.flood>0){const fh=(h-4)*m.flood/100;cx.fillStyle='rgba(40,120,220,.55)';cx.beginPath();cx.moveTo(x,y+h);for(let i=0;i<=w;i+=8)cx.lineTo(x+i,y+h-fh+Math.sin(t*3+i/9)*1.5);cx.lineTo(x+w,y+h);cx.fill()}
-  if(m.leak){const fl=Math.sin(t*10)>0;cx.strokeStyle=fl?'#ff5a5a':'#7a1f1f';cx.lineWidth=3;cx.strokeRect(x+1.5,y+1.5,w-3,h-3);
+  if(m.leak){const fl=RM||Math.sin(t*10)>0;if(CB){cx.fillStyle='rgba(0,0,0,.7)';rr(x+w-58,y+h-26,52,14,4);cx.fill();cx.fillStyle='#ffd23f';cx.font='800 10px Barlow,sans-serif';cx.textAlign='center';cx.fillText('⚠ LEAK',x+w-32,y+h-15.5);cx.textAlign='left'}cx.strokeStyle=fl?'#ff5a5a':'#7a1f1f';cx.lineWidth=3;cx.strokeRect(x+1.5,y+1.5,w-3,h-3);
     cx.fillStyle='rgba(200,240,255,.8)';const sx=m.side?x+w-10:x+10;for(let i=0;i<4;i++){cx.beginPath();cx.arc(sx+Math.sin(i)*3,y+10+((t*30+i*9)%30),1.6,0,7);cx.fill()}
     cx.fillStyle='#ff5a5a';cx.fillRect(x+8,y+h-10,(w-16)*m.fix/(m.flooded?15:6),3);
     if(m.flooded){cx.fillStyle='#fff';cx.font='700 12px Barlow,sans-serif';cx.textAlign='right';cx.fillText('FLOODED',x+w-6,y+32);cx.textAlign='left'}}
@@ -2624,7 +2904,7 @@ function draw(t){
    if(nt>0){cx.fillStyle=`rgba(4,8,30,${nt})`;cx.fillRect(-SIDEW,-1500,W+2*SIDEW,1500+WL);
      cx.fillStyle=`rgba(255,255,255,${nt*1.3})`;for(let i=0;i<70;i++){const sx=((i*137.5)%(W+1100))-550,sy=-1400+((i*89.3)%(1400+WL-90));cx.fillRect(sx,sy,1.4,1.4)}
      cx.fillStyle=`rgba(235,240,255,${nt*1.4})`;cx.beginPath();cx.arc(W*.78,60,14,0,7);cx.fill();cx.fillStyle=`rgba(4,8,30,${nt*1.2})`;cx.beginPath();cx.arc(W*.78+6,56,12,0,7);cx.fill()
-     if(nt>.3&&(G.wxs||0)<.3){if(!shoot&&t>(shootNext||0)){const dir=Math.random()<.5?1:-1;shoot={x:W*(.15+Math.random()*.7),y:-260+Math.random()*240,vx:dir*(420+Math.random()*260),vy:150+Math.random()*90,T:0,D:.9+Math.random()*.5,lt:t}}
+     if(nt>.3&&(G.wxs||0)<.3&&!RM){if(!shoot&&t>(shootNext||0)){const dir=Math.random()<.5?1:-1;shoot={x:W*(.15+Math.random()*.7),y:-260+Math.random()*240,vx:dir*(420+Math.random()*260),vy:150+Math.random()*90,T:0,D:.9+Math.random()*.5,lt:t}}
        if(shoot){const dt2=Math.min(.05,t-shoot.lt);shoot.lt=t;shoot.T+=dt2;shoot.x+=shoot.vx*dt2;shoot.y+=shoot.vy*dt2;const a2=Math.sin(Math.PI*Math.min(1,shoot.T/shoot.D))*Math.min(1,nt*1.8);
          const L=.16,tx=shoot.x-shoot.vx*L,ty=shoot.y-shoot.vy*L,gr=cx.createLinearGradient(shoot.x,shoot.y,tx,ty);gr.addColorStop(0,`rgba(255,255,255,${a2})`);gr.addColorStop(.25,`rgba(190,225,255,${a2*.6})`);gr.addColorStop(1,'rgba(190,225,255,0)');
          cx.strokeStyle=gr;cx.lineWidth=2;cx.lineCap='round';cx.beginPath();cx.moveTo(shoot.x,shoot.y);cx.lineTo(tx,ty);cx.stroke();cx.lineCap='butt';cx.globalCompositeOperation='lighter';glow(shoot.x,shoot.y,7,'#ffffff',a2*.8);cx.globalCompositeOperation='source-over';
@@ -2633,7 +2913,7 @@ function draw(t){
   {const w=G.wx,tg=w?Math.max(0,Math.min(1,w.t/6,(w.T-w.t)/6))*(w.k==='storm'?1:.55):0;G.wxs=(G.wxs||0)+(tg-(G.wxs||0))*Math.min(1,frameDt*1.5||.02);
    const ws=G.wxs;if(ws>.01){cx.fillStyle=`rgba(28,34,44,${.6*ws})`;cx.fillRect(-SIDEW,-1500,W+2*SIDEW,1500+WL);
      for(let i=0;i<9;i++){const cxp=((i*173+t*(8+ws*14))%(W+1400))-700,cy=30+(i*47)%120;cx.fillStyle=`rgba(${40+i*3},${46+i*3},${58+i*3},${.75*ws})`;cx.beginPath();cx.ellipse(cxp,cy,150,26,0,0,7);cx.ellipse(cxp+70,cy-14,90,24,0,0,7);cx.ellipse(cxp-80,cy+6,100,20,0,0,7);cx.fill()}}}
-  drawPlatform(t);cx.textAlign='left';
+  drawPlatform(t);cx.textAlign='left';drawSeasonal(t);
   {const ws=G.wxs||0;if(ws>.01){const st=stormy();
     cx.strokeStyle=`rgba(190,210,230,${.45*ws})`;cx.lineWidth=1;cx.beginPath();const n=Math.round((st?320:150)*ws),sl=st?.45:.18;
     for(let i=0;i<n;i++){const x0=((i*97.3)%(W+2*SIDEW))-SIDEW,sp=520+(i%7)*40,y0=((i*61.7+t*sp)%(WL+420))-420;const x=x0+y0*sl;cx.moveTo(x,y0);cx.lineTo(x-10*sl*1.6,y0-16)}cx.stroke();
@@ -2783,7 +3063,7 @@ function setZoom(ns,sx,sy,now){
 function camStep(){
   if(bdrag&&bdrag.on&&(bdrag.vx||bdrag.vy)){cam.tx+=bdrag.vx/cam.ts;cam.ty+=bdrag.vy/cam.ts;clampCam();cam.x=cam.tx;cam.y=cam.ty;bdrag.p.x+=bdrag.vx/cam.ts;bdrag.p.y+=bdrag.vy/cam.ts}
   if(rdrag&&(rdrag.vx||rdrag.vy)){cam.tx+=rdrag.vx/cam.ts;cam.ty+=rdrag.vy/cam.ts;clampCam();cam.x=cam.tx;cam.y=cam.ty;rdrag.p.x+=rdrag.vx/cam.ts;rdrag.p.y+=rdrag.vy/cam.ts}
-  cam.s+=(cam.ts-cam.s)*.2;cam.x+=(cam.tx-cam.x)*.2;cam.y+=(cam.ty-cam.y)*.2;
+  {const ck=RM?1:.2;cam.s+=(cam.ts-cam.s)*ck;cam.x+=(cam.tx-cam.x)*ck;cam.y+=(cam.ty-cam.y)*ck}
   const ocean=cam.x+VW/cam.s/2>HX1+60;$('vOcean').classList.toggle('on',ocean);$('vStation').classList.toggle('on',!ocean);
 }
 addEventListener('resize',resize);resize();
@@ -2853,9 +3133,11 @@ $('zfit').onclick=viewStation;
 $('vStation').onclick=viewStation;
 document.querySelector('.tools').addEventListener('click',e=>{if(e.target.closest('button'))closeBMenu()},true);
 $('vOcean').onclick=viewOcean;
-const SHEETS=['sCat','sLog','sCrew','sTech','sAw','sRoom'];
+const SHEETS=['sCat','sLog','sCrew','sTech','sAw','sRoom','sEv'];
 const sheet=id=>{for(const s of SHEETS)$(s).hidden=s===id?!$(s).hidden:true;renderSheets()};
-$('bCat').onclick=()=>sheet('sCat');$('bLog').onclick=()=>sheet('sLog');$('bCrew').onclick=()=>sheet('sCrew');$('bTech').onclick=()=>sheet('sTech');$('bAw').onclick=()=>sheet('sAw');
+$('bCat').onclick=()=>sheet('sCat');$('bLog').onclick=()=>sheet('sLog');$('bCrew').onclick=()=>sheet('sCrew');$('bTech').onclick=()=>sheet('sTech');$('bAw').onclick=()=>sheet('sAw');$('awl').addEventListener('click',e=>{const b=e.target.closest('[data-nat]');if(b){sfx('click');nativeOpen(b.dataset.nat)}});$('cmdr').onclick=e=>{e.stopPropagation();sfx('click');openPorts()};$('popc').addEventListener('click',e=>{const b=e.target.closest('[data-port]');if(!b||b.disabled)return;META.port=b.dataset.port;metaSave();showPort();sfx('click');openPorts()});$('bEv').onclick=()=>sheet('sEv');
+$('sEv').addEventListener('click',e=>{const t=e.target.closest('[data-evt]');if(t){evTab=t.dataset.evt;renderSheets();return}const b=e.target.closest('[data-ev]');if(!b)return;const a=b.dataset.ev;sfx('click');
+  if(a==='claim')claimLogin();else if(a==='daily')startDailyFromGame();else if(typeof seasonAct==='function')seasonAct(a)});
 $('crewl').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;if(G.credits<5){log('Retraining costs 5 credits.','warn');return}const i=+b.dataset.role;G.roles[i]=ROLES[(ROLES.indexOf(roleOf(i))+1)%4];cr('Crew training',-(5));sfx('click');renderSheets();ui()});
 $('techl').addEventListener('click',e=>{const b=e.target.closest('[data-tech]');if(b)buyTech(b.dataset.tech)});
 $('res').addEventListener('click',e=>{const c=e.target.closest('.chip.clk');if(c){sfx('click');c.dataset.k==='Pearls'?openShop('buy'):openLedger()}});
@@ -2874,9 +3156,14 @@ $('bMap').onclick=openMap;$('mapX').onclick=()=>$('mapv').hidden=true;
 $('mis').addEventListener('click',e=>{if(e.target.id==='misMap'){e.preventDefault();e.stopPropagation();openMap();return}
   const b=e.target.closest('.tmm');if(b){e.preventDefault();e.stopPropagation();const m=getMission(G.mi);const gl=m&&m.goals[+b.dataset.g];if(!gl)return;sfx('click');
     popup({k:`Mission ${G.mi+1} goal`,h:gl[0],body:goalHelp(gl[0])+(gl[1]()?'<p style="color:#8fe3b0"><b>✓ Done.</b></p>':''),btn:'Got it'})}},true);
-$('mapIn').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m,m=getMission(i);
+$('mapIn').addEventListener('click',e=>{const ch=e.target.closest('[data-ch]');if(ch){openChest(+ch.dataset.ch);return}const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m,m=getMission(i);
   const stt=i<G.mi?'Completed':i===G.mi?'Current mission':'Locked. Finish the missions before it first.';
-  popup({k:`Mission ${i+1} of ${TOTALM}`,h:m.n,body:`<p>${m.d}</p><ul>${m.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul><p class="sub">${stt} · Reward ${m.reward} credits${m.opens?` · Unlocks ${m.opens}`:''}</p>`,btn:'Close'})});
+  popup({k:`Mission ${i+1} of ${TOTALM}`,h:m.n,body:`<p>${m.d}</p><ul>${m.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul><p class="sub">${stt} · Reward ${m.reward} credits${m.boss?' + 10 Pearls':''}${m.opens?` · Unlocks ${m.opens}`:''}${i<G.mi&&G.stars&&G.stars[i]?` · ${'★'.repeat(G.stars[i])}`:''} · 3 stars in ${Math.floor(parOf(i)*.5)} min, 2 stars in ${parOf(i)} min</p>`,btn:'Close'})});
+function openChest(n){G.chests=G.chests||[];if(G.chests.includes(n)){popup({k:'Treasure chest',h:`Mission ${n} chest`,body:'<p>Already opened. More chests every 10 missions.</p>',btn:'Close'});return}
+  if(G.mi<n){popup({k:'Treasure chest',h:`Mission ${n} chest`,body:`<p class="chestbig">🧰</p><p>Locked. Finish mission ${n} to open it. Earn more stars in missions ${n-9} to ${n} for a bigger prize.</p>`,btn:'Close'});return}
+  let st=0;for(let i=n-10;i<n;i++)st+=(G.stars&&G.stars[i])||0;const crd=150+n*6+st*15,pe=3+Math.floor(st/6),paint=st>=27?['teal','lime','coral','arctic','abyss'].find(k=>!G.paints.includes(k)):null;
+  G.chests.push(n);cr('Treasure chests',crd);G.pearls=(G.pearls||0)+pe;if(paint)G.paints.push(paint);vis.push({k:'party',T:0,D:5});vis.push({k:'ftxt',x:HX1-120,y:DECK-30,txt:'+'+crd,T:0});sfx('good');seasonXP(40);fxEvent('chest',{mission:n,stars:st});log(`Treasure chest ${n} opened: +${crd} credits, +${pe} Pearls${paint?`, ${PAINTS[paint].n} sub paint`:''}.`,'good');
+  popup({k:'Treasure chest',h:`Mission ${n} chest`,body:`<p class="chestbig open">🧰</p><p class="sub">Stars in missions ${n-9} to ${n}: ★ ${st} of 30</p><table class="res"><tr><td>Credits</td><td><b>+${crd}</b></td></tr><tr><td>Pearls</td><td><b>+${pe}</b></td></tr>${paint?`<tr><td>Sub paint</td><td><b>${PAINTS[paint].n}</b></td></tr>`:''}</table>`,btn:'Great'});if(!$('mapv').hidden)openMap();ui()}
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.sheet').hidden=true;
 
 $('bMove').onclick=()=>{moveMode=!moveMode;moving=null;sel=null;$('bMove').classList.toggle('on',moveMode);$('bdesc').textContent=moveMode?'Tap a room to pick it up, then tap an empty slot on a built level. Moving costs 10 credits.':'Pick a room, then tap an empty slot.';showSel();ui()};
@@ -2905,13 +3192,22 @@ $('restart').addEventListener('click',()=>{const pick=mo=>()=>{clearSave();newGa
   popup({k:'New game',h:'Start a new station?',body:'<p>Your current station will be lost. Pick a mode:</p>',choices:[{l:'🧭 Campaign',f:pick('camp')},{l:'🌊 Zen',f:pick('zen')},{l:'🎓 Practice',f:pick('prac')},{l:'💀 Hardcore',f:pick('hard')},{l:'Cancel',f:()=>{}}]})});
 $('go').addEventListener('click',()=>{const again=G.over;if(again)newGame();$('ov').hidden=true;popResume=1;ui();if(again)briefMission();else showTips(0,briefMission)});
 (()=>{const sp=$('splash');for(let i=0;i<14;i++){const b=document.createElement('i');b.className='bub';const z=4+Math.random()*10;b.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*12}s`;sp.appendChild(b)}
+  applySet();showPort();window.FATHOM_NOADS=!!META.noads;
+  $('bSet').addEventListener('click',e=>{e.stopPropagation();$('setp').hidden=false;$('scMsg').textContent='';$('scTxt').hidden=true});
+  $('setX').addEventListener('click',()=>{$('setp').hidden=true});$('setp').addEventListener('click',e=>{if(e.target.id==='setp')$('setp').hidden=true});
+  for(const g of document.querySelectorAll('#setp .seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET[g.dataset.set]=b.dataset.v;try{localStorage.setItem(SETK,JSON.stringify(SET))}catch(_){}applySet();if(typeof sfx==='function')sfx('click')});
+  $('scCopy').addEventListener('click',async()=>{const t=$('scTxt'),msg=$('scMsg');try{const c=await makeSaveCode();t.hidden=false;t.value=c;t.select();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(_){}msg.textContent=ok?`Save code copied (${c.length.toLocaleString()} characters). Paste it into Fathom on your new device.`:'Select the code above and copy it.'}catch(e){msg.textContent='Could not make a save code: '+e.message}});
+  $('scLoad').addEventListener('click',async()=>{const t=$('scTxt'),msg=$('scMsg');if(t.hidden){t.hidden=false;t.value='';t.focus();msg.textContent='Paste your save code into the box, then press Load a save code again.';return}
+    try{const d=await readSaveCode(t.value);if(!confirmLoad.armed){confirmLoad.armed=1;msg.textContent=`Found a save from ${new Date(d.t).toLocaleString()}. Press Load again to replace this device\'s progress.`;return}confirmLoad.armed=0;for(const [k,v] of Object.entries(d.o))localStorage.setItem(k,v);msg.textContent='Loaded. Restarting…';setTimeout(()=>location.reload(),500)}catch(e){confirmLoad.armed=0;msg.textContent=e.message||'That save code did not work.'}});
   const saved=hasSave();if(saved){$('spPlay').textContent='Continue';$('spNew').hidden=false}
   let inGame=0,prevSpd=1;const showMenuBtn=()=>{$('bMenu').hidden=false};
   const go=fresh=>{if(sp.hidden)return;ensureAC();audioOn();startMusic();if(inGame&&!fresh){sp.hidden=true;showMenuBtn();if(G.bonusOn)$('bBonus').hidden=false;popResume=1;setSpeed(prevSpd||1);return}if(saved&&!fresh&&loadGame()){sp.hidden=true;showMenuBtn();popResume=1;log(`Welcome back. Day ${Math.floor(G.tick/400)+1} at the station.`,'good');setSpeed(1);modeBadge();return}$('modes').hidden=false};
-  $('modes').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#mBack')){$('modes').hidden=true;return}const b=e.target.closest('[data-mode]');if(!b)return;sp.hidden=true;showMenuBtn();popResume=1;closePop();$('ov').hidden=true;clearSave();sel=null;showSel();newGame(b.dataset.mode);ui();showTips(0,briefMission)});
+  $('modes').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#mBack')){$('modes').hidden=true;return}const b=e.target.closest('[data-mode]');if(!b)return;if(b.dataset.mode==='daily'){try{const s0=localStorage.getItem(SK);if(s0&&JSON.parse(s0).mode!=='daily')localStorage.setItem(STASH,s0)}catch(_){}}else{try{localStorage.removeItem(STASH)}catch(_){}}sp.hidden=true;showMenuBtn();popResume=1;closePop();$('ov').hidden=true;clearSave();sel=null;showSel();newGame(b.dataset.mode);ui();showTips(0,briefMission)});
   $('spNew').addEventListener('click',e=>{e.stopPropagation();go(true)});
   $('bMenu').addEventListener('click',()=>{if(!sp.hidden)return;saveGame();if(speed>0)prevSpd=speed;setSpeed(0);inGame=1;closeBMenu();
     for(const x of document.querySelectorAll('.sheet'))x.hidden=true;$('spPlay').textContent='Continue';$('spNew').hidden=false;$('modes').hidden=true;$('bMenu').hidden=true;$('bBonus').hidden=true;sp.hidden=false;sp.focus()});
+  setInterval(()=>{evDot();if(G&&sp.hidden&&!G.over&&$('pop').hidden&&$('ov').hidden&&G.mode!=='daily'&&loginState().can&&!window.__loginShown&&G.tick>3){window.__loginShown=1;claimBank();popup({k:'Welcome back',h:'Daily reward',body:loginHtml().replace(/<button[^>]*data-ev="claim"[^>]*>[^<]*<\/button>/,''),btn:`Claim day ${loginState().next}`,onOk:()=>{closePop();claimLogin()}})}},2000);
+  {const D=dailyInfo();const c=$('dailyCard');if(c)c.textContent=`Same station for everyone today. ${D.mods.map(m=>m.n).join(' + ')}. ${DLEN} minutes to set your best.`}
   sp.addEventListener('click',()=>{if($('modes').hidden)go(false)});sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});sp.focus()})();
 $('mis').addEventListener('click',()=>$('mis').classList.toggle('min'));if(innerWidth<600)$('mis').classList.add('min');
 $('bHelp').addEventListener('click',()=>{if($('pop').hidden)showTips(0)});

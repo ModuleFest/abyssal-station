@@ -214,7 +214,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
     <button class="mcard" data-mode="prac"><span class="mi">🎓</span><b>Practice</b><small>Every room unlocked, 5,000 credits, and nobody gets hurt. Try anything.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div></div>
-  <div class="cred">Created by ModuleFest · Version 0.23.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.23.1</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Abyssal Station</h2>
@@ -445,7 +445,7 @@ function openMap(){if(!mapBuilt)buildMap();$('mapv').hidden=false;
   {let d='';for(let i=0;i<=Math.min(G.mi,TOTALM-1);i++)d+=`${mapX(i)},${110+i*MSTEP} `;$('mapDone').setAttribute('points',d);const sb=$('mapSub2'),ci=Math.min(G.mi,TOTALM-1);sb.style.top=(110+ci*MSTEP)+'px';sb.style.left=mapX(ci)+'%'}
   const sc=$('mapSc');sc.scrollTop=Math.max(0,110+G.mi*MSTEP-sc.clientHeight/2);mapAnim()}
 // animated deep-sea backdrop for the mission map (procedural)
-let mapRaf=0;
+let mapRaf=0;const mapImg=new Image();mapImg.src='assets/map-bg.webp';mapImg.onerror=()=>{if(!mapImg._j){mapImg._j=1;mapImg.src='assets/map-bg.jpg'}};
 function mapAnim(){cancelAnimationFrame(mapRaf);const sc=$('mapSc'),c=$('mapBg');if(!c)return;const g=c.getContext('2d');
   const total=TOTALM*MSTEP+120;
   const col=d=>{const st=[[0,[40,170,205]],[.012,[20,110,150]],[.08,[10,70,110]],[.25,[6,46,82]],[.5,[4,28,58]],[.75,[2,16,36]],[1,[1,6,14]]];for(let i=1;i<st.length;i++)if(d<=st[i][0]){const [a,ca]=st[i-1],[b,cb]=st[i],k=(d-a)/(b-a);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}return st[st.length-1][1]};
@@ -454,12 +454,15 @@ function mapAnim(){cancelAnimationFrame(mapRaf);const sc=$('mapSc'),c=$('mapBg')
     if(c.width!==Math.round(W2*dpr)||c.height!==Math.round(H2*dpr)){c.width=Math.round(W2*dpr);c.height=Math.round(H2*dpr)}
     c.style.top=sc.scrollTop+'px';c.style.height=H2+'px';g.setTransform(dpr,0,0,dpr,0,0);
     const top=sc.scrollTop,d0=top/total,d1=(top+H2)/total;const bg=g.createLinearGradient(0,0,0,H2);bg.addColorStop(0,`rgb(${col(d0)})`);bg.addColorStop(1,`rgb(${col(d1)})`);g.fillStyle=bg;g.fillRect(0,0,W2,H2);
+    const useImg=mapImg.complete&&mapImg.naturalWidth>0;
+    if(useImg){const iw=W2,ih=mapImg.naturalHeight*W2/mapImg.naturalWidth,frac=Math.min(1,top/Math.max(1,total-H2)),oy=-frac*Math.max(0,ih-H2);g.drawImage(mapImg,0,oy,iw,ih);
+      const sh=g.createLinearGradient(0,0,0,H2);sh.addColorStop(0,`rgba(0,0,0,${Math.min(.55,d0*.6)})`);sh.addColorStop(1,`rgba(0,0,0,${Math.min(.6,d1*.6)})`);g.fillStyle=sh;g.fillRect(0,0,W2,H2)}
     // god rays near the surface
     if(top<2600){const a=Math.max(0,1-top/2600);g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const x=W2*(.1+i*.17)+Math.sin(t*.3+i)*20;const rg=g.createLinearGradient(0,-top,0,900-top);rg.addColorStop(0,`rgba(190,250,255,${.16*a})`);rg.addColorStop(1,'rgba(190,250,255,0)');g.fillStyle=rg;g.beginPath();g.moveTo(x,-top);g.lineTo(x+30,-top);g.lineTo(x+120,900-top);g.lineTo(x+40,900-top);g.fill()}g.globalCompositeOperation='source-over'}
     // surface waves
     if(top<60){g.fillStyle='rgba(255,255,255,.25)';for(let x=0;x<W2;x+=4)g.fillRect(x,8-top+Math.sin(x*.05+t*2)*3,4,2)}
     // parallax canyon walls
-    for(const [side,far] of [[0,1],[1,1],[0,0],[1,0]]){const par=far?.55:1,off=top*par,seg=40,cc=col(d0);
+    if(!useImg)for(const [side,far] of [[0,1],[1,1],[0,0],[1,0]]){const par=far?.55:1,off=top*par,seg=40,cc=col(d0);
       g.fillStyle=far?`rgba(${cc.map(v=>Math.round(v*.55)).join(',')},.85)`:`rgb(${cc.map(v=>Math.round(v*.22)).join(',')})`;g.beginPath();const bx=side?W2:0;g.moveTo(bx,-seg);
       for(let yy=-seg;yy<=H2+seg;yy+=seg/2){const wy=yy+off,n=Math.floor(wy/(seg/2));const w=(far?48:30)+hsh(n+side*999+par*77)*(far?44:30)+Math.sin(wy*.004+side)*14;g.lineTo(side?W2-w:w,yy-(wy%(seg/2)))}
       g.lineTo(bx,H2+seg);g.closePath();g.fill();
@@ -736,8 +739,9 @@ function maybeEvent(){
 }
 // ---------- sound ----------
 let AC=null,muted=false,amb=null;try{muted=localStorage.getItem('abyssal-mute')==='1'}catch(e){}
+let ambF=null;
 function audioOn(){
-  if(muted)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(muted)return;try{if(!ambF){ambF=new Audio('assets/ambient.mp3');ambF.loop=true;ambF.volume=.22}ambF.play().catch(()=>{})}catch(e){}try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
   if(!amb){const g=AC.createGain();g.gain.value=.035;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=320;
     const o1=AC.createOscillator(),o2=AC.createOscillator();o1.type='sine';o1.frequency.value=55;o2.type='triangle';o2.frequency.value=82.4;
     const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07;lg.gain.value=120;lfo.connect(lg);lg.connect(f.frequency);
@@ -783,11 +787,20 @@ function mSched(){if(!MUS.on||!AC)return;const tr=TRACKS[MUS.ti],spb=60/tr.bpm,b
   if(AC.currentTime-MUS.start>150)mSwitch()}
 function mSwitch(){if(!AC)return;let n;do{n=Math.floor(Math.random()*TRACKS.length)}while(TRACKS.length>1&&n===MUS.ti);MUS.ti=n;MUS.beat=0;MUS.mel=7;MUS.start=AC.currentTime;MUS.next=AC.currentTime+.1;
   $('bMus').title='Music: '+TRACKS[n].n}
-function startMusic(){if(!musicOn)return;if(!ensureAC())return;if(!MUS.g){MUS.g=AC.createGain();MUS.g.gain.value=0;MUS.g.connect(AC.destination)}
+function startGenMusic(){if(!musicOn)return;if(!ensureAC())return;if(!MUS.g){MUS.g=AC.createGain();MUS.g.gain.value=0;MUS.g.connect(AC.destination)}
   MUS.g.gain.setTargetAtTime(.55,AC.currentTime,1.2);if(MUS.on)return;MUS.on=true;mSwitch();MUS.iv=setInterval(mSched,120)}
-function stopMusic(){MUS.on=false;clearInterval(MUS.iv);if(MUS.g&&AC)MUS.g.gain.setTargetAtTime(0,AC.currentTime,.3)}
+function stopGenMusic(){MUS.on=false;clearInterval(MUS.iv);if(MUS.g&&AC)MUS.g.gain.setTargetAtTime(0,AC.currentTime,.3)}
+// ---- Artlist music files (fallback: generative tracks above) ----
+const MFILES=['assets/music1.mp3','assets/music2.mp3','assets/music3.mp3','assets/music4.mp3','assets/music5.mp3'],MNAMES=['Drifting lights','Lantern strings','Pressure','Music box waltz','Hadal choir'];
+const MF={cur:null,idx:-1,ok:true,fadeIv:null};
+function mfFade(a,to,ms,done){const from=a.volume,st=performance.now();const tick=()=>{const k=Math.min(1,(performance.now()-st)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(tick);else if(done)done()};tick()}
+function mfPlay(){let n;do{n=Math.floor(Math.random()*MFILES.length)}while(MFILES.length>1&&n===MF.idx);MF.idx=n;const a=new Audio(MFILES[n]);a.preload='auto';a.volume=0;const old=MF.cur;MF.cur=a;
+  a.addEventListener('timeupdate',()=>{if(MF.cur===a&&a.duration&&a.currentTime>a.duration-4&&!a._next){a._next=1;if(musicOn)mfPlay()}});
+  a.play().then(()=>{$('bMus').title='Music: '+MNAMES[n];mfFade(a,.45,3500);if(old)mfFade(old,0,3500,()=>old.pause())}).catch(()=>{if(MF.cur===a){MF.cur=old;if(!old){MF.ok=false;startGenMusic()}}})}
+function startMusic(){if(!musicOn)return;if(!MF.ok)return startGenMusic();if(MF.cur&&!MF.cur.paused){mfFade(MF.cur,.45,800);return}mfPlay()}
+function stopMusic(){stopGenMusic();if(MF.cur){const a=MF.cur;mfFade(a,0,600,()=>a.pause());MF.cur=null}}
 function setMusic(v){musicOn=v;try{localStorage.setItem('abyssal-music',v?'1':'0')}catch(e){}$('bMus').classList.toggle('off',!v);$('bMus').setAttribute('aria-label',v?'Music on':'Music off');if(v)startMusic();else stopMusic()}
-function setMute(v){muted=v;$('bSnd').classList.toggle('off',v);try{if(AC&&AC._storm&&v){AC._storm.gain.value=0;AC._surf.gain.value=0}}catch(e){}try{localStorage.setItem('abyssal-mute',v?'1':'0')}catch(e){}$('bSnd').textContent=v?'🔇':'🔊';$('bSnd').setAttribute('aria-label',v?'Sound off':'Sound on');if(v){if(amb)amb.gain.value=0}else audioOn()}
+function setMute(v){muted=v;$('bSnd').classList.toggle('off',v);try{if(AC&&AC._storm&&v){AC._storm.gain.value=0;AC._surf.gain.value=0}}catch(e){}try{localStorage.setItem('abyssal-mute',v?'1':'0')}catch(e){}$('bSnd').textContent=v?'🔇':'🔊';$('bSnd').setAttribute('aria-label',v?'Sound off':'Sound on');if(v){if(amb)amb.gain.value=0;if(ambF)ambF.pause()}else audioOn()}
 // ---------- save / continue ----------
 const SK='abyssal-station-save-v1';
 const LBK='abyssal-lb';

@@ -2,7 +2,7 @@
 
 A deep-sea research station builder by **ModuleFest**. Build your station downward into an ocean trench, room by room, from the surface platform through the Twilight, Midnight, Abyss and Hadal depth bands. Run crew and cargo lifts, launch subs from the moon pool to chart the fog and catalogue strange species, send divers out of the airlock, and keep the station alive through storms, shark frenzies and visiting VIPs.
 
-Current version: **0.23.0** (shown in small text on the splash screen).
+Current version: **0.23.1** (shown in small text on the splash screen).
 
 ## Play
 

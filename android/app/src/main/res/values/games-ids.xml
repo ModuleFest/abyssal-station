@@ -6,5 +6,5 @@
   Achievement and leaderboard ids go in native/game-services.json, not here.
 -->
 <resources>
-    <string name="game_services_project_id" translatable="false">000000000000</string>
+    <string name="game_services_project_id" translatable="false">1092744542773</string>
 </resources>

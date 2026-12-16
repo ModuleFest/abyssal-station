@@ -268,6 +268,57 @@ body.light .stier>div{background:#eef5f9}
 body.rm #rot .ph{animation:none}
 body.rotblock #rot{display:flex}
 @media(max-width:600px){.hud .speed{flex-basis:100%;justify-content:flex-start;margin-right:0}}
+#ptb{display:none}
+.pbd{position:absolute;top:2px;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ff5a5a;color:#fff;font:700 10px/16px Barlow,sans-serif;box-shadow:0 0 6px rgba(255,90,90,.7)}
+.pbd.dot{min-width:9px;width:9px;height:9px;padding:0;top:5px;right:14px}
+.pbd[hidden]{display:none}
+.mgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mgrid2 button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:64px}
+.mgrid2 i{font-style:normal;font-size:22px}
+@media(max-width:600px){
+ #ptb{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:7;justify-content:space-around;gap:4px;padding:6px calc(6px + var(--sar)) calc(6px + var(--sab)) calc(6px + var(--sal));background:linear-gradient(#0a2236,#04121f);border-top:2px solid #c9a24a;box-shadow:0 -4px 14px rgba(0,0,0,.5)}
+ #ptb button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:54px;padding:4px 0;border-radius:12px;background:rgba(12,40,62,.7);border:1px solid #2b5f80;font-size:11px}
+ #ptb button.on{background:#14506e;border-color:#3fd0c9}
+ #ptb i{font-style:normal;font-size:21px;line-height:1.1}
+ .dock .tools,.dock #bbar,.dock #next{display:none!important}
+ .dock{background:none;padding-bottom:calc(76px + var(--sab));pointer-events:none}
+ .dock>*{pointer-events:auto}
+ #sMore{top:auto!important;bottom:calc(78px + var(--sab))!important;max-height:60vh}
+ .cam{bottom:calc(92px + var(--sab))!important}
+ #bBonus{bottom:calc(84px + var(--sab))!important}
+ #toast{bottom:calc(84px + var(--sab))!important}
+}
+.mgrid2 .ph{display:none}
+@media(max-width:600px){
+ .mgrid2 .ph{display:flex}
+ #aud #bMus,#aud #bSnd,#aud #bSet{display:none}
+ #aud button{width:38px;min-height:34px}
+ .hud{padding:calc(4px + var(--sat)) calc(6px + var(--sar)) 8px calc(6px + var(--sal));gap:4px}
+ .hud .row{flex-wrap:nowrap;gap:6px;padding-right:44px;min-height:34px}
+ #cmdr{width:30px;height:30px}
+ .hud h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+ #stName small{display:none}
+ .hud .speed{flex:none!important;flex-basis:auto!important;margin:0 0 0 auto!important;gap:3px;flex-wrap:nowrap}
+ .hud .speed button{min-height:30px!important;padding:0 7px!important;font-size:12px!important}
+ #restart{display:none}
+ .res{gap:4px}
+ .chip{min-width:0!important;padding:2px 6px!important;border-radius:8px}
+ .chip small{font-size:9px!important;line-height:1.1}
+ .chip small:nth-of-type(2){display:none}
+ .chip b{font-size:14px!important;line-height:1.1}
+ .chip .bar{height:3px;margin-top:2px}
+ #ptb{padding-top:4px}
+ #ptb button{min-height:44px;font-size:10px;border-radius:10px;padding:2px 0}
+ #ptb i{font-size:17px}
+ .dock{padding-bottom:calc(58px + var(--sab))}
+ #sMore{bottom:calc(60px + var(--sab))!important;height:auto!important;max-height:70vh}
+ .cam{bottom:calc(66px + var(--sab))!important;gap:4px}
+ .cam button{width:38px;height:38px;min-height:0;font-size:16px}
+ #bBonus{bottom:calc(62px + var(--sab))!important}
+ #toast{bottom:calc(62px + var(--sab))!important;font-size:12px;padding:6px 10px}
+ #mis.min{padding:3px 8px;font-size:11px}
+}
+body.sheetopen #mis{display:none!important}
 </style>
 </head>
 <body>
@@ -323,6 +374,25 @@ body.rotblock #rot{display:flex}
   <div id="bmenu" hidden><div id="btabs"></div><div class="builds" id="builds"></div></div>
   <p id="next" hidden></p>
 </div>
+<nav id="ptb" aria-label="Main">
+  <button data-px="bBuild"><i>🛠</i><span>Build</span></button>
+  <button id="pView"><i>🌊</i><span>Ocean</span></button>
+  <button data-px="bTech"><i>🔬</i><span>Research</span><b class="pbd" id="pbTech" hidden></b></button>
+  <button data-px="bMap"><i>🧭</i><span>Missions</span></button>
+  <button id="pMore"><i>⋯</i><span>More</span><b class="pbd dot" id="pbMore" hidden></b></button>
+</nav>
+<section class="sheet" id="sMore" hidden><h2>More <button data-close>Close</button></h2><div class="mgrid2">
+  <button data-px="bEv"><i>🗓</i><span>Events</span><b class="pbd dot" id="pbEv" hidden></b></button>
+  <button data-px="bCat"><i>📖</i><span>Catalogue</span></button>
+  <button data-px="bCrew"><i>👥</i><span>Crew</span></button>
+  <button data-px="bAw"><i>🏆</i><span>Achievements</span></button>
+  <button data-px="bLog"><i>📜</i><span>Log</span></button>
+  <button data-px="bMove"><i>✋</i><span>Move room</span></button>
+  <button data-px="bHelp"><i>❓</i><span>Tips</span></button>
+  <button data-px="bMus" class="ph"><i>🎵</i><span>Music</span></button>
+  <button data-px="bSnd" class="ph"><i>🔊</i><span>Sound</span></button>
+  <button data-px="bSet" class="ph"><i>⚙</i><span>Settings</span></button>
+</div></section>
 <section class="sheet" id="sCat" hidden><h2>Catalogue <button data-close>Close</button></h2><div class="cat" id="cat"></div></section>
 <section class="sheet" id="sCrew" hidden><h2>Crew: experts and support staff <button data-close>Close</button></h2><div id="crewl"></div></section>
 <section class="sheet" id="sTech" hidden><h2>Research <button data-close>Close</button></h2><p class="sub">Permanent upgrades for the whole station. Each has 5 levels.</p><div id="techl"></div></section>
@@ -342,7 +412,7 @@ body.rotblock #rot{display:flex}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.33.3</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.2</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -1586,6 +1656,7 @@ const support=()=>G?Math.min(40,6+rooms().filter(m=>m.t!=='ops'&&m.t!=='hab').le
 const MORALE_ROOMS=new Set(['gym','rec','quiet','aqua','mess','flood']);
 const crew=()=>Math.max(0,rooms().filter(m=>m.t==='hab').reduce((a,m)=>a+1+(m.lvl||1),0)-G.lost);
 const cost=(t,lv)=>Math.round(M[t].cost*(1+.25*band(lv))*(G&&G.tech?tv('cheap'):1)*(dmod('cheap')?.75:1)/5)*5;
+const BUBT={lab:.12,pen:.15,aqua:.15,comms:.1,studio:.1,mess:.08,galley:.08,salv:.1,hydro:.06,drone:.08,sonar:.06};
 const running=m=>m&&m.on&&!m.leak&&m.pw;
 const lvHas=(lv,t)=>!!(G.levels[lv]&&G.levels[lv].some(m=>m&&m.t===t&&!m.leak));
 const braced=lv=>[lv-1,lv,lv+1].some(j=>lvHas(j,'brace'));
@@ -1781,6 +1852,7 @@ function step(){
    led('Comms streaming',iC);led('Specimen tanks',iP);led('Station grant',iG);led('Visitor tickets',iA);led('Room upkeep',-uR*kf);led('Crew wages',-uW*kf);
    G.cacc=(G.cacc||0)+inc-charge;const whole=G.cacc>0?Math.floor(G.cacc):Math.ceil(G.cacc);G.cacc-=whole;G.credits+=whole;
    if(G.credits<0){G.credits=0;G.cacc=0}}
+  for(const m of R){const b=BUBT[m.t];if(!b||!running(m))continue;const L=m.lvl||1,cap=12+8*L;m.bub=Math.min(cap,(m.bub||0)+b*L*(G.mode==='hard'?.7:1))}
   G.crH=(G.crH||[]);G.crH.push(G.credits);if(G.crH.length>21)G.crH.shift();
   for(const m of R){if(m.od>0)m.od--;else if(m.odcd>0)m.odcd--}
   updWx();updMorale(R);checkMission();checkAwards();maybeEvent();if(G.tick%15===0)saveGame();renderSheets();
@@ -2317,7 +2389,7 @@ function drawRoomInner(m,x,y,w,h,t){
   if(m.t==='hab'||m.t==='flood')porthole(x+w-16,y+16,6,t+a);
   frontFrame(m,x,y,w,h,on,t);
 
-  cx.font='700 7.5px Barlow,sans-serif';const lw=cx.measureText(M[m.t].n).width+15;cx.fillStyle='rgba(4,12,20,.72)';rr(x+4,y+4,lw,11,5.5);cx.fill();cx.fillStyle=M[m.t].col;cx.beginPath();cx.arc(x+9.5,y+9.5,2.2,0,7);cx.fill();cx.fillStyle='#eaf6fb';cx.textAlign='left';cx.fillText(M[m.t].n,x+14,y+12.3);
+  cx.font='700 7.5px Barlow,sans-serif';const lw=cx.measureText(M[m.t].n).width+15;cx.fillStyle='rgba(4,12,20,.72)';rr(x+4,y+4,lw,11,5.5);cx.fill();cx.fillStyle=M[m.t].col;cx.beginPath();cx.arc(x+9.5,y+9.5,2.2,0,7);cx.fill();cx.fillStyle='#eaf6fb';cx.textAlign='left';cx.fillText(M[m.t].n,x+14,y+12.3);if((m.lvl||1)>1){for(let p=0;p<Math.min(5,m.lvl-1);p++){const px=x+4+lw+4+p*6,py=y+9.5;cx.fillStyle='#ffd36b';cx.beginPath();cx.moveTo(px,py-3);cx.lineTo(px+2.4,py);cx.lineTo(px,py+3);cx.lineTo(px-2.4,py);cx.fill()}}
   if(!m.on||(!m.pw&&!m.leak)){cx.fillStyle='rgba(3,10,18,.55)';cx.fillRect(x,y,w,h);cx.fillStyle=m.on?'#ff8a3d':'#ffd23f';cx.font='700 12px Barlow,sans-serif';cx.textAlign='right';cx.fillText((CB?'⚡✕ ':'')+(m.on?'NO POWER':'OFF'),x+w-6,y+32);cx.textAlign='left'}
   if(m.flood>0){const fh=(h-4)*m.flood/100;cx.fillStyle='rgba(40,120,220,.55)';cx.beginPath();cx.moveTo(x,y+h);for(let i=0;i<=w;i+=8)cx.lineTo(x+i,y+h-fh+Math.sin(t*3+i/9)*1.5);cx.lineTo(x+w,y+h);cx.fill()}
   if(m.leak){const fl=RM||Math.sin(t*10)>0;if(CB){cx.fillStyle='rgba(0,0,0,.7)';rr(x+w-58,y+h-26,52,14,4);cx.fill();cx.fillStyle='#ffd23f';cx.font='800 10px Barlow,sans-serif';cx.textAlign='center';cx.fillText('⚠ LEAK',x+w-32,y+h-15.5);cx.textAlign='left'}cx.strokeStyle=fl?'#ff5a5a':'#7a1f1f';cx.lineWidth=3;cx.strokeRect(x+1.5,y+1.5,w-3,h-3);
@@ -3069,8 +3141,9 @@ function draw(t){
       cx.setLineDash([6,5]);cx.strokeStyle='rgba(63,208,201,.6)';cx.lineWidth=1.5;rr(HX0+.5,y+2.5,HX1-HX0-1,RH-4,6);cx.stroke();cx.setLineDash([]);
       cx.fillStyle='rgba(63,208,201,.9)';cx.font='600 13px Barlow,sans-serif';cx.textAlign='center';cx.fillText('Build a room here to extend both shafts ↓',(HX0+HX1)/2,y+RH/2+5);cx.textAlign='left';
     }
-    cx.fillStyle='rgba(170,215,235,.7)';cx.font='600 11px Barlow,sans-serif';cx.textAlign='right';cx.fillText(DEPTH[r].toLocaleString()+' m',GX-6,y+RH/2+4);cx.textAlign='left';
+    
   }
+  drawGauge(t,n);
   {const dt=lastT==null?0:Math.min(.1,t-lastT);lastT=t;frameDt=dt*(speed>0?Math.min(speed,2):0);updLifts(dt*(speed>0?Math.min(speed,2):0));drawLifts(t)}
 
   // ocean grid
@@ -3121,7 +3194,7 @@ function draw(t){
     s.x+=dx*.12;s.y+=(ty-s.y)*.12;drawSub(s,t);
   }
   for(const s of G.subs)if(s.st==='lost'){cx.fillStyle='#ff8a3d';cx.font='600 11px Barlow,sans-serif';cx.textAlign='center';cx.fillText(`new sub in ${subLeft(s)}`,subHomeX(s),TOP+s.bay.lv*RH+RH-12-(s.slot?12:0));cx.textAlign='left'}
-  drawRDrag(t);drawBDrag(t);
+  drawBubbles(t);drawRDrag(t);drawBDrag(t);
   cx.setTransform(DPR,0,0,DPR,0,0);const vg=cx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.4)');cx.fillStyle=vg;cx.fillRect(0,0,VW,VH);
 }
 
@@ -3132,7 +3205,31 @@ function cell(p){
   for(let s=0;s<3;s++)if(p.x>=roomX(s)&&p.x<roomX(s)+RW)return{r,side:s};
   return null;
 }
+
+function bubPos(m){return [roomX(m.side)+RW-20,TOP+m.lv*RH+22]}
+function drawBubbles(t){G.bubHit=[];
+  for(const m of rooms()){if(!m.bub||m.bub<5)continue;const [bx,by0]=bubPos(m),by=by0+(RM?0:Math.sin(t*2.2+m.lv+m.side)*2.5),full=m.bub>=12+8*(m.lvl||1)-.01,r=13;
+    G.bubHit.push({m,x:bx,y:by,r:Math.max(r+6,24/cam.s)});
+    cx.save();cx.globalCompositeOperation='lighter';glow(bx,by,r*2.4,full?'#ffd36b':'#7fe8ff',full?.55:.35);cx.restore();
+    const g=cx.createRadialGradient(bx-4,by-5,2,bx,by,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.35,'rgba(120,220,255,.22)');g.addColorStop(1,'rgba(40,120,170,.55)');
+    cx.fillStyle=g;cx.beginPath();cx.arc(bx,by,r,0,7);cx.fill();
+    cx.lineWidth=2.2;cx.strokeStyle='#c9a24a';cx.beginPath();cx.arc(bx,by,r,0,7);cx.stroke();cx.lineWidth=.8;cx.strokeStyle='#ffe7a8';cx.beginPath();cx.arc(bx,by,r-2,0,7);cx.stroke();
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;cx.fillStyle='#8a6a2a';cx.beginPath();cx.arc(bx+Math.cos(a)*r,by+Math.sin(a)*r,1,0,7);cx.fill()}
+    cx.fillStyle='#ffd36b';cx.beginPath();cx.arc(bx,by-2,5,0,7);cx.fill();cx.fillStyle='#b5852a';cx.font='700 7px Barlow,sans-serif';cx.textAlign='center';cx.fillText('cr',bx,by+.5);
+    cx.fillStyle='#fff';cx.font='700 9px Barlow,sans-serif';cx.fillText(Math.floor(m.bub),bx,by+10);cx.textAlign='left';
+    cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.ellipse(bx-5,by-6,3,1.6,-.6,0,7);cx.fill()}
+}
+function tapBubble(w){if(!G.bubHit)return false;for(const h of G.bubHit){if(Math.hypot(w.x-h.x,w.y-h.y)<=h.r){const v=Math.floor(h.m.bub);h.m.bub-=v;cr('Collected earnings',v);
+  vis.push({k:'ftxt',x:h.x,y:h.y-14,txt:'+'+v+' cr',T:0});sfx('good');bump('collect');fxEvent('collect',{v});ui();return true}}return false}
+function drawGauge(t,n){const x0=GX-44,y0=TOP-6,y1=TOP+Math.min(ROWS,n+1)*RH;
+  const rg=cx.createLinearGradient(x0+38,0,x0+44,0);rg.addColorStop(0,'#5b4520');rg.addColorStop(.5,'#d8b25c');rg.addColorStop(1,'#5b4520');cx.fillStyle=rg;cx.fillRect(x0+38,y0,5,y1-y0);
+  for(let r=0;r<Math.min(ROWS,n+1);r++){const y=TOP+r*RH;for(let k=1;k<4;k++){cx.fillStyle='rgba(216,178,92,.6)';cx.fillRect(x0+34,y+k*RH/4,4,1)}
+    const cy=y+RH/2,pg=cx.createLinearGradient(0,cy-8,0,cy+8);pg.addColorStop(0,'#e9c977');pg.addColorStop(1,'#8a6a2a');cx.fillStyle=pg;rr(x0-4,cy-8,44,16,4);cx.fill();
+    cx.fillStyle='#1b1408';rr(x0-2,cy-6,40,12,3);cx.fill();cx.fillStyle=r===deepest()?'#ffd36b':'rgba(233,201,119,.9)';cx.font='700 9px "Barlow Condensed",Barlow,sans-serif';cx.textAlign='center';cx.fillText(DEPTH[r].toLocaleString()+' m',x0+18,cy+3.2);cx.textAlign='left';
+    cx.fillStyle='#e9c977';cx.beginPath();cx.arc(x0+40.5,cy,2.4,0,7);cx.fill()}
+  const d=deepest(),py=TOP+d*RH+RH/2+(RM?0:Math.sin(t*1.5)*1.5);cx.fillStyle='#ffd36b';cx.beginPath();cx.moveTo(x0+44,py);cx.lineTo(x0+51,py-5);cx.lineTo(x0+51,py+5);cx.fill()}
 function onTap(e){
+  if(!G.over&&tapBubble(pos(e)))return;
   {const w=pos(e),h=G.shipHit;if(h&&w.x>=h.x&&w.x<=h.x+h.w&&w.y>=h.y&&w.y<=h.y+h.h){renameShip();return}}
   const q=cell(pos(e));if(!q||G.over)return;
   if(q.grid){send(q.c,q.r);return}
@@ -3148,7 +3245,7 @@ function onTap(e){
 const cam={x:0,y:0,s:1,tx:0,ty:0,ts:1};let VW=innerWidth,VH=innerHeight,camInit=false;
 let HUDB=0;function measureHud(){const h=document.querySelector('.hud');if(!h)return;const b=Math.round(h.getBoundingClientRect().bottom);if(b!==HUDB){HUDB=b;document.documentElement.style.setProperty('--hudb',b+'px')}if(!hudFit&&HUDB>60&&typeof G!=='undefined'&&G&&$('splash').hidden&&$('ov').hidden){hudFit=true;HUDB2=0;}const m=$('mis');HUDB2=(m&&!m.hidden&&m.offsetParent&&innerWidth<600)?Math.round(m.getBoundingClientRect().bottom):HUDB}
 let HUDB2=0,hudFit=false;setInterval(()=>{const f=hudFit;measureHud();if(hudFit&&!f)viewStation()},400);
-const TOPPAD=()=>Math.max(VW<600?150:130,(HUDB2||HUDB)+10),BOTPAD=()=>(VW<600?150:140);
+const TOPPAD=()=>Math.max(VW<600?60:130,(HUDB2||HUDB)+6),BOTPAD=()=>(VW<600?70:140);
 function fitScale(){return Math.max(.3,Math.min(2.4,VW<VH?VW/(2*RW+SW+30):VW/(HX1+70)))}
 function clampCam(){
   const vw=VW/cam.ts,vh=VH/cam.ts;
@@ -3337,6 +3434,19 @@ function orientGuard(){const coarse=matchMedia('(pointer:coarse)').matches;if(!c
   if(el){el.className=phone?'toP':'toL';$('rotT').textContent=phone?'Turn your phone upright to play':'Turn your tablet sideways to play'}
   try{const so=window.__so;if(so&&so.lock)so.lock(phone?'portrait':'landscape').catch(()=>{})}catch(e){}}
 addEventListener('resize',orientGuard);addEventListener('orientationchange',()=>setTimeout(orientGuard,200));orientGuard();
+
+/* phone toolbar */
+for(const b of document.querySelectorAll('[data-px]'))b.addEventListener('click',()=>{const t=$(b.dataset.px);if(b.closest('#sMore'))$('sMore').hidden=true;if(t)t.click()});
+$('pView').onclick=()=>{const ocean=$('vOcean').classList.contains('on');(ocean?$('vStation'):$('vOcean')).click()};
+$('pMore').onclick=()=>{const m=$('sMore');const was=!m.hidden;for(const x of document.querySelectorAll('.sheet'))x.hidden=true;m.hidden=was};
+function ptbUpd(){if(!G)return;const ocean=$('vOcean').classList.contains('on');const v=$('pView');v.querySelector('i').textContent=ocean?'🏗':'🌊';v.querySelector('span').textContent=tr(ocean?'Station':'Ocean');
+  let n=0;try{for(const k in TECH)if(tl(k)<TMAX&&G.credits>=tCost(k))n++}catch(e){}const b=$('pbTech');b.hidden=!n;b.textContent=n;
+  const ev=!$('evDot').hidden;$('pbEv').hidden=!ev;$('pbMore').hidden=!ev;$('bBuild')&&document.querySelector('#ptb [data-px=bBuild]').classList.toggle('on',$('bBuild').classList.contains('on'))}
+setInterval(ptbUpd,500);
+
+/* hide the mission card while any side sheet is open */
+function sheetCk(){document.body.classList.toggle('sheetopen',[...document.querySelectorAll('.sheet')].some(x=>!x.hidden)||!$('bmenu').hidden)}
+new MutationObserver(sheetCk).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});sheetCk();
 }
 
 </script>

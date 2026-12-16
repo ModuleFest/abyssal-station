@@ -1,0 +1,32 @@
+{
+  "locale": "en-GB",
+  "title": "Fathom: Deep Station",
+  "subtitle_apple": "Build a station in the deep",
+  "short_description_google": "Build a research station down an ocean trench and survive the deep.",
+  "promotional_text_apple": "Build downward into the trench, keep your crew breathing and discover what lives in the dark. Plays fully offline.",
+  "keywords_apple": "ocean,underwater,sea,submarine,base,builder,station,tycoon,management,simulation,deep,trench,crew",
+  "full_description": "Build a research station down an ocean trench, room by room, from the surface platform to the Hadal floor 9,000 metres below.\n\nRun crew and cargo lifts, launch subs from the moon pool to chart the fog and catalogue strange species, and send divers out through the airlock. Keep your experts and support staff breathing, fed and happy while storms, shark frenzies, floods and visiting VIPs test your station.\n\nFEATURES\n• Dozens of rooms to build and upgrade, from the galley and sick bay to the fusion core and twin moon pool\n• Subs, drones and divers to explore the trench and discover 8 deep-sea species\n• A busy surface: supply ships, tankers, navy support ships, a helicopter and a lighthouse\n• Story missions, then endless generated missions\n• Campaign, Zen, Practice and Hardcore modes\n• 28 achievements and leaderboards with Game Center / Google Play Games\n• Cloud save to carry your station to a new phone\n\nPlays fully offline. No account needed, no ads, no tracking.\n\nA ModuleFest game.",
+  "urls": {
+    "privacy": "https://fathom.modulefest.app/privacy-policy/",
+    "support": "https://fathom.modulefest.app/support/",
+    "marketing": "https://fathom.modulefest.app/"
+  },
+  "copyright": "2026 ModuleFest",
+  "category_apple": {
+    "primary": "GAMES",
+    "primary_sub": [
+      "GAMES_SIMULATION",
+      "GAMES_STRATEGY"
+    ]
+  },
+  "category_google": "Simulation",
+  "contains_ads": false,
+  "review_notes_apple": "Fathom: Deep Station is a single-player offline building game. No account or sign-in is needed. Game Center is optional and is used only for achievements and leaderboards. Progress is saved on the device, with an optional copy in the player's iCloud. The app has no ads, analytics or tracking. To see purchases: tap the Pearls counter on the top bar. To see achievements: Menu, then Achievements.",
+  "screenshots": {
+    "iphone_6_9": "iphone-6.9/",
+    "ipad_13": "ipad-13/",
+    "google_phone": "play-phone/",
+    "google_feature_graphic": "play-feature-graphic-1024x500.png",
+    "google_icon_512": "../../icons/android/play-store-512.png"
+  }
+}

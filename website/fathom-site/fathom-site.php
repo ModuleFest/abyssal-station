@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Fathom: Deep Station website
  * Description: The website for Fathom: Deep Station, a ModuleFest game. Renders the home, privacy policy, support and delete-your-data pages on fathom.modulefest.app only.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: ModuleFest
  * Requires PHP: 7.4
  * License: Proprietary
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FATHOM_SITE_VER', '1.0.0' );
+define( 'FATHOM_SITE_VER', '1.0.1' );
 define( 'FATHOM_SITE_HOST', 'fathom.modulefest.app' );
 
 /** True when the current site is the Fathom site (so a network activation is harmless elsewhere). */
@@ -452,15 +452,15 @@ function fathom_site_home() {
 function fathom_site_privacy() {
 	?>
 <main id="main">
-<section class="page-head"><div class="wrap"><span class="kicker">Privacy</span><h1>Privacy policy</h1><p>How Fathom: Deep Station and this website handle your information. Last updated 16 December 2026.</p></div></section>
+<section class="page-head"><div class="wrap"><span class="kicker">Privacy</span><h1>Privacy policy</h1><p>How Fathom: Deep Station and this website handle your information. Last updated 16 December 2026 (version 1.1).</p></div></section>
 <section class="doc"><div class="wrap">
-	<div class="note"><strong>The short version.</strong> Fathom: Deep Station is a game made by ModuleFest. You don't need an account. Your station, progress and settings are saved on your own device. The game doesn't show adverts, doesn't use analytics or tracking, and doesn't send your progress to us. Purchases are handled by Apple or Google. We don't sell information about you.</div>
+	<div class="note"><strong>The short version.</strong> Fathom: Deep Station is a game made by ModuleFest. You don't need an account. Your station, progress and settings are saved on your own device. If you sign in to Game Center or Google Play Games, your achievements and scores go to that service, and the app can keep a copy of your save in iCloud or Play Games Saved Games. The game doesn't show adverts, doesn't use analytics or tracking, and never sends your progress to us. Purchases are handled by Apple or Google. We don't sell information about you.</div>
 
 	<h2>Who we are</h2>
 	<p>Fathom: Deep Station (the "game") and fathom.modulefest.app (the "website") are made by ModuleFest in the United Kingdom. ModuleFest is responsible for the information described here. You can reach us through our <a href="<?php echo esc_url( home_url( '/support/' ) ); ?>">support page</a>.</p>
 
 	<h2>What stays on your device</h2>
-	<p>Your station, missions, credits, Pearls, achievements, your on-device leaderboard, the names you give your station and ships, and your music and sound settings are stored on your phone or tablet. They never leave your device and we can't see them. If you delete the app, they are removed.</p>
+	<p>Your station, missions, credits, Pearls, achievements, your on-device leaderboard, the names you give your station and ships, and your music and sound settings are stored on your phone or tablet. We can't see them. If you delete the app, the copy on your device is removed (see below for the optional copy in iCloud or Play Games Saved Games).</p>
 
 	<h2>What we don't collect</h2>
 	<ul>
@@ -474,10 +474,12 @@ function fathom_site_privacy() {
 	<p>When you tap Share on a result card, the game opens your device's own share sheet. You choose whether to share and who with. We don't receive anything you share.</p>
 
 	<h2>Purchases</h2>
-	<p>Optional in-app purchases (such as Pearl packs) are handled entirely by the App Store or Google Play under their own terms and privacy policies. We never see your card or payment details. Your device tells the game that a purchase has completed so it can add what you bought.</p>
+	<p>Optional in-app purchases (such as Pearl packs) are handled entirely by the App Store or Google Play under their own terms and privacy policies. Purchases are processed by Apple or Google. We receive only standard, anonymous sales reports from them, never your payment details. Your device tells the game that a purchase has completed so it can add what you bought, and your purchase history is kept by Apple or Google in your account with them.</p>
 
-	<h2>Game services</h2>
-	<p>If a future version adds Game Center on iPhone and iPad, or Google Play Games on Android, for achievements, leaderboards or cloud saves, using them will be optional. Your scores and progress would then be shared with that service under its own privacy policy, and we would not receive your account details.</p>
+	<h2>Game Center, Google Play Games and cloud save (app versions only)</h2>
+	<p>If you are signed in to Game Center (iPhone and iPad) or Google Play Games (Android), the app sends your unlocked achievements and your scores to that service so they appear on its achievements and leaderboards. That service identifies you by its own player ID. On iPhone and iPad the app also keeps a copy of your saved game in your own iCloud storage; on Android it keeps a copy in Google Play Games Saved Games. This lets you continue on a new device.</p>
+	<p>These services are run by Apple and Google under your account with them, and their privacy policies apply. ModuleFest does not run a server for the game and cannot see your achievements, scores or cloud saves. Signing in is optional: the game works fully offline without it.</p>
+	<p>To remove this data, sign out of Game Center or Google Play Games, or delete it from your Apple ID iCloud settings or your Play Games profile (play.google.com/games/profile). You can also contact us through the <a href="<?php echo esc_url( home_url( '/delete-account/' ) ); ?>">delete-your-data page</a>.</p>
 
 	<h2>Changes to the game</h2>
 	<p>If we ever add adverts, analytics or any other feature that handles personal information, we will update this policy before that version is released and describe exactly what is collected and why.</p>
@@ -490,7 +492,7 @@ function fathom_site_privacy() {
 	<p>Fathom: Deep Station is suitable for all ages. Because it needs no account and collects no personal information, children can play without giving us their name, email or any other details. Parents can turn off in-app purchases in the device's settings (Screen Time on iPhone and iPad, or purchase authentication in Google Play).</p>
 
 	<h2>Your rights</h2>
-	<p>Under UK data protection law you can ask us for a copy of the information we hold about you, ask us to correct it, or ask us to delete it. For the game, we hold nothing about you. For website messages, see <a href="<?php echo esc_url( home_url( '/delete-account/' ) ); ?>">Delete your data</a>. If you are unhappy with how we handle your information, you can complain to the Information Commissioner's Office (ico.org.uk).</p>
+	<p>Under UK data protection law you can ask us for a copy of the information we hold about you, ask us to correct it, or ask us to delete it. For the game, we hold nothing about you: achievements, scores and cloud saves are held by Apple or Google, as described above. For website messages, see <a href="<?php echo esc_url( home_url( '/delete-account/' ) ); ?>">Delete your data</a>. If you are unhappy with how we handle your information, you can complain to the Information Commissioner's Office (ico.org.uk).</p>
 
 	<h2>Links to ModuleFest</h2>
 	<p>The game and this website may link to ModuleFest's other games and apps. What happens on those sites is covered by their own privacy policies.</p>
@@ -524,7 +526,7 @@ function fathom_site_support( $notice ) {
 		<details><summary>Why are my rooms switching off?</summary><p>That's a brownout: your rooms are using more power than you make. Build a Battery room, a Thermal tap on a vent level, or later a Fusion core. You can also tap a room and switch it off until you have more power.</p></details>
 		<details><summary>My crew are running out of oxygen</summary><p>Build Scrubber rooms to make oxygen, and keep an eye on hull leaks: seal them quickly before water spreads. A gas carrier at the jetty also tops up your oxygen for a while.</p></details>
 		<details><summary>How do I move a room?</summary><p>Press and hold a room, then drag it to an empty slot. You can also use Move room in the menu bar.</p></details>
-		<details><summary>Where is my progress saved?</summary><p>On your device. If you delete the app, your progress is deleted with it.</p></details>
+		<details><summary>Where is my progress saved?</summary><p>On your device. If you're signed in to Game Center or Google Play Games, the app also keeps a copy in iCloud or Play Games Saved Games, so you can carry on on a new device.</p></details>
 		<details><summary>I bought Pearls but didn't get them</summary><p>Close and reopen the game with an internet connection, which lets the store finish the purchase. If they still haven't arrived, contact us below with the date of the purchase and your device. Refunds are handled by Apple (reportaproblem.apple.com) or Google Play (your order history).</p></details>
 		<details><summary>Can I turn the music or sound off?</summary><p>Yes, use the 🎵 and 🔊 buttons at the top right of the screen.</p></details>
 	</div>
@@ -554,10 +556,11 @@ function fathom_site_support( $notice ) {
 function fathom_site_delete( $notice ) {
 	?>
 <main id="main">
-<section class="page-head"><div class="wrap"><span class="kicker">Your data</span><h1>Delete your data</h1><p>Fathom: Deep Station keeps your game on your own device, not on our servers.</p></div></section>
+<section class="page-head"><div class="wrap"><span class="kicker">Your data</span><h1>Delete your data</h1><p>Fathom: Deep Station keeps your game on your own device (and, if you choose, in iCloud or Play Games), never on our servers.</p></div></section>
 <section class="doc"><div class="wrap">
 	<h2>The quickest way: on your device</h2>
-	<p>To delete everything the game has saved, uninstall the app. Your station, progress, Pearls and settings are removed with it. There is no account to close.</p>
+	<p>To delete everything the game has saved on your device, uninstall the app. Your station, progress, Pearls and settings are removed with it. There is no account to close.</p>
+	<p>If you signed in to Game Center or Google Play Games, your achievements, scores and cloud save are held by Apple or Google. Sign out of that service, or delete the data in your Apple ID iCloud settings (Settings, your name, iCloud, Manage Storage) or your Play Games profile (play.google.com/games/profile).</p>
 	<p>Purchases are recorded by the App Store or Google Play in your account with them, under their own policies.</p>
 	<h2>Anything else</h2>
 	<p>If you've been in touch with us (for example through the support form) and want us to delete what we hold, ask here and we'll do it within 30 days.</p>

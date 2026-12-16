@@ -412,7 +412,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.2</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.3</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -745,7 +745,7 @@ let storeBusy=null;
 const storePrices=()=>{try{return (window.fathomNative&&window.fathomNative.prices&&window.fathomNative.prices())||{}}catch(e){return {}}};
 const priceOf=(id,fb)=>storePrices()[id]||fb;
 const packHidden=x=>{if(x.noads&&window.fathomNative&&window.fathomNative.available)return true;if(!canBuyNative())return false;const P=storePrices();return Object.keys(P).length>0&&!P[x.id]};
-function grantPack(id,info){info=info||{};if(id==='seasonpass'){const S=seasonState();if(S.pass)return;S.pass=true;metaSave();log(`Season Pass unlocked${info.demo?' (demo, no payment taken)':''}. Premium rewards are ready to claim.`,'good');sfx('good');fxEvent('purchase',{id,price:info.price||'£4.99',demo:!!info.demo});evDot();renderSheets();return}
+function grantPack(id,info){info=info||{};if(id==='seasonpass'){const S=seasonState();if(S.pass)return;S.pass=true;metaSave();log(`Season Pass unlocked${info.demo?' (demo, no payment taken)':''}. Premium rewards are ready to claim.`,'good');sfx('good');fxEvent('purchase',{id,price:info.price||'£2.99',demo:!!info.demo});evDot();renderSheets();return}
   const x=PACKS.find(q=>q.id===id);if(!x||!G)return;if(x.once&&G.bought.includes(x.id))return;const P=G.pearls||0;if(x.pe)G.pearls=P+x.pe;if(x.c)cr(info.demo?'Shop (demo)':'Shop',x.c);if(x.paint&&!G.paints.includes(x.paint))G.paints.push(x.paint);if(x.once)G.bought.push(x.id);if(x.noads){META.noads=1;metaSave();window.FATHOM_NOADS=true}
   fxEvent('purchase',{id:x.id,price:info.price||x.p,demo:!!info.demo});log(`Shop: ${x.n} added${x.pe?`, +${x.pe} Pearls`:''}${x.c?`, +${x.c.toLocaleString()} credits`:''}.${info.demo?' (Demo, no payment taken.)':' Thank you!'}`,'good');sfx('good');vis.push({k:'party',T:0,D:4});saveGame();ui();if(!$('pop').hidden&&$('popc').querySelector('[data-shop]'))openShop()}
 async function storeBuy(id){if(storeBusy)return;storeBusy=id;for(const b of document.querySelectorAll(`[data-shop="buy:${id}"],[data-ev="pass"]`)){b.disabled=true;b.textContent='…'}
@@ -1234,7 +1234,7 @@ function grantRew(r){if(r.cr)creditsTo(r.cr);if(r.pe)pearlsTo(r.pe);if(r.paint){
 function syncCos(){if(!G||!G.paints)return;for(const k of (META.cos&&META.cos.paint)||[])if(!G.paints.includes(k))G.paints.push(k)}
 function seasonClaimable(){const S=seasonState(),tr=Math.min(STIERS,Math.floor(S.xp/SXP));let n=0;for(let t=1;t<=tr;t++){if(!S.cf.includes(t))n++;if(S.pass&&!S.cp.includes(t))n++}return n}
 function seasonAct(a){const S=seasonState();if(G&&G.mode==='daily'&&a!=='pass'){log('Claim season rewards back at your own station.','warn');return}
-  if(a==='pass'){if(S.pass)return;if(canBuyNative()){storeBuy('seasonpass');return}grantPack('seasonpass',{demo:true,price:'£4.99'})}
+  if(a==='pass'){if(S.pass)return;if(canBuyNative()){storeBuy('seasonpass');return}grantPack('seasonpass',{demo:true,price:'£2.99'})}
   else if(a==='event'){const E=activeEvent();if(E&&!(META.evGot||[]).includes(E.id+dayKey().slice(0,4))){META.evGot=(META.evGot||[]).concat(E.id+dayKey().slice(0,4));cosAdd('port',E.port);if(E.paint){cosAdd('paint',E.paint);syncCos()}if(E.pe)pearlsTo(E.pe);metaSave();log(`${E.n} gift collected: ${E.gift}.`,'good');sfx('good');if(G)vis.push({k:'party',T:0,D:5})}}
   else{const [kind,ts]=a.split(':'),t=+ts,tr=Math.floor(S.xp/SXP);if(!(t>=1&&t<=Math.min(STIERS,tr)))return;const prem=kind==='sp',L=prem?S.cp:S.cf;if(L.includes(t)||(prem&&!S.pass))return;L.push(t);const r=sRew(t,prem);grantRew(r);metaSave();log(`Season tier ${t}${prem?' (Pass)':''}: ${r.txt}.`,'good');sfx('good');fxEvent('season',{season:S.id,tier:t,claimed:prem?'premium':'free'})}
   evDot();renderSheets();ui()}
@@ -1274,7 +1274,7 @@ function seasonHtml(){const S=seasonState(),tr=Math.floor(S.xp/SXP),cur=Math.min
   let rows='';for(let t=1;t<=STIERS;t++){const fr=sRew(t,false),pr=sRew(t,true),re=t<=tr;rows+=`<div class="stier ${re?'reach':''}"><b class="tn">${t}</b><div><span>${fr.txt}</span>${S.cf.includes(t)?'<span class="ok">✓</span>':re?`<button class="on" data-ev="sf:${t}">Claim</button>`:''}</div><div class="pr"><span>${pr.txt}</span>${S.cp.includes(t)?'<span class="ok">✓</span>':!S.pass?'🔒':re?`<button class="on" data-ev="sp:${t}">Claim</button>`:''}</div></div>`}
   return eventCard()+`<h3 class="evh">🧭 ${mon} season</h3><p class="sub">Earn season points by playing: every minute in a game, missions, achievements, daily dives, daily rewards and medals. ${dl} day${dl>1?'s':''} left. A new track starts each month.</p>
   <div class="pbar"><i style="width:${cur>=STIERS?100:into/SXP*100}%"></i></div><p class="sub">Tier <b>${cur}</b> of ${STIERS}${cur<STIERS?` · ${SXP-into} points to tier ${cur+1}`:' · track complete!'}</p>
-  ${S.pass?'<p class="sub">✓ Season Pass active: premium rewards unlocked.</p>':packHidden({id:'seasonpass'})?'':`<div class="row2 star"><span><b>Season Pass</b><small>Unlock the premium track for this month: more Pearls, Aurora sub paint and the Elite captain portrait.</small></span><button class="on" data-ev="pass">${priceOf('seasonpass','£4.99')}</button></div>${canBuyNative()?'':'<p class="demo">Prototype: no real payment is taken.</p>'}`}
+  ${S.pass?'<p class="sub">✓ Season Pass active: premium rewards unlocked.</p>':packHidden({id:'seasonpass'})?'':`<div class="row2 star"><span><b>Season Pass</b><small>Unlock the premium track for this month: more Pearls, Aurora sub paint and the Elite captain portrait.</small></span><button class="on" data-ev="pass">${priceOf('seasonpass','£2.99')}</button></div>${canBuyNative()?'':'<p class="demo">Prototype: no real payment is taken.</p>'}`}
   <div class="stier"><b></b><b>Free</b><b>Season Pass</b></div><div class="slist2">${rows}</div>`}
 let evTab='today';
 function evHtml(){const tabs=[['today','Daily'],['week','Weekly']].concat(typeof seasonHtml==='function'?[['season','Season']]:[]);$('evTabs').innerHTML=tabs.map(([k,n])=>`<button data-evt="${k}" class="${evTab===k?'on':''}">${n}</button>`).join('');

@@ -7,6 +7,13 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Upload-key signing. The four values come from Gradle properties (~/.gradle/gradle.properties or
+// ORG_GRADLE_PROJECT_* environment variables), never from this repo. If any is missing, the release
+// build still works but is unsigned.
+def uploadSigningProps = ['FATHOM_UPLOAD_STORE_FILE', 'FATHOM_UPLOAD_STORE_PASSWORD',
+                          'FATHOM_UPLOAD_KEY_ALIAS', 'FATHOM_UPLOAD_KEY_PASSWORD']
+def hasUploadSigning = uploadSigningProps.every { project.hasProperty(it) && project.property(it) }
+
 android {
     namespace = "uk.modulefest.fathom"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +29,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasUploadSigning) {
+            release {
+                storeFile file(project.property('FATHOM_UPLOAD_STORE_FILE'))
+                storePassword project.property('FATHOM_UPLOAD_STORE_PASSWORD')
+                keyAlias project.property('FATHOM_UPLOAD_KEY_ALIAS')
+                keyPassword project.property('FATHOM_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasUploadSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

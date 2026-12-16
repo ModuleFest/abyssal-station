@@ -72,7 +72,7 @@ so set them in the consoles, not in code.
   (any build from this repo), then Monetize > Products > In-app products. Add licence testers
   (Setup > License testing) so test purchases are free.
 
-Icons for achievements, leaderboards and purchases are in the project files under `abyssal-station/store-icons/`.
+Icons for achievements, leaderboards and purchases (512x512, named by achievement id, `lb-<mode>` and `iap-<pack>`) are in `native/store-icons/`. 1024x1024 versions for Game Center and App Store promo images are in the project files under `abyssal-station/store-icons/`.
 
 ## iPhone and iPad (Xcode)
 

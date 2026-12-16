@@ -1,6 +1,6 @@
 {
   "name": "fathom-deep-station",
-  "version": "0.26.0",
+  "version": "0.33.0",
   "private": true,
   "description": "Fathom: Deep Station, native iOS and Android wrapper (Capacitor)",
   "scripts": {

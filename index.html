@@ -319,6 +319,18 @@ body.rotblock #rot{display:flex}
  #mis.min{padding:3px 8px;font-size:11px}
 }
 body.sheetopen #mis{display:none!important}
+#bmenu:not([hidden]){display:grid!important;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+#btabs{flex-direction:column;overflow-x:hidden;overflow-y:auto;margin:0;gap:5px;max-height:38vh;padding-right:6px;border-right:1px solid #2b5f80}
+#btabs button{border-radius:10px!important;text-align:left;display:flex;align-items:center;gap:6px;padding:7px 10px!important;white-space:nowrap}
+.builds{max-height:38vh!important;overflow-x:hidden;overflow-y:auto;align-content:start}
+@media(max-width:600px){
+ #bmenu{padding:6px}
+ #btabs{max-height:44vh;width:96px}
+ #btabs button{flex-direction:column;align-items:center;white-space:normal;text-align:center;font-size:11px!important;padding:6px 4px!important;gap:1px;line-height:1.15}
+ .builds{grid-template-columns:1fr!important;max-height:44vh!important}
+ .builds button{min-width:0!important;width:100%}
+}
+#bmenu{position:relative;z-index:20;background:rgba(3,16,28,.98)}
 </style>
 </head>
 <body>
@@ -412,7 +424,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.3</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.4</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>

@@ -221,6 +221,38 @@
 
   if (IAP && IAP.addListener) IAP.addListener('transactionUpdated', grantLate);
 
+
+  // ---------- native share sheet ----------
+  // share({title, text, url, image}) where image is a data: URL (PNG/JPEG) or a Blob.
+  // Writes the picture to the app cache and opens the iOS / Android share sheet with it.
+  var SharePl = Cap.Plugins.Share, FS = Cap.Plugins.Filesystem;
+  function blobToDataUrl(b) {
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(b); });
+  }
+  function share(o) {
+    o = o || {};
+    if (!SharePl) return Promise.resolve({ ok: false, reason: 'Sharing is not available.' });
+    var img = o.image;
+    var prep = !img ? Promise.resolve(null)
+      : (typeof img === 'string' ? Promise.resolve(img) : blobToDataUrl(img));
+    return prep.then(function (dataUrl) {
+      if (!dataUrl || !FS) return null;
+      var m = /^data:image\/(png|jpe?g);base64,(.*)$/.exec(dataUrl);
+      if (!m) return null;
+      var name = 'fathom-share-' + Date.now() + '.' + (m[1] === 'png' ? 'png' : 'jpg');
+      return FS.writeFile({ path: name, data: m[2], directory: 'CACHE' }).then(function (w) { return w.uri; });
+    }).then(function (fileUri) {
+      var opts = { title: o.title || 'Fathom: Deep Station', text: o.text || '', dialogTitle: o.title || 'Share' };
+      if (fileUri) opts.files = [fileUri];
+      if (o.url) { if (fileUri) opts.text = (opts.text ? opts.text + ' ' : '') + o.url; else opts.url = o.url; }
+      return SharePl.share(opts);
+    }).then(function (r) { return { ok: true, activityType: r && r.activityType }; })
+      .catch(function (e) {
+        var msg = (e && e.message) || '';
+        return { ok: false, cancelled: /cancel/i.test(msg), reason: msg };
+      });
+  }
+
   // ---------- start ----------
   function start() {
     GS.signIn().then(function (r) {
@@ -257,6 +289,9 @@
     buy: buy,
     prices: function () { return prices; },
     loadPrices: loadPrices,
+    // Share: share({title, text, url, image: dataURL|Blob}) -> Promise<{ok}|{ok:false, cancelled}>.
+    canShare: !!SharePl,
+    share: share,
     event: onGameEvent
   };
 })();

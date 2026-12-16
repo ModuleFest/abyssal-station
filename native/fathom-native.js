@@ -170,6 +170,57 @@
     }).catch(function (e) { log('cloud load failed', e && e.message); });
   }
 
+  // ---------- in-app purchases (Apple StoreKit 2 / Google Play Billing via @capgo/native-purchases) ----------
+  // All products are consumables. No server: the store's own verification is trusted, and the game
+  // grants a pack only after buy() resolves {ok:true}. Purchases that finish later (Ask to Buy,
+  // pending payments) arrive as a 'fathom:grant' window event with {id} that the game listens for.
+  var IAP = Cap.Plugins.NativePurchases;
+  var PRODUCTS = CFG.products || {};
+  var byStoreId = {};
+  Object.keys(PRODUCTS).forEach(function (k) { byStoreId[PRODUCTS[k].store] = k; });
+  var prices = {};          // pack id -> localised price string from the store
+  var buying = {};          // store id -> true while buy() is waiting, so the listener doesn't grant twice
+  var granted = st.granted || (st.granted = {}); // transaction ids already granted
+
+  function grantLate(tx) {
+    if (!tx || !tx.productIdentifier || buying[tx.productIdentifier]) return;
+    var id = byStoreId[tx.productIdentifier], key = tx.transactionId || tx.purchaseToken;
+    if (!id || (key && granted[key])) return;
+    if (key) { granted[key] = 1; saveState(); }
+    window.dispatchEvent(new CustomEvent('fathom:grant', { detail: { id: id } }));
+  }
+
+  function loadPrices() {
+    if (!IAP) return Promise.resolve(prices);
+    var ids = Object.keys(PRODUCTS).map(function (k) { return PRODUCTS[k].store; });
+    return IAP.getProducts({ productIdentifiers: ids, productType: 'inapp' }).then(function (r) {
+      (r.products || []).forEach(function (p) { var id = byStoreId[p.identifier]; if (id) prices[id] = p.priceString; });
+      window.dispatchEvent(new CustomEvent('fathom:prices', { detail: prices }));
+      return prices;
+    }).catch(function (e) { log('products failed', e && e.message); return prices; });
+  }
+
+  function buy(id) {
+    var p = PRODUCTS[id];
+    if (!IAP || !p) return Promise.resolve({ ok: false, reason: 'This item is not available.' });
+    buying[p.store] = true;
+    return IAP.purchaseProduct({ productIdentifier: p.store, productType: 'inapp', isConsumable: true })
+      .then(function (tx) {
+        var key = tx && (tx.transactionId || tx.purchaseToken);
+        if (key) { granted[key] = 1; saveState(); }
+        upload(); // keep the cloud copy in step with what was bought
+        return { ok: true, id: id, price: prices[id] || '' };
+      })
+      .catch(function (e) {
+        var msg = (e && e.message) || '';
+        var cancelled = /cancel/i.test(msg) || (e && /cancel/i.test(String(e.code || '')));
+        return { ok: false, cancelled: cancelled, reason: cancelled ? '' : (msg || 'The purchase did not go through.') };
+      })
+      .then(function (r) { delete buying[p.store]; return r; });
+  }
+
+  if (IAP && IAP.addListener) IAP.addListener('transactionUpdated', grantLate);
+
   // ---------- start ----------
   function start() {
     GS.signIn().then(function (r) {
@@ -182,6 +233,7 @@
       .then(checkCloud);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  loadPrices();
 
   // ---------- API for the game's menus ----------
   window.fathomNative = {
@@ -199,6 +251,12 @@
     showLeaderboards: function (mode) { return GS.showLeaderboards({ leaderboardId: mode ? storeId(CFG.leaderboards[mode]) : '' }); },
     showAchievements: function () { return GS.showAchievements(); },
     syncNow: function () { return upload(); },
+    // Purchases: buy('p2') -> Promise<{ok, id, price} | {ok:false, cancelled, reason}>.
+    // Grant the pack only when ok is true. prices() -> {packId: 'GBP 4.49' style string} once loaded.
+    canBuy: !!IAP,
+    buy: buy,
+    prices: function () { return prices; },
+    loadPrices: loadPrices,
     event: onGameEvent
   };
 })();

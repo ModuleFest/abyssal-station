@@ -49,13 +49,36 @@ npm run sync          # builds www/ and copies it into both native projects
    `android/app/src/main/res/values/games-ids.xml`.
 3. Run `npm run sync` again after editing either file.
 
+### In-app purchases (real payments in the store builds)
+
+The shop uses `@capgo/native-purchases` (StoreKit 2 on iOS, Play Billing on Android). All products are
+**consumable**. Create each one with exactly this product ID, on both stores:
+
+| Game pack | Product ID | Price (GBP) |
+|---|---|---|
+| Starter bundle (one per player, game enforces it) | `uk.modulefest.fathom.starter` | 2.99 |
+| Pearl pack 1-4 | `uk.modulefest.fathom.pearls1` ... `pearls4` | 1.99 / 4.49 / 8.99 / 17.99 |
+| Credit pack 1-3 | `uk.modulefest.fathom.credits1` ... `credits3` | 0.99 / 2.49 / 5.99 |
+| Season premium track | `uk.modulefest.fathom.seasonpass` | 4.99 |
+
+Do **not** create "Remove ads": the game has no ads in the store builds and hides that item there.
+The mapping lives in `native/game-services.json` under `products`. Prices shown in the shop come from the store,
+so set them in the consoles, not in code.
+
+- **App Store Connect:** sign the Paid Apps agreement and add banking and tax first (Business section),
+  then Monetization > In-App Purchases. Each product needs a display name, description, price and a review
+  screenshot (a screenshot of the in-game Shop is fine). Submit them with the first app version.
+- **Play Console:** set up a payments profile, upload a build that includes the billing library
+  (any build from this repo), then Monetize > Products > In-app products. Add licence testers
+  (Setup > License testing) so test purchases are free.
+
 Icons for achievements, leaderboards and purchases are in the project files under `abyssal-station/store-icons/`.
 
 ## iPhone and iPad (Xcode)
 
 1. `npm run ios` opens the project in Xcode.
 2. Select the **App** target, Signing & Capabilities: choose your team (ModuleFest). Bundle ID is `uk.modulefest.fathom`.
-3. Click **+ Capability** and add **Game Center** and **iCloud** (tick **Key-value storage**). The entitlements file
+3. Click **+ Capability** and add **Game Center**, **In-App Purchase** and **iCloud** (tick **Key-value storage**). The entitlements file
    `ios/App/App/App.entitlements` already lists both; Xcode just needs to register them with your account.
 4. In App Store Connect, turn on Game Center for the app.
 5. Set the version (General tab): Version `1.0.0`, Build `1` (raise Build for every upload).

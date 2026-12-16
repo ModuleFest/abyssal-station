@@ -19,7 +19,8 @@
     "@capacitor/dialog": "^9.0.2",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/splash-screen": "^9.0.2",
-    "@capacitor/status-bar": "^9.0.2"
+    "@capacitor/status-bar": "^9.0.2",
+    "@capgo/native-purchases": "^9.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0"

@@ -351,6 +351,11 @@ body.sheetopen #mis{display:none!important}
 }
 .slink{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid #2b5f80;border-radius:10px;background:rgba(12,40,62,.7);color:#bfefff;text-decoration:none;font-weight:600}
 .slink:hover{border-color:var(--acc)}
+.builds{grid-auto-rows:max-content!important}
+.builds button{height:auto!important;min-height:max-content;flex-shrink:0;min-width:0;max-width:100%}
+.builds button>*{max-width:100%;min-width:0}
+.builds button .bd,.builds button small{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;width:100%}
+.builds button b,.builds button>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 </head>
 <body>
@@ -446,7 +451,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.6</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.7</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>

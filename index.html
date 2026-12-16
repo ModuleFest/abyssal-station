@@ -226,12 +226,21 @@ body.light .stier>div{background:#eef5f9}
 .chest.ready{filter:none;border-color:#ffd23f;box-shadow:0 0 14px rgba(255,210,63,.8);animation:mbob 1.4s ease-in-out infinite}.chest.open{filter:grayscale(1) brightness(.5);opacity:.6}
 .stars{font-size:30px;color:#ffd23f;letter-spacing:4px;margin:0 0 2px;text-shadow:0 0 10px rgba(255,210,63,.6)}.stars span{color:rgba(255,255,255,.18);text-shadow:none}
 .chestbig{font-size:54px;text-align:center;margin:4px 0}.chestbig.open{animation:pulse 1s ease-in-out 2}
+
+/* tablet landscape */
+@media (orientation:landscape) and (pointer:coarse) and (min-width:900px){
+ .tools button,.speed button,#bBuild{min-height:46px;font-size:15px;padding:6px 14px}.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}.tools p{display:none}
+ .sheet{width:min(440px,44vw);top:132px;bottom:150px}.cam button{width:54px;height:54px;font-size:22px}#mis{width:300px;font-size:14px}
+ .chip{min-width:66px;padding:4px 10px}.chip b{font-size:20px}.pop>div{width:min(500px,100%)}#aud button{width:46px;min-height:40px}.speed{margin-right:210px}
+ .builds{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:30vh}.seg button,.stabs button{min-height:40px}
+}
 </style>
 </head>
 <body>
 <canvas id="sea" aria-label="Station cutaway and surrounding ocean. Drag to move, scroll or pinch to zoom."></canvas>
 <div id="aud"><button id="bMus" aria-label="Music on" title="Music">🎵</button><button id="bSnd" aria-label="Sound on" title="Sound effects">🔊</button><button id="bSet" aria-label="Settings" title="Settings">⚙</button><button id="bMenu" aria-label="Main menu" title="Main menu" hidden>☰</button></div>
 <div class="pop" id="setp" hidden><div class="setbox"><div class="k">Fathom: Deep Station</div><h2>Settings <button id="setX" class="setx">Close</button></h2>
+<div class="srow"><b>Language</b><div class="seg" data-set="lang"><button data-v="auto">Auto</button><button data-v="en">English</button><button data-v="fr">Français</button><button data-v="de">Deutsch</button><button data-v="es">Español</button><button data-v="it">Italiano</button><button data-v="pt">Português</button></div><small>Menus, buttons and room names. Mission stories are in English for now.</small></div>
 <div class="srow"><b>Menu theme</b><div class="seg" data-set="theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div><small>Auto follows your phone or computer.</small></div>
 <div class="srow"><b>Reduce motion</b><div class="seg" data-set="rm"><button data-v="auto">Auto</button><button data-v="on">On</button><button data-v="off">Off</button></div><small>Auto follows your phone's setting. On stops flashing, camera glides and shooting stars.</small></div>
 <div class="srow"><b>Layout</b><div class="seg" data-set="left"><button data-v="0">Right-handed</button><button data-v="1">Left-handed</button></div><small>Left-handed moves the zoom buttons and toolbar to the left.</small></div>
@@ -268,14 +277,14 @@ body.light .stier>div{background:#eef5f9}
     <button id="bMap">Missions</button>
     <button id="bCrew">Crew</button>
     <button id="bTech">Research</button>
-    <button id="bEv">🗓 Events<i id="evDot" hidden></i></button>
+    <button id="bEv">🗓 <span>Events</span><i id="evDot" hidden></i></button>
     <button id="bAw">Achievements</button>
     <button id="bLog">Log</button>
     <button id="bMove">Move room</button>
     <button id="bHelp" aria-label="Show tips">?</button>
     <p id="bdesc">Pick a room, then tap an empty slot. Hold and drag a room to move it. Drag the view to look around.</p>
   </div>
-  <div id="bbar"><button id="bBuild">🛠 Build</button><span id="bsel" hidden></span></div>
+  <div id="bbar"><button id="bBuild">🛠 <span>Build</span></button><span id="bsel" hidden></span></div>
   <div id="bmenu" hidden><div id="btabs"></div><div class="builds" id="builds"></div></div>
   <p id="next" hidden></p>
 </div>
@@ -298,7 +307,7 @@ body.light .stier>div{background:#eef5f9}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.32.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.33.0</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -923,12 +932,72 @@ function setMusic(v){musicOn=v;try{localStorage.setItem('abyssal-music',v?'1':'0
 function setMute(v){muted=v;$('bSnd').classList.toggle('off',v);try{if(AC&&AC._storm&&v){AC._storm.gain.value=0;AC._surf.gain.value=0}}catch(e){}try{localStorage.setItem('abyssal-mute',v?'1':'0')}catch(e){}$('bSnd').textContent=v?'🔇':'🔊';$('bSnd').setAttribute('aria-label',v?'Sound off':'Sound on');if(v){if(amb)amb.gain.value=0;if(ambF)ambF.pause()}else audioOn()}
 // ---------- save / continue ----------
 // ---- settings (theme, motion, layout, accessibility) ----
-const SETK='abyssal-settings';let SET={theme:'dark',rm:'auto',left:'0',cb:'0',big:'0',hc:'0'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'))}catch(e){}
+const SETK='abyssal-settings';let SET={theme:'dark',lang:'auto',rm:'auto',left:'0',cb:'0',big:'0',hc:'0'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'))}catch(e){}
 let RM=false,CB=false;const mqRM=matchMedia('(prefers-reduced-motion: reduce)'),mqLight=matchMedia('(prefers-color-scheme: light)');
 function applySet(){const b=document.body;RM=SET.rm==='on'||(SET.rm==='auto'&&mqRM.matches);CB=SET.cb==='1';
   b.classList.toggle('light',SET.theme==='light'||(SET.theme==='auto'&&mqLight.matches));b.classList.toggle('rm',RM);b.classList.toggle('left',SET.left==='1');b.classList.toggle('cb',CB);b.classList.toggle('big',SET.big==='1');b.classList.toggle('hc',SET.hc==='1');
-  for(const g of document.querySelectorAll('#setp .seg'))for(const x of g.children)x.classList.toggle('on',x.dataset.v===SET[g.dataset.set]);fxEvent('settings',{...SET})}
+  for(const g of document.querySelectorAll('#setp .seg'))for(const x of g.children)x.classList.toggle('on',x.dataset.v===SET[g.dataset.set]);try{applyLang()}catch(e){}fxEvent('settings',{...SET})}
 mqRM.addEventListener&&mqRM.addEventListener('change',applySet);mqLight.addEventListener&&mqLight.addEventListener('change',applySet);
+// ---- translations: menus, buttons, HUD and room names (FR, DE, ES, IT, PT). Story text and logs stay in English for now. ----
+const LANGS={en:'English',fr:'Français',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português'},LIX={fr:0,de:1,es:2,it:3,pt:4};
+const I18N={
+'Station':['Station','Station','Estación','Stazione','Estação'],'Ocean':['Océan','Ozean','Océano','Oceano','Oceano'],'Catalogue':['Catalogue','Katalog','Catálogo','Catalogo','Catálogo'],
+'Missions':['Missions','Missionen','Misiones','Missioni','Missões'],'Crew':['Équipage','Crew','Tripulación','Equipaggio','Tripulação'],'Research':['Recherche','Forschung','Investigación','Ricerca','Pesquisa'],
+'Events':['Événements','Events','Eventos','Eventi','Eventos'],'Achievements':['Succès','Erfolge','Logros','Obiettivi','Conquistas'],'Log':['Journal','Logbuch','Registro','Registro','Registo'],
+'Move room':['Déplacer','Raum verschieben','Mover sala','Sposta stanza','Mover sala'],'Build':['Construire','Bauen','Construir','Costruisci','Construir'],'Pause':['Pause','Pause','Pausa','Pausa','Pausa'],
+'Restart':['Recommencer','Neustart','Reiniciar','Ricomincia','Reiniciar'],'Credits':['Crédits','Credits','Créditos','Crediti','Créditos'],'Pearls':['Perles','Perlen','Perlas','Perle','Pérolas'],
+'Oxygen':['Oxygène','Sauerstoff','Oxígeno','Ossigeno','Oxigénio'],'Power':['Énergie','Energie','Energía','Energia','Energia'],'Water':['Eau','Wasser','Agua','Acqua','Água'],
+'Experts':['Experts','Experten','Expertos','Esperti','Especialistas'],'Support':['Soutien','Personal','Apoyo','Supporto','Apoio'],'Lab queue':['File labo','Labor-Warteschlange','Cola lab.','Coda lab','Fila lab.'],
+'Morale':['Moral','Moral','Moral','Morale','Moral'],'Depth':['Profondeur','Tiefe','Profundidad','Profondità','Profundidade'],'staff':['personnel','Mitarbeiter','personal','personale','pessoal'],
+'steady':['stable','stabil','estable','stabile','estável'],'Shop ▸':['Boutique ▸','Shop ▸','Tienda ▸','Negozio ▸','Loja ▸'],
+'Tap to play':['Touchez pour jouer','Tippen zum Spielen','Toca para jugar','Tocca per giocare','Toque para jogar'],'Continue':['Continuer','Weiter','Continuar','Continua','Continuar'],
+'Start a new game':['Nouvelle partie','Neues Spiel','Nueva partida','Nuova partita','Novo jogo'],'Choose how to play':['Choisissez votre mode','Spielmodus wählen','Elige cómo jugar','Scegli come giocare','Escolha como jogar'],
+'Campaign':['Campagne','Kampagne','Campaña','Campagna','Campanha'],'Zen':['Zen','Zen','Zen','Zen','Zen'],'Practice':['Entraînement','Übung','Práctica','Allenamento','Treino'],'Hardcore':['Extrême','Hardcore','Extremo','Estremo','Extremo'],'Daily dive':['Plongée du jour','Tagestauchgang','Inmersión diaria','Immersione del giorno','Mergulho diário'],
+'Back':['Retour','Zurück','Atrás','Indietro','Voltar'],
+'The full game: missions, disasters, predators and a tight budget.':['Le jeu complet : missions, catastrophes, prédateurs et budget serré.','Das ganze Spiel: Missionen, Katastrophen, Raubtiere und knappes Budget.','El juego completo: misiones, desastres, depredadores y presupuesto ajustado.','Il gioco completo: missioni, disastri, predatori e budget ridotto.','O jogo completo: missões, desastres, predadores e orçamento apertado.'],
+'Relax and build. No hull breaches or predators, and credits never run out.':['Détendez-vous et construisez. Ni brèches ni prédateurs, et les crédits ne s\'épuisent jamais.','Entspannt bauen. Keine Lecks, keine Raubtiere, und die Credits gehen nie aus.','Relájate y construye. Sin brechas ni depredadores, y los créditos nunca se acaban.','Rilassati e costruisci. Niente falle né predatori, e i crediti non finiscono mai.','Relaxe e construa. Sem brechas nem predadores, e os créditos nunca acabam.'],
+'Every room unlocked, 5,000 credits, and nobody gets hurt. Try anything.':['Toutes les salles débloquées, 5 000 crédits, personne n\'est blessé. Essayez tout.','Alle Räume frei, 5.000 Credits, niemand wird verletzt. Probier alles aus.','Todas las salas desbloqueadas, 5.000 créditos y nadie sale herido. Prueba lo que quieras.','Tutte le stanze sbloccate, 5.000 crediti e nessuno si fa male. Prova di tutto.','Todas as salas desbloqueadas, 5.000 créditos e ninguém se magoa. Experimente tudo.'],
+'Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.':['Deux fois plus de fuites, prédateurs féroces, moins d\'argent. Perles doublées et bonus de classement.','Doppelt so viele Lecks, wildere Raubtiere, weniger Geld. Doppelte Perlen und Ranglisten-Bonus.','El doble de fugas, depredadores más feroces, menos dinero. Perlas dobles y bonus de clasificación.','Il doppio delle falle, predatori più feroci, meno soldi. Perle doppie e bonus in classifica.','O dobro das fugas, predadores mais ferozes, menos dinheiro. Pérolas a dobrar e bónus de classificação.'],
+'Settings':['Paramètres','Einstellungen','Ajustes','Impostazioni','Definições'],'Close':['Fermer','Schließen','Cerrar','Chiudi','Fechar'],'Menu theme':['Thème des menus','Menü-Design','Tema de menús','Tema dei menu','Tema dos menus'],
+'Auto':['Auto','Auto','Auto','Auto','Auto'],'Light':['Clair','Hell','Claro','Chiaro','Claro'],'Dark':['Sombre','Dunkel','Oscuro','Scuro','Escuro'],'Reduce motion':['Réduire les animations','Bewegung reduzieren','Reducir movimiento','Riduci movimento','Reduzir movimento'],
+'On':['Activé','An','Sí','Sì','Ligado'],'Off':['Désactivé','Aus','No','No','Desligado'],'Layout':['Disposition','Layout','Diseño','Layout','Disposição'],'Right-handed':['Droitier','Rechtshänder','Diestro','Destrorso','Destro'],'Left-handed':['Gaucher','Linkshänder','Zurdo','Mancino','Canhoto'],
+'Colour-blind symbols':['Symboles daltoniens','Farbenblind-Symbole','Símbolos para daltónicos','Simboli per daltonici','Símbolos para daltónicos'],'Text size':['Taille du texte','Textgröße','Tamaño del texto','Dimensione testo','Tamanho do texto'],
+'Normal':['Normale','Normal','Normal','Normale','Normal'],'Bigger':['Plus grande','Größer','Más grande','Più grande','Maior'],'High contrast':['Contraste élevé','Hoher Kontrast','Alto contraste','Alto contrasto','Alto contraste'],
+'Language':['Langue','Sprache','Idioma','Lingua','Idioma'],'Move to a new phone':['Passer à un nouveau téléphone','Auf neues Handy umziehen','Pasar a un móvil nuevo','Passa a un nuovo telefono','Mudar para um novo telemóvel'],
+'Copy save code':['Copier le code','Speichercode kopieren','Copiar código','Copia codice','Copiar código'],'Load a save code':['Charger un code','Speichercode laden','Cargar código','Carica codice','Carregar código'],
+'Auto follows your phone or computer.':['Auto suit votre téléphone ou ordinateur.','Auto folgt deinem Handy oder Computer.','Auto sigue tu móvil u ordenador.','Auto segue il telefono o il computer.','Auto segue o telemóvel ou computador.'],
+'Left-handed moves the zoom buttons and toolbar to the left.':['Gaucher place le zoom et la barre d\'outils à gauche.','Linkshänder verschiebt Zoom und Leiste nach links.','Zurdo mueve el zoom y la barra a la izquierda.','Mancino sposta zoom e barra a sinistra.','Canhoto move o zoom e a barra para a esquerda.'],
+'Crew & comfort':['Équipage et confort','Crew & Komfort','Tripulación y confort','Equipaggio e comfort','Tripulação e conforto'],'Life support':['Survie','Lebenserhaltung','Soporte vital','Supporto vitale','Suporte de vida'],
+'Science':['Science','Wissenschaft','Ciencia','Scienza','Ciência'],'Subs & diving':['Sous-marins et plongée','U-Boote & Tauchen','Submarinos y buceo','Sottomarini e immersioni','Submarinos e mergulho'],'Engineering & safety':['Ingénierie et sécurité','Technik & Sicherheit','Ingeniería y seguridad','Ingegneria e sicurezza','Engenharia e segurança'],
+'Daily':['Quotidien','Täglich','Diario','Giornaliero','Diário'],'Weekly':['Hebdo','Wöchentlich','Semanal','Settimanale','Semanal'],'Season':['Saison','Saison','Temporada','Stagione','Temporada'],'Claim':['Récupérer','Abholen','Reclamar','Riscatta','Resgatar'],
+'Free':['Gratuit','Gratis','Gratis','Gratis','Grátis'],'Season Pass':['Passe de saison','Saisonpass','Pase de temporada','Pass stagionale','Passe de temporada'],'Done':['Terminé','Fertig','Hecho','Fatto','Concluído'],'Great':['Super','Super','Genial','Ottimo','Ótimo'],
+'Share':['Partager','Teilen','Compartir','Condividi','Partilhar'],'Back to my station':['Retour à ma station','Zurück zur Station','Volver a mi estación','Torna alla stazione','Voltar à minha estação'],'Start next mission':['Mission suivante','Nächste Mission','Siguiente misión','Prossima missione','Próxima missão'],
+'Mission map':['Carte des missions','Missionskarte','Mapa de misiones','Mappa missioni','Mapa de missões'],'Collect event gift':['Récupérer le cadeau','Event-Geschenk abholen','Recoger regalo','Ritira il regalo','Recolher presente'],
+"Start today's dive":['Lancer la plongée du jour','Heutigen Tauchgang starten','Empezar la inmersión de hoy','Inizia l\'immersione di oggi','Começar o mergulho de hoje'],'Station log':['Journal de bord','Stationslogbuch','Diario de la estación','Diario di bordo','Diário da estação'],
+'Crew: experts and support staff':['Équipage : experts et personnel','Crew: Experten und Personal','Tripulación: expertos y personal','Equipaggio: esperti e personale','Tripulação: especialistas e pessoal'],'Commander portrait':['Portrait du commandant','Kommandanten-Porträt','Retrato del comandante','Ritratto del comandante','Retrato do comandante'],
+'Shop':['Boutique','Shop','Tienda','Negozio','Loja'],'Buy':['Acheter','Kaufen','Comprar','Acquista','Comprar'],'Spend Pearls':['Dépenser des perles','Perlen ausgeben','Gastar perlas','Spendi perle','Gastar pérolas'],'Sub paint':['Peinture sous-marin','U-Boot-Lack','Pintura del submarino','Vernice sottomarino','Pintura do submarino'],
+'Use':['Utiliser','Benutzen','Usar','Usa','Usar'],'Using':['Utilisée','Aktiv','En uso','In uso','Em uso'],'Skip tips':['Passer les conseils','Tipps überspringen','Saltar consejos','Salta i consigli','Saltar dicas'],'Next':['Suivant','Weiter','Siguiente','Avanti','Seguinte'],
+'Start the dive':['Commencer la plongée','Tauchgang starten','Empezar la inmersión','Inizia l\'immersione','Começar o mergulho'],'Keep playing':['Continuer à jouer','Weiterspielen','Seguir jugando','Continua a giocare','Continuar a jogar'],'Max':['Max','Max','Máx','Max','Máx'],
+'Ocean view':['Vue océan','Ozeanansicht','Vista del océano','Vista oceano','Vista do oceano']};
+const ROOMN={ops:['Opérations','Leitstand','Operaciones','Operazioni','Operações'],hab:['Quartiers','Mannschaftsquartier','Camarotes','Alloggi','Alojamentos'],scrub:['Épurateur','Luftwäscher','Depuradora','Depuratore','Depurador'],cell:['Batteries','Batterieraum','Baterías','Batterie','Baterias'],
+ tap:['Prise thermique','Thermalquelle','Toma térmica','Presa termica','Captação térmica'],lab:['Labo','Labor','Laboratorio','Laboratorio','Laboratório'],bay:['Bassin lunaire','Mondbecken','Piscina lunar','Piscina lunare','Piscina lunar'],bay2:['Double bassin','Doppel-Mondbecken','Piscina lunar doble','Piscina lunare doppia','Piscina lunar dupla'],
+ flood:['Pont d\'observation','Beobachtungsdeck','Mirador','Ponte di osservazione','Miradouro'],brace:['Cloisons','Schottsteuerung','Mamparos','Paratie','Anteparas'],pen:['Bassin à spécimens','Probentank','Tanque de especímenes','Vasca esemplari','Tanque de espécimes'],mess:['Mess','Messe','Comedor','Mensa','Refeitório'],
+ galley:['Cuisine','Kombüse','Cocina','Cambusa','Cozinha'],aqua:['Salon aquarium','Aquarium-Lounge','Salón acuario','Lounge acquario','Salão aquário'],desal:['Dessalement','Entsalzung','Desalinizadora','Dissalatore','Dessalinizadora'],decomp:['Décompression','Dekompression','Descompresión','Decompressione','Descompressão'],
+ drone:['Baie à drones','Drohnenhangar','Hangar de drones','Hangar droni','Hangar de drones'],salv:['Atelier de récup','Bergungswerkstatt','Taller de rescate','Officina recupero','Oficina de salvamento'],ptest:['Labo de pression','Drucktestlabor','Lab. de presión','Lab. di pressione','Lab. de pressão'],rec:['Salle de loisirs','Freizeitraum','Sala de ocio','Sala svago','Sala de lazer'],
+ quiet:['Salle calme','Ruheraum','Sala tranquila','Stanza quiete','Sala calma'],sec:['Sécurité','Sicherheit','Seguridad','Sicurezza','Segurança'],cold:['Chambre froide','Kühlraum','Cámara fría','Cella frigo','Câmara fria'],studio:['Studio diffusion','Sendestudio','Estudio de emisión','Studio TV','Estúdio'],
+ pods:['Capsules de secours','Rettungskapseln','Cápsulas de escape','Capsule di salvataggio','Cápsulas de fuga'],swap:['Échange batteries','Akkuwechsel','Cambio de baterías','Cambio batterie','Troca de baterias'],gym:['Salle de sport','Fitnessraum','Gimnasio','Palestra','Ginásio'],med:['Infirmerie','Krankenstation','Enfermería','Infermeria','Enfermaria'],
+ hydro:['Hydroponie','Hydrokultur','Hidroponía','Idroponica','Hidroponia'],work:['Atelier','Werkstatt','Taller','Officina','Oficina'],store:['Cale','Lagerraum','Bodega','Stiva','Porão'],sonar:['Réseau sonar','Sonaranlage','Sonar','Sonar','Sonar'],dive:['Vestiaire plongée','Tauchspind','Taquillas de buceo','Spogliatoio sub','Cacifos de mergulho'],
+ comms:['Centre comms','Funkzentrale','Comunicaciones','Centro comunicazioni','Comunicações'],lock:['Sas','Schleuse','Esclusa','Camera stagna','Câmara estanque'],reactor:['Cœur à fusion','Fusionskern','Núcleo de fusión','Nucleo a fusione','Núcleo de fusão']};
+let LANG='en';
+const langNow=()=>{const v=SET.lang||'auto';if(v!=='auto')return v;const n=(navigator.language||'en').slice(0,2).toLowerCase();return LIX[n]!=null?n:'en'};
+const tr=t=>{if(LANG==='en'||t==null)return t;const k=String(t).trim(),e=I18N[k];return e?String(t).replace(k,e[LIX[LANG]]):t};
+const TRO=new WeakMap();let trBusy=false;
+function trNode(root){if(trBusy)return;trBusy=true;try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentNode;if(!p||p.closest&&p.closest('script,style,#stName,#log'))continue;
+  let r=TRO.get(n);const cur=n.nodeValue;if(!r||(cur!==r.o&&cur!==r.a)){r={o:cur,a:cur};TRO.set(n,r)}const o=r.o,k=o.trim();if(!k)continue;const nv=LANG==='en'?o:(I18N[k]?o.replace(k,I18N[k][LIX[LANG]]):o);r.a=nv;if(nv!==cur)n.nodeValue=nv}}finally{trBusy=false}}
+const trObs=new MutationObserver(ms=>{if(LANG==='en'&&!trObs.dirty)return;for(const m of ms){for(const n of m.addedNodes){if(n.nodeType===1)trNode(n);else if(n.nodeType===3&&n.parentNode)trNode(n.parentNode)}}});
+function applyLang(){const L=langNow();if(L===LANG&&applyLang.done)return;LANG=L;applyLang.done=1;trObs.dirty=1;document.documentElement.lang=L;
+  for(const [k,v] of Object.entries(ROOMN)){if(!M[k])continue;if(M[k].n0==null)M[k].n0=M[k].n;M[k].n=L==='en'?M[k].n0:v[LIX[L]]}
+  trNode(document.body);trObs.dirty=LANG!=='en';if(typeof renderSheets==='function'&&G)try{renderSheets();ui()}catch(e){}}
 // ---- one place for score / achievement / progress events (native Game Center / Play Games builds hook in here) ----
 // window.FathomHooks.on(fn) receives (type,data). Types: achievement, mission, score, daily, weekly, season, purchase, settings.
 const FXL=[];window.FathomHooks={on:f=>FXL.push(f),off:f=>{const i=FXL.indexOf(f);if(i>=0)FXL.splice(i,1)},state:()=>{try{return G?{achievements:[...G.aw],mode:G.mode,score:runScore(),mission:G.mi,over:!!G.over}:{}}catch(e){return {}}}};
@@ -1717,7 +1786,7 @@ function ui(){
 const BCATS=[['Crew & comfort','🛏',['hab','mess','galley','gym','med','rec','quiet','aqua']],['Life support','🫧',['scrub','hydro','desal']],['Power','⚡',['cell','tap','reactor']],['Science','🔬',['lab','pen','cold','sonar','flood','drone','studio']],['Subs & diving','🤿',['bay','bay2','lock','dive','decomp','swap']],['Engineering & safety','🔧',['brace','work','store','comms','salv','ptest','sec','pods']]];
 let bcat=0;
 function renderBuilds(){
-  $('btabs').innerHTML=BCATS.map((c,i)=>`<button data-c="${i}" class="${i===bcat?'on':''}">${c[1]} ${c[0]}</button>`).join('');
+  $('btabs').innerHTML=BCATS.map((c,i)=>`<button data-c="${i}" class="${i===bcat?'on':''}">${c[1]} <span>${c[0]}</span></button>`).join('');
   $('builds').innerHTML=BCATS[bcat][2].filter(t=>M[t]).map(t=>`<button data-t="${t}"><span><i style="background:${M[t].col}"></i>${M[t].n}</span><small></small><span class="bd">${M[t].d.split('. ')[0].replace(/\.$/,'')}.</span></button>`).join('');
   if(G)ui();
 }
@@ -3192,7 +3261,7 @@ $('restart').addEventListener('click',()=>{const pick=mo=>()=>{clearSave();newGa
   popup({k:'New game',h:'Start a new station?',body:'<p>Your current station will be lost. Pick a mode:</p>',choices:[{l:'🧭 Campaign',f:pick('camp')},{l:'🌊 Zen',f:pick('zen')},{l:'🎓 Practice',f:pick('prac')},{l:'💀 Hardcore',f:pick('hard')},{l:'Cancel',f:()=>{}}]})});
 $('go').addEventListener('click',()=>{const again=G.over;if(again)newGame();$('ov').hidden=true;popResume=1;ui();if(again)briefMission();else showTips(0,briefMission)});
 (()=>{const sp=$('splash');for(let i=0;i<14;i++){const b=document.createElement('i');b.className='bub';const z=4+Math.random()*10;b.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*12}s`;sp.appendChild(b)}
-  applySet();showPort();window.FATHOM_NOADS=!!META.noads;
+  trObs.observe(document.body,{childList:true,subtree:true});applySet();showPort();window.FATHOM_NOADS=!!META.noads;
   $('bSet').addEventListener('click',e=>{e.stopPropagation();$('setp').hidden=false;$('scMsg').textContent='';$('scTxt').hidden=true});
   $('setX').addEventListener('click',()=>{$('setp').hidden=true});$('setp').addEventListener('click',e=>{if(e.target.id==='setp')$('setp').hidden=true});
   for(const g of document.querySelectorAll('#setp .seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET[g.dataset.set]=b.dataset.v;try{localStorage.setItem(SETK,JSON.stringify(SET))}catch(_){}applySet();if(typeof sfx==='function')sfx('click')});

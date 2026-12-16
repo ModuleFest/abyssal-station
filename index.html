@@ -228,7 +228,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
     <button class="mcard" data-mode="prac"><span class="mi">🎓</span><b>Practice</b><small>Every room unlocked, 5,000 credits, and nobody gets hurt. Try anything.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.26.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.26.1</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -834,7 +834,7 @@ const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
 function renderSheets(){
   if(!G)return;
   if(!$('sCrew').hidden){const n=crew();
-    setH($('crewl'),`<p class="sub"><b>${crew()} experts</b> (from Crew quarters, listed below) run the science and repairs. <b>${support()} general support staff</b> (porters, techs, cooks and cleaners) come with your rooms: one per room (not Crew quarters) plus a core team of 6, paid through room upkeep. Only experts use the gym, lounges, mess and movie nights, so only experts lift morale. Everyone you see on the station is one of these.</p><p class="sub">Tap a role to retrain an expert (5 credits). ${ROLES.map(r=>`${r}s: ${roleN(r)}`).join(' · ')}</p>`+
+    setH($('crewl'),`<p class="sub"><b>${crew()} experts</b> (from Crew quarters, listed below, and shown on the station with a gold <span style="color:#ffd23f">◆</span> above their heads) run the science and repairs. <b>${support()} general support staff</b> (porters, techs, cooks and cleaners) come with your rooms: one per room (not Crew quarters) plus a core team of 6, paid through room upkeep. Only experts use the gym, lounges, mess and movie nights, so only experts lift morale. Everyone you see on the station is one of these.</p><p class="sub">Tap a role to retrain an expert (5 credits). ${ROLES.map(r=>`${r}s: ${roleN(r)}`).join(' · ')}</p>`+
       `<div class="mor">Morale <b>${Math.round(G.morale)}</b><div class="bar"><i style="width:${G.morale}%"></i></div><small>${G.morale>=75?'Happy crew earn bonus credits.':G.morale<30?'Unhappy crew work slowly.':'Observation decks, specimen tanks and medics lift morale. Leaks and floods hurt it.'}</small></div>`+
       Array.from({length:n},(_,i)=>`<div class="row2"><span><b>${NAMES[i%NAMES.length]}</b><small>${ROLEDESC[roleOf(i)]}</small></span><button data-role="${i}">${roleOf(i)}</button></div>`).join('')+(G.lost?`<p class="sub">${G.lost} evacuated. The helicopter brings replacements.</p>`:''))}
   if(!$('sTech').hidden)setH($('techl'),Object.entries(TECH).map(([k,T])=>`<div class="row2"><span><b>${T.n}</b><small>${T.d}</small></span>${G.tech[k]?'<em>Done</em>':`<button data-tech="${k}" ${G.credits<T.c?'disabled':''}>${T.c} cr</button>`}</div>`).join(''));
@@ -1408,7 +1408,7 @@ function ui(){
     ['Oxygen',`${Math.round(G.o2)}/${G.ocap||100}`,`${sgn(G.onet)} per minute`,G.o2/(G.ocap||100),lowO],
     ['Power',`${Math.round(G.power)}/${G.cap||40}`,`${sgn(G.pnet)} per minute`,G.power/(G.cap||40),lowP],
     ['Water',`${Math.round(G.water??0)}/${G.wcap||100}`,`${sgn(G.wnet||0)} per minute`,(G.water??0)/(G.wcap||100),(G.water??0)<15],
-    ['Experts',crew(),`${R.filter(m=>m.leak).length} leaks`,'',crew()<=1],
+    ['Experts',crew(),`<span style="color:#ffd23f">◆</span> above head · ${R.filter(m=>m.leak).length} leaks`,'',crew()<=1],
     ['Support staff',support(),'porters, techs, cooks',''],
     ['Lab queue',G.queue.length,G.queue.length?`${Math.min(G.labNeed||8,Math.floor(G.labProg))}/${G.labNeed||8} analysing · max ${G.capQ||6}`:`samples waiting · max ${G.capQ||6}`,''],
     ['Morale',Math.round(G.morale),G.morale>=75?'happy':G.morale<30?'unhappy':'steady',G.morale/100,G.morale<30],
@@ -1937,16 +1937,24 @@ function glow(x,y,r,col,al){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addCo
 const SKIN=['#f3cfb0','#e2b08a','#c68a62','#9a6646','#6e4630','#f1d4c0'];
 const HAIR=['#2a1d16','#5a3a22','#c9a26a','#1a1a1a','#8a3b22','#d9d4cc','#3a2a20'];
 // everyone drawn on the station is crew: people in lifts and walking count first, the rest are shared out among the rooms
-let PQ=null;const staffQ=new Map();
+let PQ=null;const staffQ=new Map(),staffE=new Map();
 function movers(){let n=0;for(const w of walkers)if(w.delay<=0&&!w.vip)n++;for(const L of LIFTS)n+=L.pax.length;return n}
-function allocStaff(){staffQ.clear();const tot=crew()+support();if(movers()>tot){for(let i=walkers.length-1;i>=0&&movers()>tot;i--){const w=walkers[i];if(w.vip||w.heli||w.sub)continue;if(w.pool||w.st==='board'||w.st==='walk')walkers.splice(i,1)}}let sup=support(),exp=crew(),mv=movers();const take=Math.min(sup,mv);sup-=take;exp=Math.max(0,exp-(mv-take));
+function allocStaff(){staffQ.clear();staffE.clear();const tot=crew()+support();if(movers()>tot){for(let i=walkers.length-1;i>=0&&movers()>tot;i--){const w=walkers[i];if(w.vip||w.heli||w.sub)continue;if(w.pool||w.st==='board'||w.st==='walk')walkers.splice(i,1)}}let sup=support(),exp=crew(),mv=movers();const take=Math.min(sup,mv);sup-=take;exp=Math.max(0,exp-(mv-take));
   const mov=vis.find(v=>v.k==='movie'&&v.st!=='gone');if(mov)exp=Math.max(0,exp-Math.min(5,mov.att||0));
   const R=rooms(),order=[...R.filter(m=>m.t==='ops'),...R.filter(m=>m.t!=='ops')];
   for(let round=0;round<3;round++)for(const m of order){if(mov&&mov.m===m)continue;const fun=MORALE_ROOMS.has(m.t)||m.t==='hab';
-    if(fun||m.t==='ops'){if(exp>0){exp--;staffQ.set(m,(staffQ.get(m)||0)+1)}else if(!fun&&sup>0){sup--;staffQ.set(m,(staffQ.get(m)||0)+1)}}
-    else{if(sup>0){sup--;staffQ.set(m,(staffQ.get(m)||0)+1)}else if(exp>0){exp--;staffQ.set(m,(staffQ.get(m)||0)+1)}}}}
-function person(x,fy,col,ph=performance.now()/1000+x*.13,walk=true,id,pose){
+    if(fun||m.t==='ops'){if(exp>0){exp--;staffQ.set(m,(staffQ.get(m)||0)+1);staffE.set(m,(staffE.get(m)||0)+1)}else if(!fun&&sup>0){sup--;staffQ.set(m,(staffQ.get(m)||0)+1)}}
+    else{if(sup>0){sup--;staffQ.set(m,(staffQ.get(m)||0)+1)}else if(exp>0){exp--;staffQ.set(m,(staffQ.get(m)||0)+1);staffE.set(m,(staffE.get(m)||0)+1)}}}
+  let em=Math.max(0,mv-take);for(const w of walkers){w.ex=false;if(em>0&&w.delay<=0&&!w.vip){w.ex=true;em--}}}
+function person(x,fy,col,ph,walk,id,pose){
   if(PQ!=null){if(PQ<=0)return;PQ--}
+  let ex=EXPF;if(PE>0){PE--;ex=true}
+  personBody(x,fy,col,ph,walk,id,pose);
+  if(ex){const hy=fy-(pose==='sit'?37:40)+Math.sin(performance.now()/300+x)*.6;cx.save();cx.globalCompositeOperation='lighter';glow(x,hy,5,'#ffd23f',.55);cx.restore();
+    cx.fillStyle='#ffd23f';cx.strokeStyle='#5a3d00';cx.lineWidth=.6;cx.beginPath();cx.moveTo(x,hy-2.6);cx.lineTo(x+2,hy);cx.lineTo(x,hy+2.6);cx.lineTo(x-2,hy);cx.closePath();cx.fill();cx.stroke()}
+}
+let PE=0,EXPF=false;
+function personBody(x,fy,col,ph=performance.now()/1000+x*.13,walk=true,id,pose){
   if(id==null){id=0;for(let i=0;i<col.length;i++)id=id*31+col.charCodeAt(i)}
   const sk=SKIN[Math.floor(hsh(id)*SKIN.length)],hc=HAIR[Math.floor(hsh(id+1)*HAIR.length)],hs=Math.floor(hsh(id+2)*5),tall=.92+hsh(id+3)*.16;
   const sw=walk?Math.sin(ph*7):0,bob=walk?Math.abs(Math.cos(ph*7))*.7:0,sit=pose==='sit';
@@ -2386,7 +2394,7 @@ function drawLifts(t){
     cx.fillStyle=k?'#ffb347':'#3fd0c9';cx.font='700 8px Barlow,sans-serif';cx.textAlign='center';cx.fillText(k?'CARGO':'LIFT',sx+SW/2,hy-8);cx.textAlign='left';
   }
   updVip(frameDt||0);drawVip(t);
-  for(const w of walkers){if(w.delay>0)continue;cx.globalAlpha=Math.max(0,Math.min(1,w.a));cx.save();cx.translate(w.x,w.y);cx.scale(.9*(w.dir<0?-1:1),.9);person(0,0,w.col,performance.now()/1000+w.x,w.st==='walk'||w.st==='board'||w.st==='path',w.id??=rnd(1e6));if(w.boxes)drawCarry(w.boxes);cx.restore();cx.globalAlpha=1}
+  for(const w of walkers){if(w.delay>0)continue;cx.globalAlpha=Math.max(0,Math.min(1,w.a));cx.save();cx.translate(w.x,w.y);cx.scale(.9*(w.dir<0?-1:1),.9);EXPF=!!w.ex;person(0,0,w.col,performance.now()/1000+w.x,w.st==='walk'||w.st==='board'||w.st==='path',w.id??=rnd(1e6));if(w.boxes)drawCarry(w.boxes);cx.restore();EXPF=false;cx.globalAlpha=1}
 }
 // special supply ships: fuel tanker and gas carrier unload through a hose from the jetty manifold
 const SHIPK={tanker:{n:'Trench Spirit',what:'fuel',col:'#f2a03d',cat:'Fuel delivery'},gas:{n:'Cold Breath',what:'gas',col:'#7fe0ff',cat:'Gas delivery'}};
@@ -2595,7 +2603,7 @@ function draw(t){
         cx.fillStyle='rgba(4,14,24,.8)';rr(SX+SW/2-9,y+7,18,13,3);cx.fill();cx.fillStyle=k?'#ffb347':'#3fd0c9';cx.font='700 10px Barlow,sans-serif';cx.textAlign='center';cx.fillText(r+1,SX+SW/2,y+17);cx.textAlign='left';
       }
       for(let s=0;s<3;s++){const x=roomX(s),m=L[s];
-        if(m){PQ=staffQ.get(m)||0;drawRoom(m,x,y+4,RW,RH-4,t);PQ=null;if(m===moving){cx.strokeStyle=`rgba(255,210,63,${.6+.4*Math.sin(t*6)})`;cx.lineWidth=3;cx.setLineDash([8,5]);cx.strokeRect(x+2,y+6,RW-4,RH-8);cx.setLineDash([])}}
+        if(m){PQ=staffQ.get(m)||0;PE=staffE.get(m)||0;drawRoom(m,x,y+4,RW,RH-4,t);PQ=null;PE=0;if(m===moving){cx.strokeStyle=`rgba(255,210,63,${.6+.4*Math.sin(t*6)})`;cx.lineWidth=3;cx.setLineDash([8,5]);cx.strokeRect(x+2,y+6,RW-4,RH-8);cx.setLineDash([])}}
         else if(poolAbove(r,s)){const g=cx.createLinearGradient(0,y,0,y+RH);g.addColorStop(0,'#0a3554');g.addColorStop(1,'#072a44');cx.fillStyle=g;cx.fillRect(x,y+4,RW,RH-4);
           cx.strokeStyle='rgba(255,210,63,.35)';cx.setLineDash([8,6]);cx.lineWidth=2;cx.beginPath();cx.moveTo(x+6,y+4);cx.lineTo(x+6,y+RH);cx.moveTo(x+RW-6,y+4);cx.lineTo(x+RW-6,y+RH);cx.stroke();cx.setLineDash([]);
           cx.fillStyle='rgba(200,240,255,.4)';for(let i=0;i<4;i++){cx.beginPath();cx.arc(x+30+i*40,y+RH-((t*18+i*23)%RH),1.6,0,7);cx.fill()}

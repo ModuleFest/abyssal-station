@@ -288,6 +288,36 @@ body.rotblock #rot{display:flex}
  #bBonus{bottom:calc(84px + var(--sab))!important}
  #toast{bottom:calc(84px + var(--sab))!important}
 }
+.mgrid2 .ph{display:none}
+@media(max-width:600px){
+ .mgrid2 .ph{display:flex}
+ #aud #bMus,#aud #bSnd,#aud #bSet{display:none}
+ #aud button{width:38px;min-height:34px}
+ .hud{padding:calc(4px + var(--sat)) calc(6px + var(--sar)) 8px calc(6px + var(--sal));gap:4px}
+ .hud .row{flex-wrap:nowrap;gap:6px;padding-right:44px;min-height:34px}
+ #cmdr{width:30px;height:30px}
+ .hud h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+ #stName small{display:none}
+ .hud .speed{flex:none!important;flex-basis:auto!important;margin:0 0 0 auto!important;gap:3px;flex-wrap:nowrap}
+ .hud .speed button{min-height:30px!important;padding:0 7px!important;font-size:12px!important}
+ #restart{display:none}
+ .res{gap:4px}
+ .chip{min-width:0!important;padding:2px 6px!important;border-radius:8px}
+ .chip small{font-size:9px!important;line-height:1.1}
+ .chip small:nth-of-type(2){display:none}
+ .chip b{font-size:14px!important;line-height:1.1}
+ .chip .bar{height:3px;margin-top:2px}
+ #ptb{padding-top:4px}
+ #ptb button{min-height:44px;font-size:10px;border-radius:10px;padding:2px 0}
+ #ptb i{font-size:17px}
+ .dock{padding-bottom:calc(58px + var(--sab))}
+ #sMore{bottom:calc(60px + var(--sab))!important;height:auto!important;max-height:70vh}
+ .cam{bottom:calc(66px + var(--sab))!important;gap:4px}
+ .cam button{width:38px;height:38px;min-height:0;font-size:16px}
+ #bBonus{bottom:calc(62px + var(--sab))!important}
+ #toast{bottom:calc(62px + var(--sab))!important;font-size:12px;padding:6px 10px}
+ #mis.min{padding:3px 8px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -358,6 +388,9 @@ body.rotblock #rot{display:flex}
   <button data-px="bLog"><i>📜</i><span>Log</span></button>
   <button data-px="bMove"><i>✋</i><span>Move room</span></button>
   <button data-px="bHelp"><i>❓</i><span>Tips</span></button>
+  <button data-px="bMus" class="ph"><i>🎵</i><span>Music</span></button>
+  <button data-px="bSnd" class="ph"><i>🔊</i><span>Sound</span></button>
+  <button data-px="bSet" class="ph"><i>⚙</i><span>Settings</span></button>
 </div></section>
 <section class="sheet" id="sCat" hidden><h2>Catalogue <button data-close>Close</button></h2><div class="cat" id="cat"></div></section>
 <section class="sheet" id="sCrew" hidden><h2>Crew: experts and support staff <button data-close>Close</button></h2><div id="crewl"></div></section>
@@ -378,7 +411,7 @@ body.rotblock #rot{display:flex}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.1</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -3211,7 +3244,7 @@ function onTap(e){
 const cam={x:0,y:0,s:1,tx:0,ty:0,ts:1};let VW=innerWidth,VH=innerHeight,camInit=false;
 let HUDB=0;function measureHud(){const h=document.querySelector('.hud');if(!h)return;const b=Math.round(h.getBoundingClientRect().bottom);if(b!==HUDB){HUDB=b;document.documentElement.style.setProperty('--hudb',b+'px')}if(!hudFit&&HUDB>60&&typeof G!=='undefined'&&G&&$('splash').hidden&&$('ov').hidden){hudFit=true;HUDB2=0;}const m=$('mis');HUDB2=(m&&!m.hidden&&m.offsetParent&&innerWidth<600)?Math.round(m.getBoundingClientRect().bottom):HUDB}
 let HUDB2=0,hudFit=false;setInterval(()=>{const f=hudFit;measureHud();if(hudFit&&!f)viewStation()},400);
-const TOPPAD=()=>Math.max(VW<600?150:130,(HUDB2||HUDB)+10),BOTPAD=()=>(VW<600?150:140);
+const TOPPAD=()=>Math.max(VW<600?60:130,(HUDB2||HUDB)+6),BOTPAD=()=>(VW<600?70:140);
 function fitScale(){return Math.max(.3,Math.min(2.4,VW<VH?VW/(2*RW+SW+30):VW/(HX1+70)))}
 function clampCam(){
   const vw=VW/cam.ts,vh=VH/cam.ts;

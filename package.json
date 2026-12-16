@@ -1,0 +1,27 @@
+{
+  "name": "fathom-deep-station",
+  "version": "0.26.0",
+  "private": true,
+  "description": "Fathom: Deep Station, native iOS and Android wrapper (Capacitor)",
+  "scripts": {
+    "build:web": "node native/build-www.mjs",
+    "sync": "npm run build:web && npx cap sync",
+    "ios": "npm run sync && npx cap open ios",
+    "android": "npm run sync && npx cap open android"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/dialog": "^9.0.2",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "appId": "uk.modulefest.fathom",
+  "appName": "Fathom",
+  "webDir": "www",
+  "backgroundColor": "#03101c",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#03101c"
+  },
+  "android": {
+    "backgroundColor": "#03101c",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#03101c",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Play Games Services project id for Fathom.
+  Play Console > Grow users > Play Games Services > Setup and management > Configuration:
+  copy the numeric "Project ID" (about 12 digits) and paste it below, replacing the zeros.
+  Achievement and leaderboard ids go in native/game-services.json, not here.
+-->
+<resources>
+    <string name="game_services_project_id" translatable="false">000000000000</string>
+</resources>

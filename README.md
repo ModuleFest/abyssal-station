@@ -23,6 +23,16 @@ The game is a single HTML file plus a few static files beside it.
   python3 -m http.server 8000
   ```
 
+### iPhone, iPad and Android apps
+
+The store builds wrap this same `index.html` with Capacitor and add Game Center / Google Play Games
+achievements and leaderboards plus cloud save. See [native/STORE-SETUP.md](native/STORE-SETUP.md).
+
+```sh
+npm install
+npm run ios       # or: npm run android
+```
+
 ### Music
 
 The licensed music and ambience (`assets/ambient.mp3`, `assets/music1.mp3` to `music5.mp3`) are **not** in this public repo (see `.gitignore`). Without them the game falls back to its built-in generated music, so it still runs from a clean clone. To hear the real soundtrack, drop those files into `assets/` locally.
@@ -38,6 +48,9 @@ The licensed music and ambience (`assets/ambient.mp3`, `assets/music1.mp3` to `m
 | `icons/icon-1024.png` | Master app icon; `icons/concepts/` holds the icon concepts and export script |
 | `assets/` | Mission map art (`map-bg.webp`, `map-bg.jpg` fallback) |
 | `screenshots/` | Preview screenshots taken during development |
+| `native/` | App build script, native bridge, store IDs, bundled fonts, store setup guide |
+| `ios/`, `android/` | Capacitor native projects for the App Store and Google Play |
+| `capacitor.config.json`, `package.json` | Capacitor app config and npm scripts |
 | `archive/` | Earlier snapshots of the game (v1 to v24), kept for reference |
 
 ## Releasing a new version

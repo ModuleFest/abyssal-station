@@ -19,8 +19,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none}
 h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
-#sea{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:grab}
-#sea.drag{cursor:grabbing}
+#sea{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:default}
+#sea.hold{cursor:grabbing}
 button{font:600 14px Barlow,sans-serif;color:var(--ink);background:rgba(18,48,73,.92);border:1px solid #2a5878;border-radius:10px;min-height:40px;padding:6px 12px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--acc)}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -78,7 +78,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 #shareImg{display:block;width:100%;max-width:300px;margin:10px auto 0;border-radius:10px;border:1px solid #2b5f80}.builds button.on .bd{color:#06324a}
 #btabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}#btabs button{flex:none;min-height:0;padding:5px 12px;font-size:13px;border-radius:999px}#btabs button.on{background:var(--acc);color:#03202a}
 .builds button .bd{font-weight:400;color:#9fb8c6;font-size:11px;line-height:1.25;margin-top:2px;white-space:normal}
-.builds button{touch-action:none;cursor:grab;text-align:left;display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;min-width:122px}
+.builds button{touch-action:none;cursor:pointer;text-align:left;display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;min-width:122px}
 .builds button small{font-weight:500;color:var(--dim);font-size:12px}
 .builds button.on small{color:#03202a}
 .builds button i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
@@ -228,7 +228,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
     <button class="mcard" data-mode="prac"><span class="mi">🎓</span><b>Practice</b><small>Every room unlocked, 5,000 credits, and nobody gets hurt. Try anything.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.26.1</div>
+  <div class="cred">Created by ModuleFest · Version 0.26.2</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -2753,7 +2753,7 @@ function drawRDrag(t){if(!rdrag)return;const m=rdrag.m,p=rdrag.p;
 function startRDrag(e){const q=cell(pos(e));if(!q||q.grid||G.over||moveMode)return;const m=G.levels[q.r]&&G.levels[q.r][q.side];if(!m)return;
   clearTimeout(lpT);lpT=setTimeout(()=>{if(!drag||drag.moved||ptrs.size!==1)return;
     if(m.t==='ops'){log('Operations is fixed in place.','warn');return}if(m.leak){log('Fix the leak before moving this room.','warn');return}
-    rdrag={m,p:pos(e)};drag.moved=true;drag.room=true;cv.classList.add('drag');sfx('click');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},380)}
+    rdrag={m,p:pos(e)};drag.moved=true;drag.room=true;cv.classList.add('drag','hold');sfx('click');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},380)}
 const dist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 const mid=()=>{const [a,b]=[...ptrs.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
 cv.addEventListener('pointerdown',e=>{
@@ -2772,12 +2772,12 @@ cv.addEventListener('pointermove',e=>{
 });
 function endPtr(e){
   clearTimeout(lpT);
-  if(rdrag){const r=rdrag;rdrag=null;ptrs.delete(e.pointerId);drag=null;cv.classList.remove('drag');if(e.type==='pointerup'){const q=cell(pos(e));if(q&&!q.grid&&!(q.r===r.m.lv&&q.side===r.m.side))doMove(r.m,q.r,q.side)}return}
+  if(rdrag){const r=rdrag;rdrag=null;ptrs.delete(e.pointerId);drag=null;cv.classList.remove('drag','hold');if(e.type==='pointerup'){const q=cell(pos(e));if(q&&!q.grid&&!(q.r===r.m.lv&&q.side===r.m.side))doMove(r.m,q.r,q.side)}return}
   const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);
   if(had&&drag&&!drag.moved&&!ptrs.size&&e.type==='pointerup')onTap(e);
   if(ptrs.size<2)pinch=null;
   if(ptrs.size===1){const [p]=[...ptrs.values()];drag={x:p.x,y:p.y,cx:cam.tx,cy:cam.ty,moved:true}}
-  if(!ptrs.size){drag=null;cv.classList.remove('drag')}
+  if(!ptrs.size){drag=null;cv.classList.remove('drag','hold')}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hover=null});
@@ -2827,10 +2827,10 @@ $('builds').addEventListener('pointerdown',e=>{const b=e.target.closest('button'
 window.addEventListener('pointermove',e=>{if(!bdrag||e.pointerId!==bdrag.id)return;
   if(!bdrag.on){if(Math.hypot(e.clientX-bdrag.x,e.clientY-bdrag.y)<10)return;const T=bdrag.t;bdrag.on=true;
     bdrag.m={t:T,lv:0,side:0,built:G.tick||0,spent:0,lvl:1,od:0,odcd:0,on:true,leak:false,fix:0,flood:0,flooded:false,pw:true,ph:1,ghost:true};
-    sel=null;moveMode=false;moving=null;$('bMove').classList.remove('on');$('bmenu').hidden=true;$('bBuild').classList.remove('on');showSel();cv.classList.add('drag');sfx('click');
+    sel=null;moveMode=false;moving=null;$('bMove').classList.remove('on');$('bmenu').hidden=true;$('bBuild').classList.remove('on');showSel();cv.classList.add('drag','hold');sfx('click');
     $('bdesc').textContent=`Drop the ${M[T].n} on an empty slot.`;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
   bdrag.p=pos(e);if(e.clientY<VH-200)bdrag.arm=true;const ex=10;bdrag.vx=!bdrag.arm?0:e.clientX<40?-ex:e.clientX>VW-40?ex:0;bdrag.vy=!bdrag.arm?0:e.clientY<120?-ex:e.clientY>VH-90?ex:0;e.preventDefault()},{passive:false});
-function endBDrag(e){if(!bdrag||e.pointerId!==bdrag.id)return;const d=bdrag;bdrag=null;if(!d.on)return;bdEnd=Date.now();cv.classList.remove('drag');
+function endBDrag(e){if(!bdrag||e.pointerId!==bdrag.id)return;const d=bdrag;bdrag=null;if(!d.on)return;bdEnd=Date.now();cv.classList.remove('drag','hold');
   if(e.type!=='pointerup')return;d.p=pos(e);const q=cell(d.p);
   if(q&&!q.grid&&!(G.levels[q.r]&&G.levels[q.r][q.side]))build(d.t,q.r,q.side);else{log(`Drop the ${M[d.t].n} on an empty slot to build it.`,'warn');sfx('click')}
   $('bdesc').textContent='Pick a room from Build, then tap a slot or drag the card onto one.';ui()}

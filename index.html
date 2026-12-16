@@ -471,7 +471,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.10</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.11</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -885,6 +885,7 @@ function tripResult(h,rows,tone,kk){
   const txt=`${h} at ${name}! `+rows.filter(r=>r[0]!=='Tip').map(([a,b])=>`${a}: ${b}`).join(', ')+`. Playing Fathom: Deep Station by ModuleFest. Get it here: ${SHARE_URL}`;
   const card=shareCard(h,rows.filter(r=>r[0]!=='Tip'),kk||'Mission complete',tone);const im=$('shareImg');if(im&&card)im.src=card.toDataURL('image/png');
   const sb=$('shareB');if(sb)sb.onclick=async e=>{e.stopPropagation();const m=$('shareMsg');m.textContent='';
+    try{const N=window.fathomNative;if(N&&N.canShare&&typeof N.share==='function'){const r=await N.share({title:'Fathom: Deep Station',text:txt,url:SHARE_URL,image:card.toDataURL('image/png')});if(r&&r.cancelled)return;if(!r||r.ok!==false){m.textContent='Shared!';fxEvent('share',{h,native:true});return}}}catch(err){}
     let file=null;try{const blob=await new Promise(r=>card.toBlob(r,'image/png'));file=new File([blob],'abyssal-station.png',{type:'image/png'})}catch(err){}
     try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Fathom: Deep Station',text:txt});m.textContent='Shared!';return}}catch(err){if(err&&err.name==='AbortError')return}
     try{if(navigator.share){await navigator.share({title:'Fathom: Deep Station',text:txt,url:SHARE_URL});m.textContent='Shared!';return}}catch(err){if(err&&err.name==='AbortError')return}

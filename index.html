@@ -331,6 +331,24 @@ body.sheetopen #mis{display:none!important}
  .builds button{min-width:0!important;width:100%}
 }
 #bmenu{position:relative;z-index:20;background:rgba(3,16,28,.98)}
+.railp{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:start}
+.railp>.stabs,#sEv:not([hidden]) #evTabs{flex-direction:column;flex-wrap:nowrap;margin:0;gap:5px;padding-right:8px;border-right:1px solid #2b5f80;align-self:stretch}
+.railp>.stabs button,#evTabs button{border-radius:10px!important;text-align:left;white-space:nowrap}
+.railp>.slist{min-width:0;margin:0}
+#sEv:not([hidden]){display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:10px}
+#sEv>h2{grid-column:1/-1}
+#sEv #evl{overflow-y:auto;min-width:0}
+.cmore{display:none!important}
+@media(max-width:600px){
+ .railp>.stabs button,#evTabs button{font-size:11px!important;padding:6px 6px!important;white-space:normal;text-align:center;max-width:72px;line-height:1.15}
+ #res{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr)) 26px;overflow:visible!important;gap:4px}
+ #res>.chip{min-width:0!important;overflow:hidden}
+ #res>.chip:not(.cmore){order:0}
+ #res>.chip:not(.cmore):nth-child(n+7){display:none;order:2}
+ #res.more>.chip:not(.cmore):nth-child(n+7){display:block}
+ #res>.cmore{display:flex!important;order:1;align-items:center;justify-content:center;padding:0!important;pointer-events:auto;cursor:pointer}
+ #res>.cmore b{font-size:13px!important}
+}
 </style>
 </head>
 <body>
@@ -424,7 +442,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.4</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.5</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -745,12 +763,12 @@ const SPEND=[{id:'xch',n:'Exchange',d:'Turn 10 Pearls into 400 credits.',pe:10},
 let shopTab='buy';
 const PRL='<i class="prl"></i>';
 function openShop(tab){shopTab=tab||shopTab;const pe=G.pearls||0;
-  const tabs=`<div class="stabs">${[['buy','Buy'],['spend','Spend Pearls'],['paint','Sub paint']].map(([k,l])=>`<button data-shop="tab:${k}" class="${shopTab===k?'on':''}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="stabs">${[['buy','🛒 Buy'],['spend','⚪ Spend Pearls'],['paint','🎨 Sub paint']].map(([k,l])=>`<button data-shop="tab:${k}" class="${shopTab===k?'on':''}">${l}</button>`).join('')}</div>`;
   let list='';
   if(shopTab==='buy'){list=(canBuyNative()?'':`<p class="demo">Prototype shop: no real payment is taken. Tapping a pack adds it so you can test the balance.</p>`)+PACKS.filter(k=>!(k.once&&G.bought.includes(k.id))&&!(k.noads&&META.noads)&&!packHidden(k)).map(k=>`<div class="row2 pk${k.id==='starter'?' star':''}"><span><b>${k.n}${k.tag?` <em class="tg">${k.tag}</em>`:''}</b><small>${[k.pe?`${PRL} ${k.pe} Pearls`:'',k.c?`${k.c.toLocaleString()} credits`:'',k.paint?`${PAINTS[k.paint].n} sub paint`:'',k.noads?'No ads, ever, on this device (ads are switched off for now anyway)':''].filter(Boolean).join(' + ')}</small></span><button class="on" data-shop="buy:${k.id}">${priceOf(k.id,k.p)}</button></div>`).join('')}
   if(shopTab==='spend')list=SPEND.map(k=>{const ok=!k.ok||k.ok();return `<div class="row2"><span><b>${k.n}</b><small>${ok?k.d:k.no}</small></span><button data-shop="spend:${k.id}" ${!ok||pe<k.pe?'disabled':''}>${PRL} ${k.pe}</button></div>`}).join('')+`<p class="demo">Earn Pearls from awards (+2 each) and missions (+1, +5 every 10th).</p>`;
   if(shopTab==='paint')list=Object.entries(PAINTS).map(([k,P])=>{const own=G.paints.includes(k),cur=G.paint===k;return `<div class="row2"><span><b><i class="sw" style="background:linear-gradient(${P.c[0]},${P.c[1]},${P.c[2]})"></i>${P.n}</b><small>${cur?'On your subs now.':own?'Owned.':P.pe===-2?'From the season track or a seasonal event.':P.pe<0?'Comes with the Starter bundle.':'Repaint every sub.'}</small></span>${cur?'<button disabled>Using</button>':own?`<button data-shop="paint:${k}">Use</button>`:P.pe<0?'':`<button data-shop="paint:${k}" ${pe<P.pe?'disabled':''}>${PRL} ${P.pe}</button>`}</div>`}).join('');
-  popup({k:'Station shop',h:`Shop <span class="bal">${PRL} ${pe} Pearls · ${G.credits.toLocaleString()} credits</span>`,body:tabs+`<div class="slist">${list}</div>`,btn:'Close'})}
+  popup({k:'Station shop',h:`Shop <span class="bal">${PRL} ${pe} Pearls · ${G.credits.toLocaleString()} credits</span>`,body:`<div class="railp">`+tabs+`<div class="slist">${list}</div></div>`,btn:'Close'})}
 // ---- purchases: demo grants on the web, real store purchases in the app (window.fathomNative.canBuy) ----
 const canBuyNative=()=>!!(window.fathomNative&&window.fathomNative.canBuy&&window.fathomNative.buy);
 let storeBusy=null;
@@ -1896,7 +1914,7 @@ function ui(){
     ...(G.wx?[[G.wx.k==='storm'?'⛈ Storm':'🌧 Rain',`${G.wx.t} min`,G.wx.k==='storm'?'grounded':'showers','',G.wx.k==='storm']]:[]),
     ['Depth',DEPTH[deepest()].toLocaleString()+' m',BANDS[band(deepest())],'']
   ];
-  $('res').innerHTML=chips.map(([l,v,s,b,low])=>`<div class="chip${low?' low':''}${l==='Credits'||l==='Pearls'?' clk':''}" data-k="${l.replace(/<[^>]*>/g,"").trim()}"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}${b!==''?`<div class="bar"><i style="width:${Math.max(0,Math.min(1,b))*100}%"></i></div>`:''}</div>`).join('');
+  $('res').innerHTML='<div class="chip cmore" data-k="more" role="button" aria-label="More stats"><b>'+($('res').classList.contains('more')?'▴':'▾')+'</b></div>'+chips.map(([l,v,s,b,low])=>`<div class="chip${low?' low':''}${l==='Credits'||l==='Pearls'?' clk':''}" data-k="${l.replace(/<[^>]*>/g,"").trim()}"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}${b!==''?`<div class="bar"><i style="width:${Math.max(0,Math.min(1,b))*100}%"></i></div>`:''}</div>`).join('');
   const n=nLv();
   $('next').textContent=n>=ROWS?'The shaft has reached the trench floor.':`Shaft bottom: level ${n}. Building on level ${n+1} (${DEPTH[n].toLocaleString()} m, ${BANDS[band(n)]}${VENTS.includes(n)?', vent':''}) extends it.`;
   const lv=deepest();
@@ -3459,6 +3477,8 @@ setInterval(ptbUpd,500);
 /* hide the mission card while any side sheet is open */
 function sheetCk(){document.body.classList.toggle('sheetopen',[...document.querySelectorAll('.sheet')].some(x=>!x.hidden)||!$('bmenu').hidden)}
 new MutationObserver(sheetCk).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});sheetCk();
+
+$('res').addEventListener('click',e=>{if(e.target.closest('.cmore')){e.stopPropagation();$('res').classList.toggle('more');ui()}},true);
 }
 
 </script>

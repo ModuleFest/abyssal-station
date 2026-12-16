@@ -318,6 +318,7 @@ body.rotblock #rot{display:flex}
  #toast{bottom:calc(62px + var(--sab))!important;font-size:12px;padding:6px 10px}
  #mis.min{padding:3px 8px;font-size:11px}
 }
+body.sheetopen #mis{display:none!important}
 </style>
 </head>
 <body>
@@ -411,7 +412,7 @@ body.rotblock #rot{display:flex}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.1</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.2</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -3442,6 +3443,10 @@ function ptbUpd(){if(!G)return;const ocean=$('vOcean').classList.contains('on');
   let n=0;try{for(const k in TECH)if(tl(k)<TMAX&&G.credits>=tCost(k))n++}catch(e){}const b=$('pbTech');b.hidden=!n;b.textContent=n;
   const ev=!$('evDot').hidden;$('pbEv').hidden=!ev;$('pbMore').hidden=!ev;$('bBuild')&&document.querySelector('#ptb [data-px=bBuild]').classList.toggle('on',$('bBuild').classList.contains('on'))}
 setInterval(ptbUpd,500);
+
+/* hide the mission card while any side sheet is open */
+function sheetCk(){document.body.classList.toggle('sheetopen',[...document.querySelectorAll('.sheet')].some(x=>!x.hidden)||!$('bmenu').hidden)}
+new MutationObserver(sheetCk).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});sheetCk();
 }
 
 </script>

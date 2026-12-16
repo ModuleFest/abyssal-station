@@ -1234,7 +1234,7 @@ function grantRew(r){if(r.cr)creditsTo(r.cr);if(r.pe)pearlsTo(r.pe);if(r.paint){
 function syncCos(){if(!G||!G.paints)return;for(const k of (META.cos&&META.cos.paint)||[])if(!G.paints.includes(k))G.paints.push(k)}
 function seasonClaimable(){const S=seasonState(),tr=Math.min(STIERS,Math.floor(S.xp/SXP));let n=0;for(let t=1;t<=tr;t++){if(!S.cf.includes(t))n++;if(S.pass&&!S.cp.includes(t))n++}return n}
 function seasonAct(a){const S=seasonState();if(G&&G.mode==='daily'&&a!=='pass'){log('Claim season rewards back at your own station.','warn');return}
-  if(a==='pass'){if(S.pass)return;if(canBuyNative()){storeBuy('seasonpass');return}grantPack('seasonpass',{demo:true,price:'£4.99'})}
+  if(a==='pass'){if(S.pass)return;if(canBuyNative()){storeBuy('seasonpass');return}grantPack('seasonpass',{demo:true,price:'£2.99'})}
   else if(a==='event'){const E=activeEvent();if(E&&!(META.evGot||[]).includes(E.id+dayKey().slice(0,4))){META.evGot=(META.evGot||[]).concat(E.id+dayKey().slice(0,4));cosAdd('port',E.port);if(E.paint){cosAdd('paint',E.paint);syncCos()}if(E.pe)pearlsTo(E.pe);metaSave();log(`${E.n} gift collected: ${E.gift}.`,'good');sfx('good');if(G)vis.push({k:'party',T:0,D:5})}}
   else{const [kind,ts]=a.split(':'),t=+ts,tr=Math.floor(S.xp/SXP);if(!(t>=1&&t<=Math.min(STIERS,tr)))return;const prem=kind==='sp',L=prem?S.cp:S.cf;if(L.includes(t)||(prem&&!S.pass))return;L.push(t);const r=sRew(t,prem);grantRew(r);metaSave();log(`Season tier ${t}${prem?' (Pass)':''}: ${r.txt}.`,'good');sfx('good');fxEvent('season',{season:S.id,tier:t,claimed:prem?'premium':'free'})}
   evDot();renderSheets();ui()}

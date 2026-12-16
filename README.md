@@ -4,20 +4,46 @@ _Formerly called Abyssal Station._
 
 A deep-sea research station builder by **ModuleFest**. Build your station downward into an ocean trench, room by room, from the surface platform through the Twilight, Midnight, Abyss and Hadal depth bands. Run crew and cargo lifts, launch subs from the moon pool to chart the fog and catalogue strange species, send divers out of the airlock, and keep the station alive through storms, shark frenzies and visiting VIPs.
 
-Current version: **0.23.1** (shown in small text on the splash screen).
+| | |
+| --- | --- |
+| Current version | **0.25.4** (shown in small text on the splash screen) |
+| App ID | `uk.modulefest.fathom` |
+| Website | https://fathom.modulefest.app |
 
-## Play
+## Run it
 
-The whole game is a single file. Open `index.html` in any modern browser, desktop or phone. No build step, no server needed.
+The game is a single HTML file plus a few static files beside it.
+
+- **Quickest:** open `index.html` in any modern browser, desktop or phone.
+- **Best (icons, install as an app, map art):** serve the folder over HTTP, then open http://localhost:8000
+
+  ```sh
+  git clone https://github.com/ModuleFest/fathom-deep-station.git
+  cd fathom-deep-station
+  python3 -m http.server 8000
+  ```
+
+### Music
+
+The licensed music and ambience (`assets/ambient.mp3`, `assets/music1.mp3` to `music5.mp3`) are **not** in this public repo (see `.gitignore`). Without them the game falls back to its built-in generated music, so it still runs from a clean clone. To hear the real soundtrack, drop those files into `assets/` locally.
 
 ## Repo layout
 
 | Path | What it is |
 | --- | --- |
 | `index.html` | The live game (single self-contained file) |
-| `assets/` | Art and media files for upcoming versions (not yet loaded by the game) |
+| `manifest.webmanifest` | Web app manifest (name, colours, icons) |
+| `icons/web/` | Favicons, Apple touch icon and PWA icons the game links to |
+| `icons/ios/`, `icons/android/` | App store icon sets for the iOS and Android builds |
+| `icons/icon-1024.png` | Master app icon; `icons/concepts/` holds the icon concepts and export script |
+| `assets/` | Mission map art (`map-bg.webp`, `map-bg.jpg` fallback) |
 | `screenshots/` | Preview screenshots taken during development |
-| `archive/` | Earlier snapshots of the game (v1 to v21), kept for reference |
+| `archive/` | Earlier snapshots of the game (v1 to v24), kept for reference |
+
+## Releasing a new version
+
+1. Bump the version shown on the splash screen in `index.html`.
+2. Commit on a branch, update the version in this README, and open a pull request into `main`.
 
 ## Credits
 

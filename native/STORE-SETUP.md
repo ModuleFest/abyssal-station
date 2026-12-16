@@ -59,7 +59,7 @@ The shop uses `@capgo/native-purchases` (StoreKit 2 on iOS, Play Billing on Andr
 | Starter bundle (one per player, game enforces it) | `uk.modulefest.fathom.starter` | 2.99 |
 | Pearl pack 1-4 | `uk.modulefest.fathom.pearls1` ... `pearls4` | 1.99 / 4.49 / 8.99 / 17.99 |
 | Credit pack 1-3 | `uk.modulefest.fathom.credits1` ... `credits3` | 0.99 / 2.49 / 5.99 |
-| Season premium track | `uk.modulefest.fathom.seasonpass` | 4.99 |
+| Season premium track | `uk.modulefest.fathom.seasonpass` | 2.99 |
 
 Do **not** create "Remove ads": the game has no ads in the store builds and hides that item there.
 The mapping lives in `native/game-services.json` under `products`. Prices shown in the shop come from the store,

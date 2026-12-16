@@ -38,9 +38,9 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 #eClk{font:700 14px "Barlow Condensed",sans-serif;min-width:52px}.dbar{position:relative;width:150px;height:10px;border-radius:6px;border:1px solid #2b5f80;background:linear-gradient(90deg,#0a1030 0%,#1b2550 18%,#ff9f6b 27%,#bfe6ff 38%,#e8f6ff 50%,#bfe6ff 62%,#ff8a5b 73%,#1b2550 82%,#0a1030 100%)}
 .dbar i{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#ffd23f;box-shadow:0 0 6px #ffd23f}
 #eSock{width:34px;height:22px}.arr{display:inline-block;color:var(--acc);font-size:14px;transition:transform .6s}
-@media(max-width:1250px){.dbar{width:80px}}@media(max-width:1100px){.ebox small{display:none}#eClk{min-width:44px}}@media(max-width:600px){.dbar{width:70px}.ebox{padding:1px 6px}.ebox small{display:block}}
+@media(max-width:1250px){.dbar{width:80px}}@media(max-width:1100px){.ebox small{display:none}#eClk{min-width:44px}}@media(max-width:600px){.dbar{width:70px}.ebox{padding:1px 6px}}
 .res::-webkit-scrollbar{display:none}
-.chip{flex:none;background:rgba(3,16,28,.75);border:1px solid var(--line);border-radius:10px;padding:3px 9px;min-width:92px}
+.chip{flex:none;background:rgba(3,16,28,.75);border:1px solid var(--line);border-radius:10px;padding:3px 8px;min-width:58px}
 .chip b{display:block;font:700 18px "Barlow Condensed",sans-serif}
 .chip small{color:var(--dim);font-size:12px;display:block;line-height:1.2}
 .chip .bar{height:4px;background:#0f2a40;border-radius:3px;margin-top:3px;overflow:hidden}
@@ -97,7 +97,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 .ov[hidden]{display:none}
 .ov>div{max-width:480px;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid #2b5f80;border-radius:16px;padding:20px}
 .ov h2{font-size:34px;margin-bottom:8px}.ov p{margin:0 0 10px;color:#c4dbe6}.ov ul{margin:0 0 14px;padding-left:20px;color:#c4dbe6}
-@media(max-width:600px){h1{font-size:19px}.hud{padding:6px 8px 14px;gap:4px}.speed button{min-height:32px;padding:2px 8px;font-size:13px}.chip{min-width:78px;padding:2px 7px}.chip b{font-size:16px}.chip small{font-size:11px}#toast{top:auto;bottom:150px;font-size:13px}.tools p{display:none}.tools button{min-height:36px;padding:4px 10px}.builds button{min-width:112px;padding:4px 8px}.cam{top:auto;bottom:160px;transform:none}.sheet{top:auto;bottom:140px;height:55vh}}
+@media(max-width:600px){h1{font-size:19px}.hud{padding:6px 8px 14px;gap:4px}.speed button{min-height:32px;padding:2px 8px;font-size:13px}.chip{min-width:50px;padding:2px 7px}.chip b{font-size:16px}.chip small{font-size:11px}#toast{top:auto;bottom:150px;font-size:13px}.tools p{display:none}.tools button{min-height:36px;padding:4px 10px}.builds button{min-width:112px;padding:4px 8px}.cam{top:auto;bottom:160px;transform:none}.sheet{top:auto;bottom:140px;height:55vh}}
 #mis{position:fixed;left:10px;top:126px;width:260px;background:rgba(3,16,28,.88);border:1px solid #2b5f80;border-radius:12px;padding:8px 11px;z-index:3;font-size:13px}
 #mis h3{margin:0;font:700 17px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:8px;cursor:pointer;align-items:baseline}
 #mis h3 small{font:600 11px Barlow,sans-serif;color:var(--acc);white-space:nowrap}
@@ -228,7 +228,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
     <button class="mcard" data-mode="prac"><span class="mi">🎓</span><b>Practice</b><small>Every room unlocked, 5,000 credits, and nobody gets hurt. Try anything.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.26.2</div>
+  <div class="cred">Created by ModuleFest · Version 0.26.3</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -1403,19 +1403,19 @@ function ui(){
   const sgn=v=>{v=Math.round(v*10)/10;return (v>0?'+':'')+v};
   const R=rooms();
   const chips=[
-    ['Credits',G.credits,`net +${(G.netInc??0).toFixed(1)}/min · tap ▸`,'',G.credits<20],
+    ['Credits',G.credits,`+${(G.netInc??0).toFixed(1)}/min ▸`,'',G.credits<20],
     ['Pearls',`<i class="prl"></i>${G.pearls||0}`,'Shop ▸','',false],
-    ['Oxygen',`${Math.round(G.o2)}/${G.ocap||100}`,`${sgn(G.onet)} per minute`,G.o2/(G.ocap||100),lowO],
-    ['Power',`${Math.round(G.power)}/${G.cap||40}`,`${sgn(G.pnet)} per minute`,G.power/(G.cap||40),lowP],
-    ['Water',`${Math.round(G.water??0)}/${G.wcap||100}`,`${sgn(G.wnet||0)} per minute`,(G.water??0)/(G.wcap||100),(G.water??0)<15],
-    ['Experts',crew(),`<span style="color:#ffd23f">◆</span> above head · ${R.filter(m=>m.leak).length} leaks`,'',crew()<=1],
-    ['Support staff',support(),'porters, techs, cooks',''],
-    ['Lab queue',G.queue.length,G.queue.length?`${Math.min(G.labNeed||8,Math.floor(G.labProg))}/${G.labNeed||8} analysing · max ${G.capQ||6}`:`samples waiting · max ${G.capQ||6}`,''],
+    ['Oxygen',`${Math.round(G.o2)}/${G.ocap||100}`,`${sgn(G.onet)}/min`,G.o2/(G.ocap||100),lowO],
+    ['Power',`${Math.round(G.power)}/${G.cap||40}`,`${sgn(G.pnet)}/min`,G.power/(G.cap||40),lowP],
+    ['Water',`${Math.round(G.water??0)}/${G.wcap||100}`,`${sgn(G.wnet||0)}/min`,(G.water??0)/(G.wcap||100),(G.water??0)<15],
+    ['Experts <span style="color:#ffd23f">◆</span>',crew(),`${R.filter(m=>m.leak).length} leaks`,'',crew()<=1],
+    ['Support',support(),'staff',''],
+    ['Lab queue',G.queue.length,G.queue.length?`${Math.min(G.labNeed||8,Math.floor(G.labProg))}/${G.labNeed||8} · max ${G.capQ||6}`:`max ${G.capQ||6}`,''],
     ['Morale',Math.round(G.morale),G.morale>=75?'happy':G.morale<30?'unhappy':'steady',G.morale/100,G.morale<30],
-    ...(G.wx?[[G.wx.k==='storm'?'⛈ Storm':'🌧 Rain',`${G.wx.t} minutes`,G.wx.k==='storm'?'flights grounded':'light showers','',G.wx.k==='storm']]:[]),
-    ['Depth',DEPTH[deepest()].toLocaleString()+' m',BANDS[band(deepest())]+' zone','']
+    ...(G.wx?[[G.wx.k==='storm'?'⛈ Storm':'🌧 Rain',`${G.wx.t} min`,G.wx.k==='storm'?'grounded':'showers','',G.wx.k==='storm']]:[]),
+    ['Depth',DEPTH[deepest()].toLocaleString()+' m',BANDS[band(deepest())],'']
   ];
-  $('res').innerHTML=chips.map(([l,v,s,b,low])=>`<div class="chip${low?' low':''}${l==='Credits'||l==='Pearls'?' clk':''}" data-k="${l}"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}${b!==''?`<div class="bar"><i style="width:${Math.max(0,Math.min(1,b))*100}%"></i></div>`:''}</div>`).join('');
+  $('res').innerHTML=chips.map(([l,v,s,b,low])=>`<div class="chip${low?' low':''}${l==='Credits'||l==='Pearls'?' clk':''}" data-k="${l.replace(/<[^>]*>/g,"").trim()}"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}${b!==''?`<div class="bar"><i style="width:${Math.max(0,Math.min(1,b))*100}%"></i></div>`:''}</div>`).join('');
   const n=nLv();
   $('next').textContent=n>=ROWS?'The shaft has reached the trench floor.':`Shaft bottom: level ${n}. Building on level ${n+1} (${DEPTH[n].toLocaleString()} m, ${BANDS[band(n)]}${VENTS.includes(n)?', vent':''}) extends it.`;
   const lv=deepest();

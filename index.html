@@ -356,6 +356,9 @@ body.sheetopen #mis{display:none!important}
 .builds button>*{max-width:100%;min-width:0}
 .builds button .bd,.builds button small{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;width:100%}
 .builds button b,.builds button>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.builds{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.builds button{touch-action:pan-y!important}
+.builds button.lift{transform:scale(1.03);border-color:var(--acc);box-shadow:0 0 12px rgba(63,208,201,.5)}
 </style>
 </head>
 <body>
@@ -451,7 +454,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.7</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.8</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -3415,17 +3418,19 @@ $('btabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('bBuild').addEventListener('click',()=>{const m=$('bmenu');m.hidden=!m.hidden;$('bBuild').classList.toggle('on',!m.hidden);sfx('click');if(!m.hidden)renderBuilds()});
 $('bsel').addEventListener('click',e=>{if(e.target.id==='bselX'){sel=null;showSel();ui()}});
 $('builds').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!G||G.over||G.locked.has(b.dataset.t)||(e.pointerType==='mouse'&&e.button!==0))return;
-  try{b.releasePointerCapture(e.pointerId)}catch(_){}bdrag={t:b.dataset.t,x:e.clientX,y:e.clientY,id:e.pointerId,on:false}});
+  try{b.releasePointerCapture(e.pointerId)}catch(_){}const touch=e.pointerType!=='mouse';bdrag={t:b.dataset.t,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,touch,armed:!touch};
+  if(touch){const d=bdrag;d.tm=setTimeout(()=>{if(bdrag===d){d.armed=true;b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},320)}});
+$('builds').addEventListener('touchmove',e=>{if(bdrag&&bdrag.armed)e.preventDefault()},{passive:false});
 window.addEventListener('pointermove',e=>{if(!bdrag||e.pointerId!==bdrag.id)return;
-  if(!bdrag.on){if(Math.hypot(e.clientX-bdrag.x,e.clientY-bdrag.y)<10)return;const T=bdrag.t;bdrag.on=true;
+  if(!bdrag.on){if(Math.hypot(e.clientX-bdrag.x,e.clientY-bdrag.y)<10)return;if(!bdrag.armed){clearTimeout(bdrag.tm);bdrag=null;return}const T=bdrag.t;bdrag.on=true;
     bdrag.m={t:T,lv:0,side:0,built:G.tick||0,spent:0,lvl:1,od:0,odcd:0,on:true,leak:false,fix:0,flood:0,flooded:false,pw:true,ph:1,ghost:true};
     sel=null;moveMode=false;moving=null;$('bMove').classList.remove('on');$('bmenu').hidden=true;$('bBuild').classList.remove('on');showSel();cv.classList.add('drag','hold');sfx('click');
     $('bdesc').textContent=`Drop the ${M[T].n} on an empty slot.`;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
   bdrag.p=pos(e);if(e.clientY<VH-200)bdrag.arm=true;const ex=10;bdrag.vx=!bdrag.arm?0:e.clientX<40?-ex:e.clientX>VW-40?ex:0;bdrag.vy=!bdrag.arm?0:e.clientY<120?-ex:e.clientY>VH-90?ex:0;e.preventDefault()},{passive:false});
-function endBDrag(e){if(!bdrag||e.pointerId!==bdrag.id)return;const d=bdrag;bdrag=null;if(!d.on)return;bdEnd=Date.now();cv.classList.remove('drag','hold');
+function endBDrag(e){if(!bdrag||e.pointerId!==bdrag.id)return;const d=bdrag;bdrag=null;clearTimeout(d.tm);for(const x of document.querySelectorAll('.builds button.lift'))x.classList.remove('lift');if(!d.on)return;bdEnd=Date.now();cv.classList.remove('drag','hold');
   if(e.type!=='pointerup')return;d.p=pos(e);const q=cell(d.p);
   if(q&&!q.grid&&!(G.levels[q.r]&&G.levels[q.r][q.side]))build(d.t,q.r,q.side);else{log(`Drop the ${M[d.t].n} on an empty slot to build it.`,'warn');sfx('click')}
-  $('bdesc').textContent='Pick a room from Build, then tap a slot or drag the card onto one.';ui()}
+  $('bdesc').textContent='Pick a room from Build, then tap a slot, or hold a card and drag it onto one.';ui()}
 window.addEventListener('pointerup',endBDrag);window.addEventListener('pointercancel',endBDrag);
 $('builds').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!sel)$('bdesc').textContent=M[b.dataset.t].d});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;showSel();ui()}});

@@ -359,6 +359,10 @@ body.sheetopen #mis{display:none!important}
 .builds{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .builds button{touch-action:pan-y!important}
 .builds button.lift{transform:scale(1.03);border-color:var(--acc);box-shadow:0 0 12px rgba(63,208,201,.5)}
+@media(max-width:600px){
+ #mis{top:calc(var(--resb,var(--hudb,126px)) + 4px)!important}
+ #bBonus{bottom:calc(122px + var(--sab))!important}
+}
 </style>
 </head>
 <body>
@@ -454,7 +458,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.34.8</div>
+  <div class="cred">Created by ModuleFest · Version 0.34.9</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -3285,7 +3289,7 @@ function onTap(e){
   openRoom(m);
 }
 const cam={x:0,y:0,s:1,tx:0,ty:0,ts:1};let VW=innerWidth,VH=innerHeight,camInit=false;
-let HUDB=0;function measureHud(){const h=document.querySelector('.hud');if(!h)return;const b=Math.round(h.getBoundingClientRect().bottom);if(b!==HUDB){HUDB=b;document.documentElement.style.setProperty('--hudb',b+'px')}if(!hudFit&&HUDB>60&&typeof G!=='undefined'&&G&&$('splash').hidden&&$('ov').hidden){hudFit=true;HUDB2=0;}const m=$('mis');HUDB2=(m&&!m.hidden&&m.offsetParent&&innerWidth<600)?Math.round(m.getBoundingClientRect().bottom):HUDB}
+let HUDB=0;function measureHud(){const h=document.querySelector('.hud');if(!h)return;const b=Math.round(h.getBoundingClientRect().bottom);if(b!==HUDB){HUDB=b;document.documentElement.style.setProperty('--hudb',b+'px')}{const rs=$('res');if(rs){const rb=Math.round(rs.getBoundingClientRect().bottom);document.documentElement.style.setProperty('--resb',rb+'px')}}if(!hudFit&&HUDB>60&&typeof G!=='undefined'&&G&&$('splash').hidden&&$('ov').hidden){hudFit=true;HUDB2=0;}const m=$('mis');HUDB2=(m&&!m.hidden&&m.offsetParent&&innerWidth<600)?Math.round(m.getBoundingClientRect().bottom):HUDB}
 let HUDB2=0,hudFit=false;setInterval(()=>{const f=hudFit;measureHud();if(hudFit&&!f)viewStation()},400);
 const TOPPAD=()=>Math.max(VW<600?60:130,(HUDB2||HUDB)+6),BOTPAD=()=>(VW<600?70:140);
 function fitScale(){return Math.max(.3,Math.min(2.4,VW<VH?VW/(2*RW+SW+30):VW/(HX1+70)))}
@@ -3492,7 +3496,7 @@ setInterval(ptbUpd,500);
 function sheetCk(){document.body.classList.toggle('sheetopen',[...document.querySelectorAll('.sheet')].some(x=>!x.hidden)||!$('bmenu').hidden)}
 new MutationObserver(sheetCk).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});sheetCk();
 
-$('res').addEventListener('click',e=>{if(e.target.closest('.cmore')){e.stopPropagation();$('res').classList.toggle('more');ui()}},true);
+$('res').addEventListener('click',e=>{if(e.target.closest('.cmore')){e.stopPropagation();$('res').classList.toggle('more');ui();measureHud()}},true);
 
 for(const a of document.querySelectorAll('a.slink'))a.addEventListener('click',e=>{e.preventDefault();try{const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;if(B&&B.open){B.open({url:a.href});return}}catch(x){}window.open(a.href,'_blank','noopener')});
 }

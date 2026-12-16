@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fathom: Deep Station</title>
 <meta name="claude:search" content="A playable prototype of a deep sea research station management game. Build a full-screen cutaway station downward into an ocean trench, with rooms between two lift shafts and a moon pool for subs, balance oxygen and power, patch hull leaks, and send subs into the dark to find and catalogue strange creatures. Side-view base builder with a fog-of-war exploration grid, in deep blue tones.">
 <link rel="icon" href="icons/web/favicon.ico" sizes="16x16 32x32 48x48">
@@ -234,6 +234,24 @@ body.light .stier>div{background:#eef5f9}
  .chip{min-width:66px;padding:4px 10px}.chip b{font-size:20px}.pop>div{width:min(500px,100%)}#aud button{width:46px;min-height:40px}.speed{margin-right:210px}
  .builds{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:30vh}.seg button,.stabs button{min-height:40px}
 }
+
+/* safe areas (notch, Dynamic Island, home bar, landscape side insets) */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+.hud{padding-top:calc(8px + var(--sat));padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}
+#aud{top:calc(8px + var(--sat));right:calc(8px + var(--sar))}
+.dock{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}
+.cam{right:calc(10px + var(--sar))}body.left .cam{right:auto;left:calc(10px + var(--sal))}
+#mis{top:calc(126px + var(--sat));left:calc(10px + var(--sal))}body.left #mis{left:auto;right:calc(10px + var(--sar))}
+.sheet{top:calc(120px + var(--sat));right:calc(10px + var(--sar));bottom:calc(150px + var(--sab))}body.left .sheet{right:auto;left:calc(10px + var(--sal))}
+#toast{top:calc(126px + var(--sat))}
+#splash{padding:calc(24px + var(--sat)) calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal))}
+#modes{padding:calc(20px + var(--sat)) calc(20px + var(--sar)) calc(20px + var(--sab)) calc(20px + var(--sal))}
+.pop,#mapv,.ov{padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
+#bBonus{bottom:calc(112px + var(--sab))}
+@media(max-width:600px){.hud{padding-top:calc(6px + var(--sat));padding-left:calc(8px + var(--sal));padding-right:calc(8px + var(--sar))}#aud{top:calc(6px + var(--sat));right:calc(6px + var(--sar))}
+ #mis{top:calc(184px + var(--sat));left:calc(8px + var(--sal))}body.left #mis{left:auto;right:calc(8px + var(--sar))}.pop{padding-bottom:calc(180px + var(--sab))}#toast{top:auto;bottom:calc(150px + var(--sab))}}
+#modes{justify-content:safe center;overflow-y:auto}
+@media (orientation:landscape) and (pointer:coarse) and (min-width:900px){.sheet{top:calc(132px + var(--sat))}}
 </style>
 </head>
 <body>
@@ -307,7 +325,7 @@ body.light .stier>div{background:#eef5f9}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.33.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.33.1</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -554,7 +572,7 @@ function openMap(){if(!mapBuilt)buildMap();$('mapv').hidden=false;
   {let d='';for(let i=0;i<=Math.min(G.mi,TOTALM-1);i++)d+=`${mapX(i)},${110+i*MSTEP} `;$('mapDone').setAttribute('points',d);const sb=$('mapSub2'),ci=Math.min(G.mi,TOTALM-1);sb.style.top=(110+ci*MSTEP)+'px';sb.style.left=mapX(ci)+'%'}
   const sc=$('mapSc');sc.scrollTop=Math.max(0,110+G.mi*MSTEP-sc.clientHeight/2);mapAnim()}
 // animated deep-sea backdrop for the mission map (procedural)
-let mapRaf=0;const mapImg=new Image();mapImg.src='assets/map-bg.webp';mapImg.onerror=()=>{if(!mapImg._j){mapImg._j=1;mapImg.src='assets/map-bg.jpg'}};
+let mapRaf=0;const mapImg=new Image();mapImg.src=(window.Capacitor||/iP(hone|ad|od)/.test(navigator.userAgent))?'assets/map-bg.jpg':'assets/map-bg.webp';mapImg.onerror=()=>{if(!mapImg._j){mapImg._j=1;mapImg.src='assets/map-bg.jpg'}};
 function mapAnim(){cancelAnimationFrame(mapRaf);const sc=$('mapSc'),c=$('mapBg');if(!c)return;const g=c.getContext('2d');
   const total=TOTALM*MSTEP+120;
   const col=d=>{const st=[[0,[40,170,205]],[.012,[20,110,150]],[.08,[10,70,110]],[.25,[6,46,82]],[.5,[4,28,58]],[.75,[2,16,36]],[1,[1,6,14]]];for(let i=1;i<st.length;i++)if(d<=st[i][0]){const [a,ca]=st[i-1],[b,cb]=st[i],k=(d-a)/(b-a);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}return st[st.length-1][1]};

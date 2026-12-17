@@ -6,7 +6,7 @@ A deep-sea research station builder by **ModuleFest**. Build your station downwa
 
 | | |
 | --- | --- |
-| Current version | **0.36.0** (shown in small text on the splash screen) |
+| Current version | **0.37.0** (shown in small text on the splash screen) |
 | App ID | `uk.modulefest.fathom` |
 | Website | https://fathom.modulefest.app |
 

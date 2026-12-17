@@ -107,8 +107,13 @@ public class FathomGameServicesPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenter
             guard self.player.isAuthenticated else { call.reject("Not signed in to Game Center"); return }
             if id.isEmpty {
                 GKAccessPoint.shared.trigger(state: .leaderboards) {}
-            } else {
+            } else if #available(iOS 18.0, *) {
                 GKAccessPoint.shared.trigger(leaderboardID: id, playerScope: .global, timeScope: .allTime) {}
+            } else {
+                // iOS 16 and 17 cannot open one leaderboard from the access point.
+                let vc = GKGameCenterViewController(leaderboardID: id, playerScope: .global, timeScope: .allTime)
+                vc.gameCenterDelegate = self
+                self.bridge?.viewController?.present(vc, animated: true)
             }
             call.resolve()
         }

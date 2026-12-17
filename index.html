@@ -472,7 +472,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.35.2</div>
+  <div class="cred">Created by ModuleFest · Version 0.36.0</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -1101,6 +1101,84 @@ const EVENTS=[
   {h:'Movie night',p:'The crew are asking for a movie night in the mess. It would cost a little in snacks and power.',
    c:[['Approve it (−15 credits)',()=>{cr('Events',-(15));G.moraleBoost=(G.moraleBoost||0)+15;const m=rooms().find(m=>m.t==='mess')||rooms().find(m=>m.t==='flood')||rooms().find(m=>m.t==='hab')||rooms()[0];vis=vis.filter(v=>v.k!=='movie');const film=FILMS[rnd(FILMS.length)];if(m)vis.push({k:'movie',m,T:0,D:45,film,m0:Math.round(G.morale),att:Math.max(1,Math.min(crew(),3+rnd(6)))});log(`Movie night is on in the ${m?M[m.t].n:'mess'}: "${film}". Morale is up.`,'good')}],['Not now',()=>{G.moraleBoost=(G.moraleBoost||0)-6;const m=rooms().find(m=>m.t==='hab');if(m)vis.push({k:'sulk',m,T:0,D:8});log('The crew are a bit disappointed.')}]],ok:()=>G.credits>=15}
 ];
+// ---------- v0.36 living-ocean extras: whale fall, siphonophore, isopods, bloom, seaquake, blackout, station cat ----------
+const X1=()=>G.x1||(G.x1={});
+function lookAt(x,y){closeBMenu();cam.tx=x-VW/cam.ts/2;cam.ty=y-VH/cam.ts/2;clampCam()}
+function roomSpots(){const o=[];G.levels.forEach((L,r)=>{if(L)L.forEach((m,s)=>{if(m)o.push({m,r,s,x:roomX(s),y:TOP+r*RH+4})})});return o}
+const stBot=()=>TOP+nLv()*RH+6,WFX=372;
+let x1v={sip:null,sipNext:0,qT:0,hearts:[],catT:0,isoT:0};
+EVENTS.push(
+  {h:'Whale fall',p:'A dead whale is sinking past the station. On the seabed it will feed hagfish, crabs and sleeper sharks for days, a rare chance to study a whole new food web.',ok:()=>!X1().whale&&nLv()>=2,
+   pre:()=>{X1().whale={y:WL+40,T:G.tick,until:G.tick+240,study:0}},
+   c:[['Send the science team (−20 credits)',()=>{cr('Events',-20);X1().whale.study=1;lookAt(WFX,H-150);log('The team is filming the whale fall. Research credits will come in while it lasts.','good')}],['Just log it',()=>{lookAt(WFX,H-150);log('Whale fall logged. Scavengers are gathering on the seabed.')}]]},
+  {h:'Giant isopods',p:'A crowd of giant isopods is crawling along the underside of the station toward the salvage crates hanging below the hull.',ok:()=>nLv()>=2&&!X1().iso,
+   pre:()=>{X1().iso={st:'come',T:0};x1v.isoT=0},
+   c:[['Flash the hull lights (−10 power)',()=>{G.power=Math.max(0,G.power-10);X1().iso.st='flee';log('The lights sent the isopods scuttling into the dark.','good')}],['Leave them be',()=>{X1().iso.st='steal';const n=Math.min(G.parts||0,2);G.parts=Math.max(0,(G.parts||0)-2);cr('Events',-15);log(`The isopods made off with ${n?n+' salvage parts and ':''}a crate of supplies (−15 credits).`,'bad')}]]},
+  {h:'Bioluminescent bloom',p:'Millions of tiny plankton are glowing blue around the station tonight. The crew are crowding the portholes.',ok:()=>G.night>.25&&!X1().bloom,
+   pre:()=>{X1().bloom={until:G.tick+60,lo:0,live:0}},
+   c:[['Lights out, everyone to the portholes',()=>{X1().bloom.lo=1;G.moraleBoost=(G.moraleBoost||0)+14;log('Station lights dimmed. The whole sea is sparkling. Morale is up.','good')}],['Broadcast it live',()=>{const b=X1().bloom;if(has('studio')){b.live=1;log('Going live from the bloom. Viewers are pouring in.','good')}else{G.moraleBoost=(G.moraleBoost||0)+6;log('No Broadcast studio yet, so the crew filmed it on their phones. Morale is up a little.')}}]]},
+  {h:'Seaquake!',p:'The seabed is shaking. The trench walls are shedding rock and the whole station is groaning.',ok:()=>nLv()>=2&&!X1().quake,
+   pre:()=>{X1().quake={until:G.tick+6,brace:0};x1v.qT=curT;sfx('bad')},
+   c:[['Brace the bulkheads (−20 credits)',()=>{cr('Events',-20);const q=X1().quake;q.brace=1;q.until=G.tick+4;x1Crack(Math.random()<.35?1:0);log('Crews braced the bulkheads. The station rode out the quake.','good')}],['Ride it out',()=>{x1Crack(2);G.moraleBoost=(G.moraleBoost||0)-5;log('The quake cracked the hull in places. Get those leaks fixed!','bad')}]]},
+  {h:'Blackout!',p:'The main power bus has tripped. Red emergency lights are on and the station is running on reserve batteries.',ok:()=>!X1().black&&G.tick>200,
+   pre:()=>{X1().black={until:G.tick+30,fast:0}},
+   c:[['Reroute power now (−15 power)',()=>{G.power=Math.max(0,G.power-15);X1().black.until=G.tick+8;X1().black.fast=1;log('Engineers are rerouting power. Lights back in a few minutes.','good')}],['Wait for the main bus to reset',()=>{G.moraleBoost=(G.moraleBoost||0)-6;log('The crew are working by red light until the bus resets.','warn')}]]},
+  {h:'A stowaway!',p:'A cat has jumped off the supply ship and is exploring the station. The crew want to keep it.',ok:()=>!X1().cat&&G.tick>80,
+   c:[['Keep it, call it Barnacle',()=>{X1().cat={n:'Barnacle',i:0,x:0,T:0};x1CatMove();G.moraleBoost=(G.moraleBoost||0)+6;log('Barnacle the cat has moved in. Tap the cat for a morale boost.','good')}],['Keep it, call it Pickle',()=>{X1().cat={n:'Pickle',i:0,x:0,T:0};x1CatMove();G.moraleBoost=(G.moraleBoost||0)+6;log('Pickle the cat has moved in. Tap the cat for a morale boost.','good')}]]});
+function x1Crack(n){const R=rooms().filter(m=>!m.leak);for(let i=0;i<n&&R.length;i++){const m=R.splice(rnd(R.length),1)[0];m.leak=true;m.fix=0;G.lastLeak=G.tick}}
+function x1CatMove(){const c=X1().cat;if(!c)return;const S=roomSpots().filter(o=>!isBay(o.m));if(!S.length)return;const o=S[rnd(S.length)];c.r=o.r;c.s=o.s;c.x=20+Math.random()*(RW-40);c.dir=Math.random()<.5?1:-1;c.T=0}
+function x1Tick(){const X=X1();
+  if(X.whale){if(G.tick>=X.whale.until){X.whale=null;log('The whale fall has been picked clean.')}else cr('Whale fall research',X.whale.study?2:1)}
+  if(X.bloom&&G.tick>=X.bloom.until){X.bloom=null;log('The bloom has faded.')}else if(X.bloom&&X.bloom.live)cr('Broadcasts',3);
+  if(X.quake&&G.tick>=X.quake.until)X.quake=null;
+  if(X.black){if(G.tick>=X.black.until){X.black=null;log('Main power is back. Lights on!','good');sfx('build')}else if(!X.black.fast)G.power=Math.max(0,G.power-.5)}
+  if(X.iso&&X.iso.st==='gone')X.iso=null;
+  if(X.cat&&G.tick%25===0&&Math.random()<.5)x1CatMove()}
+function x1Shake(t){const q=G&&G.x1&&G.x1.quake;if(!q||RM)return;const a=(q.brace?2.5:5)*Math.min(1,(curT-x1v.qT)*2);cx.translate(Math.sin(t*47)*a,Math.cos(t*39)*a*.6)}
+function drawWhale(x,y,k,t){// k: 0 sinking whole, 1 settled carcass
+  cx.save();cx.translate(x,y);const L=150;
+  const g=cx.createLinearGradient(0,-26,0,18);g.addColorStop(0,'#5e6a74');g.addColorStop(.6,'#3c4650');g.addColorStop(1,'#cfc6b8');cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(-L/2,0);cx.bezierCurveTo(-L/2+8,-26,L/4,-26,L/2-14,-8);cx.lineTo(L/2+16,-20);cx.lineTo(L/2+10,0);cx.lineTo(L/2+16,18);cx.lineTo(L/2-14,6);cx.bezierCurveTo(L/4,18,-L/2+10,18,-L/2,0);cx.fill();
+  cx.strokeStyle='rgba(30,30,30,.4)';cx.lineWidth=1;for(let i=0;i<7;i++){cx.beginPath();cx.moveTo(-L/2+14,6+i*1.6);cx.lineTo(-L/2+60,8+i*1.6);cx.stroke()}
+  if(k){cx.fillStyle='rgba(235,225,205,.9)';for(let i=0;i<9;i++){cx.fillRect(-40+i*11,-16,3,22)}cx.fillStyle='rgba(120,40,40,.5)';cx.fillRect(-46,-14,100,8)}
+  cx.fillStyle='#111';cx.beginPath();cx.arc(-L/2+18,-4,2,0,7);cx.fill();cx.restore()}
+function x1Draw(t,front){const X=G.x1||{};
+  if(!front){
+    if(X.whale){const w=X.whale,yb=H-44;w.y=Math.min(yb,(w.y||WL)+frameDt*60);const set=w.y>=yb;drawWhale(WFX,w.y,set?1:0,t);
+      if(set){for(let i=0;i<10;i++){const a=t*.8+i*.63,hx=WFX-60+((i*37)%120)+Math.sin(a*3)*6,hy=yb-18+Math.sin(a)*14;cx.strokeStyle='rgba(210,180,190,.8)';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(hx,hy);cx.quadraticCurveTo(hx+5,hy+Math.sin(a*6)*4,hx+12,hy);cx.stroke()}
+        for(let i=0;i<5;i++){const cxp=WFX-90+i*45+Math.sin(t*.7+i)*10,cy=yb+12;cx.fillStyle='#c0502a';cx.beginPath();cx.ellipse(cxp,cy,6,4,0,0,7);cx.fill();cx.strokeStyle='#c0502a';cx.lineWidth=1;for(const s of[-1,1]){cx.beginPath();cx.moveTo(cxp+s*5,cy);cx.lineTo(cxp+s*9,cy+4+Math.sin(t*8+i)*1.5);cx.stroke()}}
+        drawShark(cx,WFX+Math.cos(t*.25)*130,yb-70+Math.sin(t*.25)*20,Math.sin(t*.25)>0?-1:1,t,.95,.75)}}
+    if(X.bloom){const vw=VW/cam.s,vh=VH/cam.s,C=36,x0=Math.floor(cam.x/C)-1,y0=Math.max(Math.floor((WL+20)/C),Math.floor(cam.y/C)-1),x1=x0+Math.ceil(vw/C)+2,y1=Math.min(Math.floor(H/C),y0+Math.ceil(vh/C)+2),ps=Math.max(2,2.4/cam.s);cx.globalCompositeOperation='lighter';
+      for(let gx=x0;gx<x1;gx++)for(let gy=y0;gy<y1;gy++){const h=((gx*73856093)^(gy*19349663))>>>0;if(RM&&h%3)continue;const x=gx*C+(h%C)+Math.sin(t*.4+h)*4,y=gy*C+((h>>8)%C)+Math.sin(t*.3+h*.7)*4,tw=.45+.55*Math.sin(t*(1.5+(h%5)*.5)+h);if(tw<.1)continue;cx.fillStyle=`rgba(${h%4?'110,210,255':'150,255,230'},${.8*tw})`;cx.fillRect(x,y,ps,ps);if(h%7===0)glow(x,y,6/cam.s+6,'#4fc3ff',.3*tw)}cx.globalCompositeOperation='source-over'}
+    if(X.quake){cx.fillStyle='rgba(120,100,80,.55)';for(let i=0;i<40;i++){const x=10+((i*53)%40),y=WL+((i*211+(t-x1v.qT)*160)%(H-WL));cx.fillRect(x,y,3,3)}
+      cx.fillStyle='rgba(140,120,100,.25)';for(let i=0;i<12;i++){const x=60+i*70+Math.sin(t+i)*10,r=20+((t-x1v.qT)*30+i*13)%60;cx.beginPath();cx.arc(x,H-4,r,Math.PI,0);cx.fill()}}
+    return}
+  // front layer
+  const n=nLv();
+  if(X.iso){const I=X.iso,y=stBot();I.T=(I.T||0)+frameDt;const rack=HX0+150;
+    cx.fillStyle='#4a3a22';cx.fillRect(rack-30,y,62,3);for(let k=0;k<3;k++){if(I.st==='steal'&&I.T>4&&k<2)continue;cx.fillStyle='#8a6a3a';cx.fillRect(rack-26+k*20,y+3,16,12);cx.strokeStyle='#4a3a22';cx.strokeRect(rack-26+k*20,y+3,16,12)}
+    for(let i=0;i<5;i++){let x;if(I.st==='come')x=Math.max(rack+30+i*22,HX1+40-I.T*22+i*22);else if(I.st==='flee')x=rack+30+i*22+I.T*70;else x=rack+30+i*22-Math.max(0,I.T-1)*40;
+      if(I.st==='flee'&&I.T>6||I.st==='steal'&&x<HX0-80){if(i===0)I.st='gone';continue}
+      cx.save();cx.translate(x,y+7);cx.scale(I.st==='steal'?-1:1,1);cx.fillStyle='#b9a99a';cx.beginPath();cx.ellipse(0,0,10,5.5,0,0,7);cx.fill();cx.strokeStyle='rgba(90,70,60,.8)';cx.lineWidth=1;for(let k=-2;k<=2;k++){cx.beginPath();cx.moveTo(k*3.5,-5);cx.lineTo(k*3.5,5);cx.stroke()}
+      cx.strokeStyle='#8a7a6a';for(let k=-2;k<=2;k++){cx.beginPath();cx.moveTo(k*3.5,5);cx.lineTo(k*3.5+Math.sin(t*14+k+i)*1.5,8);cx.stroke()}if(I.st==='steal'&&I.T>4&&i<2){cx.fillStyle='#8a6a3a';cx.fillRect(-7,-12,14,8)}cx.restore()}}
+  if(X.bloom&&X.bloom.lo&&n){cx.fillStyle='rgba(2,10,30,.38)';cx.fillRect(HX0-4,TOP-4,HX1-HX0+8,n*RH+10)}
+  if(X.black&&n){const fl=X.black.until-G.tick<2?.5+.5*Math.sin(t*30):1;cx.fillStyle=`rgba(40,0,0,${.55*fl})`;cx.fillRect(HX0-4,TOP-4,HX1-HX0+8,n*RH+10);
+    cx.globalCompositeOperation='lighter';for(let r=0;r<n;r++){for(const s of[0,1,2]){const x=roomX(s)+RW/2,y=TOP+r*RH+12;const p=RM?1:.6+.4*Math.sin(t*4+r+s);glow(x,y,34,'#ff2a1a',.35*p*fl);cx.fillStyle=`rgba(255,60,40,${.9*fl})`;cx.fillRect(x-5,y-3,10,4)}}cx.globalCompositeOperation='source-over'}
+  if(X.quake&&X.quake.brace&&n){cx.strokeStyle='#ffd23f';cx.lineWidth=3;for(let r=0;r<n;r++){for(const sx of[SA+4,SA+SW-4,SB+4,SB+SW-4]){const y=TOP+r*RH;cx.beginPath();cx.moveTo(sx,y+8);cx.lineTo(sx,y+RH-4);cx.stroke()}}}
+  if(X.cat&&X.cat.r!=null&&G.levels[X.cat.r]&&G.levels[X.cat.r][X.cat.s]){const c=X.cat,bx=roomX(c.s),fy=TOP+c.r*RH+RH-6;c.T+=frameDt;if(!c.sit){c.x+=c.dir*12*frameDt;if(c.x<16||c.x>RW-16){c.dir*=-1;c.x=Math.max(16,Math.min(RW-16,c.x))}if(Math.random()<frameDt*.15)c.sit=2+Math.random()*3}else{c.sit-=frameDt;if(c.sit<=0)c.sit=0}
+    const x=bx+c.x,st=c.sit?1:0,lg=st?0:Math.sin(t*10)*2;cx.save();cx.translate(x,fy);cx.scale(c.dir,1);cx.fillStyle=c.n==='Pickle'?'#e08a3a':'#2a2a2e';
+    cx.beginPath();cx.ellipse(0,-6-st*1.5,8,st?5.5:4.5,0,0,7);cx.fill();cx.beginPath();cx.arc(8,-11-st*2,4.2,0,7);cx.fill();cx.beginPath();cx.moveTo(5.5,-14-st*2);cx.lineTo(6.5,-18-st*2);cx.lineTo(8.5,-15-st*2);cx.moveTo(9,-15-st*2);cx.lineTo(11,-18-st*2);cx.lineTo(11.6,-14-st*2);cx.fill();
+    if(!st){cx.fillRect(-6+lg,-3,2,4);cx.fillRect(4-lg,-3,2,4)}cx.strokeStyle=cx.fillStyle;cx.lineWidth=2;cx.beginPath();cx.moveTo(-8,-7);cx.quadraticCurveTo(-14,-12+Math.sin(t*3)*3,-12,-16);cx.stroke();cx.fillStyle='#9fe870';cx.fillRect(9,-12-st*2,1.4,1.4);cx.restore();c.hx=x;c.hy=fy-8}
+  for(const h of x1v.hearts){h.T+=frameDt;cx.globalAlpha=Math.max(0,1-h.T);cx.fillStyle='#ff6fa8';cx.font='14px serif';cx.fillText('❤',h.x+Math.sin(h.T*6)*4,h.y-h.T*30);cx.globalAlpha=1}x1v.hearts=x1v.hearts.filter(h=>h.T<1);
+  // siphonophore: drifts in front of the station at night
+  if(!x1v.sip&&G.night>.3&&!G.over&&t>x1v.sipNext&&speed>0){const dir=Math.random()<.5?1:-1;x1v.sip={dir,x:dir>0?-200:W+200,y:TOP+RH*(.5+Math.random()*Math.max(1,n-1)),T:0};x1v.sipNext=t+50+Math.random()*60}
+  if(x1v.sip){const S=x1v.sip;S.x+=S.dir*18*frameDt;S.T+=frameDt;S.pts=[];cx.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const px=S.x-S.dir*i*8,py=S.y+Math.sin(t*1.2-i*.35)*10;S.pts.push([px,py]);const pu=.55+.45*Math.sin(t*3-i*.5);glow(px,py,i===0?14:9,i%4?'#7af0ff':'#ff8ae0',.35*pu);cx.fillStyle=`rgba(220,255,255,${.6*pu})`;cx.beginPath();cx.arc(px,py,i===0?3:1.8,0,7);cx.fill()}cx.globalCompositeOperation='source-over';
+    if(S.flash>0){S.flash-=frameDt;cx.fillStyle=`rgba(255,255,255,${S.flash})`;cx.fillRect(S.x-260,S.y-60,520,120)}
+    if(S.x<-320||S.x>W+320)x1v.sip=null}}
+function x1Tap(p){const X=G.x1||{};
+  if(x1v.sip&&!x1v.sip.shot&&x1v.sip.pts&&x1v.sip.pts.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<22)){const S=x1v.sip;S.shot=1;S.flash=.8;cr('Photos',40);G.pearls=(G.pearls||0)+1;bump('sipho');sfx('good');log('Snap! You photographed a giant siphonophore. +40 credits, +1 Pearl.','good');ui();return true}
+  if(X.cat&&X.cat.hx!=null&&Math.hypot(X.cat.hx-p.x,X.cat.hy-p.y)<18){const now=performance.now();x1v.hearts.push({x:X.cat.hx,y:X.cat.hy-10,T:0},{x:X.cat.hx+8,y:X.cat.hy-4,T:-.2});X.cat.sit=3;if(now-(x1v.catT||0)>30000){x1v.catT=now;G.moraleBoost=(G.moraleBoost||0)+2;log(`${X.cat.n} purrs. Morale +2.`,'good')}sfx('click');return true}
+  return false}
 function maybeEvent(){
   if(G.tick<(G.nextEv??140)||!$('pop').hidden||G.over)return;
   G.nextEv=G.tick+150+rnd(120);
@@ -1991,7 +2069,7 @@ function step(){
   for(const m of R){const b=BUBT[m.t];if(!b||!running(m))continue;const L=m.lvl||1,cap=12+8*L;m.bub=Math.min(cap,(m.bub||0)+b*L*(G.mode==='hard'?.7:1))}
   G.crH=(G.crH||[]);G.crH.push(G.credits);if(G.crH.length>21)G.crH.shift();
   for(const m of R){if(m.od>0)m.od--;else if(m.odcd>0)m.odcd--}
-  updWx();updMorale(R);checkMission();checkAwards();maybeEvent();if(G.tick%15===0)saveGame();renderSheets();
+  updWx();x1Tick();updMorale(R);checkMission();checkAwards();maybeEvent();if(G.tick%15===0)saveGame();renderSheets();
   if(G.power<=0&&G.pnet<=0&&G.tick%10===0)log('Brownout! Switch off rooms or add power.','warn');
   ui();
 }
@@ -3194,6 +3272,7 @@ function draw(t){
   curT=t;
   camStep();
   cx.setTransform(DPR*cam.s,0,0,DPR*cam.s,-cam.x*DPR*cam.s,-cam.y*DPR*cam.s);
+  x1Shake(t);
   cx.fillStyle='#1b2550';cx.fillRect(-SIDEW,-1500,W+2*SIDEW,1500);
   cx.fillStyle='#1b2550';cx.fillRect(-SIDEW,-1500,W+SIDEW*2,1500);
   {const g=cx.createLinearGradient(0,WL,0,H);g.addColorStop(0,'#1d93b5');g.addColorStop(.06,'#0d6189');g.addColorStop(.28,'#06365a');g.addColorStop(.62,'#03172a');g.addColorStop(1,'#01050b');cx.fillStyle=g;cx.fillRect(-SIDEW,WL,SIDEW,TOP-WL);
@@ -3210,7 +3289,7 @@ function draw(t){
   cx.strokeStyle='rgba(200,240,255,.05)';cx.lineWidth=2;for(let k=0;k<5;k++){cx.beginPath();for(let x=0;x<=W;x+=12){const y=WL+20+k*22+Math.sin(x/40+t*1.2+k)*6+Math.sin(x/17-t)*3;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
   for(const v of VENTS){const y=rowY(v),fl=.7+.3*Math.sin(t*5+v);glow(32,y,60,'#ff7a2a',.55*fl);glow(32,y,18,'#ffd08a',.6*fl)}
   cx.globalCompositeOperation='source-over';
-  updFauna(frameDt);updJelly(frameDt);drawFauna(t);drawJelly(t);updVis(frameDt||0,t);drawVis(t,false);
+  updFauna(frameDt);updJelly(frameDt);drawFauna(t);drawJelly(t);updVis(frameDt||0,t);drawVis(t,false);x1Draw(t,false);
   cx.fillStyle='rgba(200,235,255,.22)';for(const s of snow){const y=(s[1]+t*10*s[2])%H;if(y>TOP-20)cx.fillRect(s[0]+Math.sin(t+s[1])*3,y,1.4,1.4)}
   for(const v of VENTS){const y=rowY(v);cx.fillStyle='rgba(255,210,170,.55)';for(let i=0;i<5;i++){const by=y-((t*24+i*17)%60);cx.beginPath();cx.arc(36+i*4+Math.sin(t*3+i)*2,by,1.2+i%2,0,7);cx.fill()}}
   {const ph=((G.tick+((speed>0&&!G.over)?acc/(1000/speed):0))%400)/400,nt=Math.max(0,Math.min(.62,-Math.cos(ph*Math.PI*2)*.75+.05));G.night=nt;envUI(t,(ph+.5)%1);
@@ -3321,7 +3400,7 @@ function draw(t){
       }
     }
   }
-  updFrenzy(t,Math.min(.1,Math.max(0,t-(updFrenzy.lt??t))));updFrenzy.lt=t;drawFrenzy(t);updDive(frameDt||0);drawDiveWorld(t);drawVis(t,true);
+  updFrenzy(t,Math.min(.1,Math.max(0,t-(updFrenzy.lt??t))));updFrenzy.lt=t;drawFrenzy(t);updDive(frameDt||0);drawDiveWorld(t);drawVis(t,true);x1Draw(t,true);
   for(const s of G.subs){
     if(s.st==='lost')continue;
     if(s.st==='dock'){idleSub(s,frameDt);drawSub(s,t);continue}
@@ -3366,6 +3445,7 @@ function drawGauge(t,n){const x0=GX-44,y0=TOP-6,y1=TOP+Math.min(ROWS,n+1)*RH;
   const d=deepest(),py=TOP+d*RH+RH/2+(RM?0:Math.sin(t*1.5)*1.5);cx.fillStyle='#ffd36b';cx.beginPath();cx.moveTo(x0+44,py);cx.lineTo(x0+51,py-5);cx.lineTo(x0+51,py+5);cx.fill()}
 function onTap(e){
   if(!G.over&&tapBubble(pos(e)))return;
+  if(!G.over&&x1Tap(pos(e)))return;
   {const w=pos(e),h=G.shipHit;if(h&&w.x>=h.x&&w.x<=h.x+h.w&&w.y>=h.y&&w.y<=h.y+h.h){renameShip();return}}
   const q=cell(pos(e));if(!q||G.over)return;
   if(q.grid){send(q.c,q.r);return}

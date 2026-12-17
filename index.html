@@ -319,6 +319,8 @@ body.rotblock #rot{display:flex}
  #bBonus{bottom:calc(62px + var(--sab))!important}
  #toast{bottom:calc(62px + var(--sab))!important;font-size:12px;padding:6px 10px}
  #mis.min{padding:3px 8px;font-size:11px}
+#mis .gq{margin-top:3px;padding:2px 7px;border-radius:999px;background:rgba(122,229,130,.12);border:1px solid rgba(122,229,130,.45);color:#cfeedd;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;pointer-events:auto}
+.row2 .x3t{display:block;color:#ffd23f;font-size:11px;margin-top:1px}.row2 .x3t i{display:block;height:3px;border-radius:2px;margin-top:2px;background:linear-gradient(90deg,#ffd23f var(--p),rgba(255,255,255,.12) var(--p));width:120px}
 }
 body.sheetopen #mis{display:none!important}
 #bmenu:not([hidden]){display:grid!important;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
@@ -473,7 +475,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.37.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.38.0</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -678,7 +680,7 @@ function renderMission(){
   const el=$('mis');if(!G||G.over||!$('ov').hidden){el.hidden=true;return}
   const m=getMission(G.mi);if(!m){el.hidden=true;return}
   el.hidden=false;
-  const html=`<h3><span>${m.n}</span><small>Mission ${G.mi+1} of ${TOTALM}</small></h3><ul>${m.goals.map(([g,f],gi)=>`<li class="${f()?'ok':''}"><i>${f()?'✓':''}</i><span>${g}<button class="tmm" data-g="${gi}">Tell me more</button></span></li>`).join('')}</ul><div class="rw">${m.reward?`Reward: ${m.reward} credits. `:''}${m.opens?`Unlocks ${m.opens}.`:'Complete it to move on.'} <a href="#" id="misMap">Mission map</a></div>`;
+  const html=`<h3><span>${m.n}</span><small>Mission ${G.mi+1} of ${TOTALM}</small></h3>${x3Line()}<ul>${m.goals.map(([g,f],gi)=>`<li class="${f()?'ok':''}"><i>${f()?'✓':''}</i><span>${g}<button class="tmm" data-g="${gi}">Tell me more</button></span></li>`).join('')}</ul><div class="rw">${m.reward?`Reward: ${m.reward} credits. `:''}${m.opens?`Unlocks ${m.opens}.`:'Complete it to move on.'} <a href="#" id="misMap">Mission map</a></div>`;
   if(el._h!==html){el.innerHTML=html;el._h=html}
 }
 const parOf=i=>{const m=getMission(i);return 90+20*(m?m.goals.length:2)+Math.min(200,i*4)};
@@ -696,7 +698,7 @@ function checkMission(){
   log(`Mission complete: ${m.n}. +${m.reward} credits, +${pe} Pearls.`,'good');ui();
   const nx=getMission(G.mi);
   if(!nx){popup({k:'All missions complete',h:'Station legend',body:'<p>You finished all 1,000 missions. The trench is yours.</p>',btn:'Keep playing'});return}
-  popup({k:`Mission ${G.mi} of ${TOTALM} complete`,h:m.n,body:`<p class="stars">${'★'.repeat(stn)}<span>${'★'.repeat(3-stn)}</span></p><p class="sub">Done in ${took} minutes (par ${parOf(G.mi-1)}). ${stn===3?'Three stars: +1 bonus Pearl!':stn===2?`Finish within ${Math.floor(parOf(G.mi-1)*.5)} minutes for 3 stars.`:`Finish within ${parOf(G.mi-1)} minutes for 2 stars.`}</p>${G.mi%10===0?'<p>🧰 A <b>treasure chest</b> is waiting on the mission map!</p>':''}<p>+${m.reward} credits and <i class="prl"></i> +${pe} Pearls.${m.opens?` You unlocked ${m.opens}.`:''}</p><p><b>Next: ${nx.n}.</b> ${nx.d}</p><ul>${nx.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul>`,btn:'Start next mission'});
+  popup({k:`Mission ${G.mi} of ${TOTALM} complete`,h:m.n,body:`<p class="stars">${'★'.repeat(stn)}<span>${'★'.repeat(3-stn)}</span></p><p class="sub">Done in ${took} minutes (par ${parOf(G.mi-1)}). ${stn===3?'Three stars: +1 bonus Pearl!':stn===2?`Finish within ${Math.floor(parOf(G.mi-1)*.5)} minutes for 3 stars.`:`Finish within ${parOf(G.mi-1)} minutes for 2 stars.`}</p>${G.mi%10===0?'<p>🧰 A <b>treasure chest</b> is waiting on the mission map!</p>':''}<p>+${m.reward} credits and <i class="prl"></i> +${pe} Pearls.${m.opens?` You unlocked ${m.opens}.`:''}</p>${x3Star()}<p><b>Next: ${nx.n}.</b> ${nx.d}</p><ul>${nx.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul>`,btn:'Start next mission'});
 }
 // ---------- mission map ----------
 const MSTEP=74;let mapBuilt=false;
@@ -765,7 +767,7 @@ function mapAnim(){cancelAnimationFrame(mapRaf);const sc=$('mapSc'),c=$('mapBg')
 // ---------- popups ----------
 let popResume=1;
 function led(cat,v){if(!v||!G)return;const W=G.lw||(G.lw={});W[cat]=(W[cat]||0)+v;const A=G.la||(G.la={});A[cat]=(A[cat]||0)+v}
-function cr(cat,v){G.credits+=v;led(cat,v)}
+function cr(cat,v){if(v>0)v=Math.round(v*x3Mul(cat));G.credits+=v;led(cat,v)}
 function ledRoll(){G.lring=G.lring||[];G.lring.push(G.lw||{});G.lw={};if(G.lring.length>100)G.lring.shift()}
 function openLedger(){const sum={};for(const w of (G.lring||[]).concat([G.lw||{}]))for(const k in w)sum[k]=(sum[k]||0)+w[k];const A=G.la||{},n=Math.max(1,(G.lring||[]).length);
   const cats=[...new Set([...Object.keys(sum),...Object.keys(A)])];const inc=cats.filter(k=>(A[k]||0)>0||(sum[k]||0)>0).sort((a,b)=>(A[b]||0)-(A[a]||0)),exp=cats.filter(k=>!inc.includes(k)).sort((a,b)=>(A[a]||0)-(A[b]||0));
@@ -1040,7 +1042,7 @@ function overdrive(m){if(!ODT[m.t]||m.od>0||m.odcd>0)return;m.od=20;m.odcd=90;lo
 function updMorale(R){
   const leaks=R.filter(m=>m.leak).length,fl=R.filter(m=>m.flooded).length;
   const lb=t=>R.filter(m=>m.t===t&&running(m)&&(t!=='galley'||nextTo(m.lv,m.side,'mess'))).reduce((a,m)=>a+1+(m.lvl-1)*.4,0);
-  let tg=55+4*lb('mess')+6*lb('galley')+5*lb('gym')+8*lb('aqua')+6*lb('dome')+2*lb('tank')+5*lb('rec')+2*lb('quiet')+4*lb('med')+2*lb('hydro')+10*R.filter(m=>m.t==='flood'&&running(m)).length+8*R.filter(m=>m.t==='pen'&&running(m)).length+6*Math.min(3,roleN('Medic'))-(10*leaks+18*fl)*(R.some(m=>m.t==='quiet'&&running(m))?.5:1)-((G.water??1)<=0?12:0);
+  let tg=55+4*lb('mess')+6*lb('galley')+5*lb('gym')+8*lb('aqua')+x3Morale()+6*lb('dome')+2*lb('tank')+5*lb('rec')+2*lb('quiet')+4*lb('med')+2*lb('hydro')+10*R.filter(m=>m.t==='flood'&&running(m)).length+8*R.filter(m=>m.t==='pen'&&running(m)).length+6*Math.min(3,roleN('Medic'))-(10*leaks+18*fl)*(R.some(m=>m.t==='quiet'&&running(m))?.5:1)-((G.water??1)<=0?12:0);
   if(G.o2<(G.ocap||100)*.2)tg-=25;if(G.power<=0)tg-=10;
   const beds=R.filter(m=>m.t==='hab').length;if(crew()>beds*3)tg-=8;
   tg+=G.moraleBoost||0;G.moraleBoost=Math.max(0,(G.moraleBoost||0)-.2);
@@ -1180,6 +1182,40 @@ function x1Tap(p){const X=G.x1||{};
   if(x1v.sip&&!x1v.sip.shot&&x1v.sip.pts&&x1v.sip.pts.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<22)){const S=x1v.sip;S.shot=1;S.flash=.8;cr('Photos',40);G.pearls=(G.pearls||0)+1;bump('sipho');sfx('good');log('Snap! You photographed a giant siphonophore. +40 credits, +1 Pearl.','good');ui();return true}
   if(X.cat&&X.cat.hx!=null&&Math.hypot(X.cat.hx-p.x,X.cat.hy-p.y)<18){const now=performance.now();x1v.hearts.push({x:X.cat.hx,y:X.cat.hy-10,T:0},{x:X.cat.hx+8,y:X.cat.hy-4,T:-.2});X.cat.sit=3;if(now-(x1v.catT||0)>30000){x1v.catT=now;G.moraleBoost=(G.moraleBoost||0)+2;log(`${X.cat.n} purrs. Morale +2.`,'good')}sfx('click');return true}
   return false}
+// ---------- v0.38 crew: named experts with traits that level up, visiting scientists ----------
+const TRAITS=[['steady','Steady hands','Fixes leaks faster'],['owl','Night owl','Speeds up the lab at night'],['eyes','Sharp eyes','+25% catalogue grants'],['green','Green thumb','+1 oxygen per minute'],['story','Storyteller','+3 crew morale'],['haggle','Haggler','+15% from ships and tourists'],['diver','Deep diver','+20% from dives and ROV trips'],['tinker','Tinkerer','+20% from salvage and nodules']];
+const XPL=[0,60,180,400,800];
+const X3=()=>{const X=G.x3||(G.x3={tr:[],xp:[]});return X};
+function x3Tr(i){const X=X3();if(X.tr[i]==null)X.tr[i]=rnd(TRAITS.length);return TRAITS[X.tr[i]]}
+const x3Lv=i=>{const x=X3().xp[i]||0;let l=1;for(let k=1;k<XPL.length;k++)if(x>=XPL[k])l=k+1;return l};
+function x3K(key){let k=0;const n=crew();for(let i=0;i<n;i++)if(x3Tr(i)[0]===key)k+=1+.25*(x3Lv(i)-1);return k}
+const X3CAT={eyes:['Catalogue grants'],haggle:['Supply ship','Tourist subs'],diver:['Dive missions','ROV dives'],tinker:['Salvage refining','Nodule refining']},X3P={eyes:.25,haggle:.15,diver:.2,tinker:.2};
+function x3Mul(cat){if(!G||!G.x3)return 1;let m=1;for(const [k,cats] of Object.entries(X3CAT))if(cats.includes(cat)){const n=x3K(k);if(n)m+=X3P[k]*Math.min(3,n)}return m}
+const x3Morale=()=>G&&G.x3?Math.min(12,3*x3K('story')):0;
+function x3Chip(i){const T=x3Tr(i),L=x3Lv(i),x=X3().xp[i]||0,nx=XPL[L]||null,pc=nx?Math.round(100*(x-XPL[L-1])/(nx-XPL[L-1])):100;return `<small class="x3t">✦ <b>${T[1]}</b> · ${T[2]} · Lv ${L}${'★'.repeat(L)}<i style="--p:${pc}%"></i></small>`}
+function x3Star(){const n=crew();if(!n)return '';let b=0;for(let i=1;i<n;i++)if((X3().xp[i]||0)>(X3().xp[b]||0))b=i;const T=x3Tr(b);return `<p>⭐ Star expert: <b>${NAMES[b%NAMES.length]}</b>, ${T[1]} (level ${x3Lv(b)}).</p>`}
+// visiting scientists
+const GUESTS=[['Dr. Imani Okafor','deep-sea ecologist'],['Prof. Lars Eide','marine geologist'],['Dr. Mei Tanaka','bioacoustics expert'],['Dr. Rafael Soto','robotics engineer'],['Dr. Aoife Byrne','oceanographer'],['Prof. Nadia Haddad','marine biologist']];
+const stv2=k=>(G.stats||{})[k]||0,tagN=()=>stv2('tag_shark')+stv2('tag_octo')+stv2('tag_squid'),lvlSum=()=>rooms().reduce((a,m)=>a+(m.lvl||1),0);
+const GREQ=[['trips',2,'Send 2 sub trips',()=>stv2('trips')],['map',6,'Map 6 ocean tiles',()=>seenN()],['dives',1,'Run a dive mission',()=>stv2('dives')],['tag',1,'Tag a predator',()=>tagN()],['bonus',1,'Win a bonus game',()=>stv2('bonus')],['up',2,'Upgrade rooms twice',()=>lvlSum()],['samples',2,'Analyse 2 samples in the lab',()=>stv2('samples')],['collect',5,'Collect 5 earnings bubbles',()=>stv2('collect')],['rov',1,'Fly an ROV dive',()=>stv2('rov'),()=>has('rov')],['drones',1,'Launch a scout drone',()=>stv2('drones'),()=>has('drone')]];
+function x3NewGuest(){const pool=GREQ.filter(r=>!r[4]||r[4]()),pick3=[];while(pick3.length<3&&pool.length)pick3.push(pool.splice(rnd(pool.length),1)[0]);const g=GUESTS[rnd(GUESTS.length)];
+  return {n:g[0],f:g[1],st:'fly',until:G.tick+180,steps:pick3.map(r=>({k:r[0],need:r[1],txt:r[2],base:r[3]()}))}}
+const x3Done=s=>{const r=GREQ.find(q=>q[0]===s.k);return r?r[3]()-s.base>=s.need:true};
+function x3Line(){const g=G.x3&&G.x3.guest;if(!g)return '';const d=g.steps.filter(x3Done).length,nx=g.steps.find(s=>!x3Done(s));return `<div class="gq" id="gqb">🧪 <b>${g.n.split(' ').slice(-1)[0]}</b> ${d}/3${g.st==='fly'?' · arriving':nx?' · '+nx.txt:''}</div>`}
+function x3GuestPop(){const g=G.x3&&G.x3.guest;if(!g)return;popup({k:'Visiting scientist',h:g.n,body:`<p>${g.n}, ${g.f}, is aboard for ${Math.max(0,g.until-G.tick)} more minutes and has asked for:</p><ul>${g.steps.map(s=>`<li>${x3Done(s)?'✅':'⬜'} ${s.txt}</li>`).join('')}</ul><p class="sub">Finish all three for 150 credits, 2 Pearls and a happy crew.</p>`,btn:'OK'})}
+EVENTS.push({h:'Visiting scientist',p:'',ok:()=>!(G.x3&&G.x3.guest)&&G.tick>120,pre:function(){const g=x3NewGuest();X3().pend=g;this.p=`${g.n}, a ${g.f}, wants to visit. They will fly in by helicopter and ask you for three things:</p><ul>${g.steps.map(s=>`<li>${s.txt}</li>`).join('')}</ul><p class="sub">Finish them within 180 minutes for 150 credits and 2 Pearls.`},
+  c:[['Welcome them aboard',()=>{const X=X3();X.guest=X.pend;X.pend=null;log(`${X.guest.n} is on the way by helicopter.`,'good');renderMission()}],['Not this time',()=>{X3().pend=null;log('You politely declined the visit.')}]]});
+function x3Tick(){const X=X3(),n=crew();
+  for(let i=0;i<n;i++){const l0=x3Lv(i);X.xp[i]=(X.xp[i]||0)+1;const l1=x3Lv(i);if(l1>l0){const T=x3Tr(i);log(`${NAMES[i%NAMES.length]} reached level ${l1} (${T[1]}).`,'good');bump('lvlup')}}
+  const st=x3K('steady');if(st)for(const m of rooms())if(m.leak&&Math.random()<.2*Math.min(3,st))m.fix=(m.fix||0)+1;
+  const ow=x3K('owl');if(ow&&G.night>.25&&G.queue&&G.queue.length)G.labProg+=.5*Math.min(3,ow);
+  const gr=x3K('green');if(gr)G.o2=Math.min(G.ocap||100,G.o2+Math.min(3,gr));
+  const g=X.guest;if(g){if(g.st==='fly'){const H=G.heli;if(H&&H.s==='away')H.t=Math.min(H.t,3)}
+    else if(g.steps.every(x3Done)){X.guest=null;cr('Rewards',150);G.pearls=(G.pearls||0)+2;G.moraleBoost=(G.moraleBoost||0)+8;bump('guests');sfx('good');log(`${g.n} is delighted and heads home.`,'good');tripResult(`${g.n}: visit complete`,[['Scientist',`${g.n}, ${g.f}`],...g.steps.map(s=>[s.txt,'✓']),['Reward','+150 credits, +2 Pearls']],'good','Visiting scientist')}
+    else if(G.tick>=g.until){X.guest=null;G.moraleBoost=Math.max(0,(G.moraleBoost||0)-3);log(`${g.n}'s visit ran out of time. They flew home a little disappointed.`,'warn')}}
+  renderMission()}
+function x3HeliLand(H){const g=G.x3&&G.x3.guest;if(g&&g.st==='fly'){g.st='here';g.until=Math.max(g.until,G.tick+150);H.pax.push('#f4f6f8');log(`${g.n} has landed. Tap the 🧪 line on the mission card to see the requests.`,'good');sfx('good');renderMission()}}
+function x3Draw(t){const g=G.x3&&G.x3.guest;if(!g||g.st!=='here')return;const o=roomSpots().find(o=>o.m.t==='ops');if(!o)return;const x=o.x+RW-30,y=o.y+18+Math.sin(t*2)*2;cx.fillStyle='rgba(3,16,28,.85)';rr(x-20,y-9,40,15,7);cx.fill();cx.strokeStyle='#7ae582';cx.lineWidth=1;cx.stroke();cx.fillStyle='#eaf6fb';cx.font='700 9px Barlow,sans-serif';cx.textAlign='center';cx.fillText('🧪 guest',x,y+2);cx.textAlign='left'}
 function maybeEvent(){
   if(G.tick<(G.nextEv??140)||!$('pop').hidden||G.over)return;
   G.nextEv=G.tick+150+rnd(120);
@@ -1516,7 +1552,7 @@ function renderSheets(){
   if(!$('sCrew').hidden){const n=crew();
     setH($('crewl'),`<p class="sub"><b>${crew()} experts</b> (from Crew quarters, listed below, and shown on the station with a gold <span style="color:#ffd23f">◆</span> above their heads) run the science and repairs. <b>${support()} general support staff</b> (porters, techs, cooks and cleaners) come with your rooms: one per room (not Crew quarters) plus a core team of 6, paid through room upkeep. Only experts use the gym, lounges, mess and movie nights, so only experts lift morale. Everyone you see on the station is one of these.</p><p class="sub">Tap a role to retrain an expert (5 credits). ${ROLES.map(r=>`${r}s: ${roleN(r)}`).join(' · ')}</p>`+
       `<div class="mor">Morale <b>${Math.round(G.morale)}</b><div class="bar"><i style="width:${G.morale}%"></i></div><small>${G.morale>=75?'Happy crew earn bonus credits.':G.morale<30?'Unhappy crew work slowly.':'Observation decks, specimen tanks and medics lift morale. Leaks and floods hurt it.'}</small></div>`+
-      Array.from({length:n},(_,i)=>`<div class="row2"><span><b>${NAMES[i%NAMES.length]}</b><small>${ROLEDESC[roleOf(i)]}</small></span><button data-role="${i}">${roleOf(i)}</button></div>`).join('')+(G.lost?`<p class="sub">${G.lost} evacuated. The helicopter brings replacements.</p>`:''))}
+      Array.from({length:n},(_,i)=>`<div class="row2"><span><b>${NAMES[i%NAMES.length]}</b><small>${ROLEDESC[roleOf(i)]}</small>${x3Chip(i)}</span><button data-role="${i}">${roleOf(i)}</button></div>`).join('')+(G.lost?`<p class="sub">${G.lost} evacuated. The helicopter brings replacements.</p>`:''))}
   if(!$('sTech').hidden)setH($('techl'),Object.entries(TECH).map(([k,T])=>{const L=tl(k),c=tCost(k);return `<div class="row2"><span><b>${T.n} <span class="tlv">${'●'.repeat(L)}${'○'.repeat(TMAX-L)}</span></b><small>${L?`Level ${L}: ${T.d(L)}. `:''}${L<TMAX?`Next, level ${L+1}: ${T.d(L+1)}.`:'Fully researched.'}</small></span>${L>=TMAX?'<em>Max</em>':`<button data-tech="${k}" ${G.credits<c?'disabled':''}>${c} cr</button>`}</div>`}).join(''));
   if(!$('sAw').hidden)setH($('awl'),lbHtml()+`<h3 style="margin:8px 0 2px">Achievements</h3><p class="sub">${G.aw.size} of ${AW.length} unlocked</p>`+AW.map(([id,n,d])=>`<div class="row2 ${G.aw.has(id)?'got':''}"><span><b>${G.aw.has(id)?'🏅 ':''}${n}</b><small>${d}</small></span></div>`).join(''));
   if(!$('sRoom').hidden){const m=roomSel;if(!m||!rooms().includes(m)){$('sRoom').hidden=true;return}
@@ -2073,7 +2109,7 @@ function step(){
   for(const m of R){const b=BUBT[m.t];if(!b||!running(m))continue;const L=m.lvl||1,cap=12+8*L;m.bub=Math.min(cap,(m.bub||0)+b*L*(G.mode==='hard'?.7:1))}
   G.crH=(G.crH||[]);G.crH.push(G.credits);if(G.crH.length>21)G.crH.shift();
   for(const m of R){if(m.od>0)m.od--;else if(m.odcd>0)m.odcd--}
-  updWx();x1Tick();x2Tick(R);updMorale(R);checkMission();checkAwards();maybeEvent();if(G.tick%15===0)saveGame();renderSheets();
+  updWx();x1Tick();x2Tick(R);x3Tick();updMorale(R);checkMission();checkAwards();maybeEvent();if(G.tick%15===0)saveGame();renderSheets();
   if(G.power<=0&&G.pnet<=0&&G.tick%10===0)log('Brownout! Switch off rooms or add power.','warn');
   ui();
 }
@@ -2116,7 +2152,7 @@ Object.assign(M,{
   nod:{n:'Nodule refinery',cost:100,use:2,col:'#8a7a6a',d:'Subs bring back manganese nodules from ocean trips. Refines one every 6 minutes into 35 credits (+10 per upgrade). Uses 2 power.'},
   vent:{n:'Vent power tap',cost:220,use:0,col:'#ff6a2a',d:'Deepest level only. Taps the trench vents for +12 power per minute (+4 per upgrade). Rumbles, and clogs now and then: open the room and flush it.'},
   tank:{n:'Species tank',cost:90,use:1,col:'#3fd0c9',d:'An aquarium wall with live specimens of every species you have catalogued. +2 morale, and +1 credit every 10 minutes for each species shown. Uses 1 power.'}});
-const X2K={dome:2,tank:2,rov:3,nod:4,vent:5};
+const X2K={dome:1,tank:1,rov:2,nod:3,vent:4};
 const X2BUB={dome:.1,tank:.08,nod:.08};
 let x2v={tour:[],rov:[],pip:null};
 function x2Lock(){if(G.x2lk)return;G.x2lk=1;if(G.mode==='prac')return;for(const [k,mi] of Object.entries(X2K))if(G.mi<=mi&&!rooms().some(m=>m.t===k))G.locked.add(k)}
@@ -3343,7 +3379,7 @@ function updHeli(dt){
   G.heliY=H.y;
 }
 function heliLand(){
-  const H=G.heli;if(H.vipOn){H.vipOn=false;G.vip.st='tour';vipA=buildTour();log('The VIP has landed on the helipad. The tour begins.','good');sfx('good')}
+  const H=G.heli;x3HeliLand(H);if(H.vipOn){H.vipOn=false;G.vip.st='tour';vipA=buildTour();log('The VIP has landed on the helipad. The tour begins.','good');sfx('good')}
   const n=H.pax.length;bump('heli',n);
   for(let i=0;i<n;i++){const col=H.pax.pop();walkers.push({st:'path',pts:heliPath(false),i:0,x:60,y:DECK-61,col,a:0,delay:.6+i*.7,dir:1})}
   if(G.lost>0){G.lost--;log('Helicopter landed with a replacement crew member.','good')}else log(`Helicopter landed with ${n} passenger${n>1?'s':''}.`);
@@ -3484,7 +3520,7 @@ function draw(t){
       }
     }
   }
-  updFrenzy(t,Math.min(.1,Math.max(0,t-(updFrenzy.lt??t))));updFrenzy.lt=t;drawFrenzy(t);updDive(frameDt||0);drawDiveWorld(t);drawVis(t,true);x1Draw(t,true);x2Draw(t);
+  updFrenzy(t,Math.min(.1,Math.max(0,t-(updFrenzy.lt??t))));updFrenzy.lt=t;drawFrenzy(t);updDive(frameDt||0);drawDiveWorld(t);drawVis(t,true);x1Draw(t,true);x2Draw(t);x3Draw(t);
   for(const s of G.subs){
     if(s.st==='lost')continue;
     if(s.st==='dock'){idleSub(s,frameDt);drawSub(s,t);continue}
@@ -3657,7 +3693,7 @@ function renameStation(){popup({k:'Station name',h:'Rename your station',body:'<
   const inp=$('nmIn');inp.value=G.name||'Deep Station';inp.focus();inp.select();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('popc').querySelector('[data-p="ok"]').click()}})}
 $('stName').onclick=renameStation;$('stName').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renameStation()}};
 $('bMap').onclick=openMap;$('mapX').onclick=()=>$('mapv').hidden=true;
-$('mis').addEventListener('click',e=>{if(e.target.id==='misMap'){e.preventDefault();e.stopPropagation();openMap();return}
+$('mis').addEventListener('click',e=>{if(e.target.closest('#gqb')){e.preventDefault();e.stopImmediatePropagation();x3GuestPop();return}if(e.target.id==='misMap'){e.preventDefault();e.stopPropagation();openMap();return}
   const b=e.target.closest('.tmm');if(b){e.preventDefault();e.stopPropagation();const m=getMission(G.mi);const gl=m&&m.goals[+b.dataset.g];if(!gl)return;sfx('click');
     popup({k:`Mission ${G.mi+1} goal`,h:gl[0],body:goalHelp(gl[0])+(gl[1]()?'<p style="color:#8fe3b0"><b>✓ Done.</b></p>':''),btn:'Got it'})}},true);
 $('mapIn').addEventListener('click',e=>{const ch=e.target.closest('[data-ch]');if(ch){openChest(+ch.dataset.ch);return}const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m,m=getMission(i);

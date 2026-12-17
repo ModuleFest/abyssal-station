@@ -97,22 +97,27 @@ public class FathomGameServicesPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenter
         }
     }
 
+    // Game Center UI. Capacitor calls plugin methods on a background queue, and
+    // building GKGameCenterViewController there crashed the app (achievements and
+    // leaderboards buttons). The UI now opens on the main thread through the system
+    // Game Center overlay (GKAccessPoint, iOS 14+).
     @objc func showLeaderboards(_ call: CAPPluginCall) {
         let id = call.getString("leaderboardId") ?? ""
-        present(id.isEmpty
-            ? GKGameCenterViewController(state: .leaderboards)
-            : GKGameCenterViewController(leaderboardID: id, playerScope: .global, timeScope: .allTime), call)
+        DispatchQueue.main.async {
+            guard self.player.isAuthenticated else { call.reject("Not signed in to Game Center"); return }
+            if id.isEmpty {
+                GKAccessPoint.shared.trigger(state: .leaderboards) {}
+            } else {
+                GKAccessPoint.shared.trigger(leaderboardID: id, playerScope: .global, timeScope: .allTime) {}
+            }
+            call.resolve()
+        }
     }
 
     @objc func showAchievements(_ call: CAPPluginCall) {
-        present(GKGameCenterViewController(state: .achievements), call)
-    }
-
-    private func present(_ vc: GKGameCenterViewController, _ call: CAPPluginCall) {
-        guard player.isAuthenticated else { call.reject("Not signed in to Game Center"); return }
         DispatchQueue.main.async {
-            vc.gameCenterDelegate = self
-            self.bridge?.viewController?.present(vc, animated: true)
+            guard self.player.isAuthenticated else { call.reject("Not signed in to Game Center"); return }
+            GKAccessPoint.shared.trigger(state: .achievements) {}
             call.resolve()
         }
     }

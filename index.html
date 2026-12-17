@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fathom: Deep Station</title>
 <meta name="claude:search" content="A playable prototype of a deep sea research station management game. Build a full-screen cutaway station downward into an ocean trench, with rooms between two lift shafts and a moon pool for subs, balance oxygen and power, patch hull leaks, and send subs into the dark to find and catalogue strange creatures. Side-view base builder with a fog-of-war exploration grid, in deep blue tones.">
 <link rel="icon" href="icons/web/favicon.ico" sizes="16x16 32x32 48x48">
@@ -17,7 +17,8 @@
 <style>
 :root{color-scheme:dark;--bg:#03101c;--panel:rgba(8,26,42,.92);--line:#1d4563;--ink:#e3f1f7;--dim:#93b3c4;--acc:#3fd0c9;--warn:#ff8a3d;--bad:#ff5a5a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.chip,.seg{touch-action:manipulation}
 h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
 #sea{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:default}
 #sea.hold{cursor:grabbing}
@@ -477,7 +478,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.40.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.40.1</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -3695,15 +3696,17 @@ function clampCam(){
   const vw=VW/cam.ts,vh=VH/cam.ts;
   const minX=-60,maxX=W+40-vw;
   cam.tx=maxX<minX?(W-vw)/2:Math.max(minX,Math.min(maxX,cam.tx));
-  const minY=-TOPPAD()/cam.ts,maxY=H+BOTPAD()/cam.ts-vh;
+  const bot=(typeof G!=='undefined'&&G&&G.levels)?Math.min(H,TOP+(nLv()+2)*RH+40):H;/* stop panning far below the built station into empty water */
+  const minY=-TOPPAD()/cam.ts,maxY=bot+BOTPAD()/cam.ts-vh;
   cam.ty=maxY<minY?minY:Math.max(minY,Math.min(maxY,cam.ty));
 }
 function viewStation(){closeBMenu();cam.ts=fitScale();cam.tx=(HX1+10)/2-VW/cam.ts/2;cam.ty=40-TOPPAD()/cam.ts;clampCam()}
 function viewOcean(){closeBMenu();cam.ts=Math.max(fitScale(),Math.min(1.9,VW/(W-GX+300)));cam.tx=W+40-VW/cam.ts;const top=TOP+Math.max(0,G?deepest()-2:0)*RH;cam.ty=top-TOPPAD()/cam.ts-20;clampCam()}
 function closeBMenu(){const m=$('bmenu');if(m&&!m.hidden){m.hidden=true;$('bBuild').classList.remove('on')}}
 function resize(){measureHud();VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);if(!camInit){viewStation();cam.x=cam.tx;cam.y=cam.ty;cam.s=cam.ts;camInit=true}clampCam()}
+const zMin=()=>Math.max(.25,fitScale()*.7),zMax=()=>Math.max(2.6,fitScale()*3);
 function setZoom(ns,sx,sy,now){
-  ns=Math.max(.3,Math.min(3,ns));
+  ns=Math.max(zMin(),Math.min(zMax(),ns));
   const wx=sx/cam.s+cam.x,wy=sy/cam.s+cam.y;
   cam.ts=ns;cam.tx=wx-sx/ns;cam.ty=wy-sy/ns;clampCam();
   if(now){cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty}
@@ -3715,6 +3718,11 @@ function camStep(){
   const ocean=cam.x+VW/cam.s/2>HX1+60;$('vOcean').classList.toggle('on',ocean);$('vStation').classList.toggle('on',!ocean);
 }
 addEventListener('resize',resize);resize();
+/* Pinch must only zoom the game camera, never the page (keeps toolbar buttons their normal size). */
+function resetPageZoom(){const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.01){const mt=document.querySelector('meta[name=viewport]'),c=mt.content;mt.content=c+',width=device-width';setTimeout(()=>{mt.content=c;scrollTo(0,0);resize()},30)}}
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01)resetPageZoom()});
 const ptrs=new Map();let drag=null,pinch=null,rdrag=null,lpT=null;
 function doMove(m,lv,side){const why=moveRule(m,lv,side);if(why){log(why,'warn');sfx('click');return false}
   G.levels[m.lv][m.side]=null;m.lv=lv;m.side=side;G.levels[lv][side]=m;cr('Moving rooms',-(10));
@@ -3749,14 +3757,14 @@ const mid=()=>{const [a,b]=[...ptrs.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2
 cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,cx:cam.tx,cy:cam.ty,moved:false};startRDrag(e)}
-  if(ptrs.size===2){pinch={d:dist(),s:cam.ts};if(drag)drag.moved=true}
+  if(ptrs.size===2){const m=mid();cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty;pinch={d:Math.max(dist(),1),s:cam.ts,wx:m.x/cam.ts+cam.tx,wy:m.y/cam.ts+cam.ty};clearTimeout(lpT);if(drag)drag.moved=true}
 });
 cv.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'&&!ptrs.size){hover=cell(pos(e));return}
   if(!ptrs.has(e.pointerId))return;
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(rdrag){rdrag.p=pos(e);const ex=12;rdrag.vx=e.clientX<60?-ex:e.clientX>VW-60?ex:0;rdrag.vy=e.clientY<140?-ex:e.clientY>VH-170?ex:0;return}
-  if(pinch&&ptrs.size===2){const m=mid();setZoom(pinch.s*dist()/pinch.d,m.x,m.y,true);return}
+  if(pinch&&ptrs.size===2){const m=mid(),ns=Math.max(zMin(),Math.min(zMax(),pinch.s*dist()/pinch.d));cam.ts=ns;cam.tx=pinch.wx-m.x/ns;cam.ty=pinch.wy-m.y/ns;clampCam();cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty;return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7){if(!drag.moved)clearTimeout(lpT);drag.moved=true;cv.classList.add('drag');hover=null}
     if(drag.moved){cam.tx=drag.cx-dx/cam.ts;cam.ty=drag.cy-dy/cam.ts;clampCam();cam.x=cam.tx;cam.y=cam.ty}}
 });
@@ -3777,7 +3785,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();
 },{passive:false});
 $('zin').onclick=()=>setZoom(cam.ts*1.25,VW/2,VH/2);
 $('zout').onclick=()=>setZoom(cam.ts/1.25,VW/2,VH/2);
-$('zfit').onclick=viewStation;
+$('zfit').onclick=()=>{resetPageZoom();viewStation()};
 $('vStation').onclick=viewStation;
 document.querySelector('.tools').addEventListener('click',e=>{if(e.target.closest('button'))closeBMenu()},true);
 $('vOcean').onclick=viewOcean;

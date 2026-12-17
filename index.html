@@ -477,7 +477,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.39.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.40.0</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -545,7 +545,13 @@ const SP=[
   {n:'Chandelier Squid',d:'Arms hang lit like a light fitting.'},
   {n:'The Choir',d:'Heard on sonar long before it is seen.'},
   {n:'Chimney Crab',d:'Hairy white crabs that farm bacteria on vent chimneys.'},
-  {n:'Ember Snail',d:'An iron-scaled snail that glows like a coal.'}
+  {n:'Ember Snail',d:'An iron-scaled snail that glows like a coal.'},
+  {n:'Shroud Drifter',d:'A cloak of a jelly that blots out the lights.'},
+  {n:'Mirror Eel',d:'Its skin reflects everything, so it is almost never seen.'},
+  {n:'Glass Leviathan',d:'A fish the size of a ferry that you can see through.'},
+  {n:'The Watcher',d:'One huge eye in the dark. Nobody has seen the rest.'},
+  {n:'Ash Seraph',d:'A six-winged slug that rises out of the vent smoke.'},
+  {n:'Lantern Procession',d:'Lights that cross the seabed in single file.'}
 ];
 let SUBMAX=30;
 const SUBUP={bat:{n:'Battery pack',lv:['Standard (30)','Extended (+15 charge)','Long-range (+30 charge)','Deep-range (+50 charge)'],c:[80,160,280],d:'More charge means longer trips and a safety margin.'},
@@ -616,7 +622,7 @@ const MISSIONS=[
    goals:[['Host a visiting scientist to the end',()=>stv('guests')>=1],['Raise morale to 70',()=>G.morale>=70],['Build an Observation dome',()=>has('dome')]],
    reward:600,unlock:[],opens:''},
   {n:'The last voyage',d:'A lost liner lies in the trench. Search it from bow to strongroom.',
-   goals:[['Search a shipwreck to the end',()=>stv('wreck')>=1],['Catalogue all 10 species',()=>G.cat.size>=10],['Reach the trench floor (9,000 m)',()=>deepest()>=15]],
+   goals:[['Search a shipwreck to the end',()=>stv('wreck')>=1],['Catalogue 10 species',()=>G.cat.size>=10],['Reach the trench floor (9,000 m)',()=>deepest()>=15]],
    reward:700,unlock:[],opens:'the open-ended mission chain'}
 ];
 const TOTALM=1000;
@@ -1092,7 +1098,7 @@ const AW=[
   ['d3000','Abyss walker','Reach 3,000 m',()=>DEPTH[deepest()]>=3000],
   ['floor','Trench floor','Build all the way to 9,000 m',()=>nLv()>=ROWS],
   ['sp4','Field guide','Catalogue 4 species',()=>G.cat.size>=4],
-  ['sp8','Complete catalogue','Catalogue all 8 species',()=>G.cat.size>=8],
+  ['sp8','Expert cataloguer','Catalogue 8 species',()=>G.cat.size>=8],
   ['rich','Well funded','Hold 1,000 credits',()=>G.credits>=1000],
   ['crew10','Full house','Have 10 crew',()=>crew()>=10],
   ['happy','Happy crew','Reach 90 morale',()=>G.morale>=90],
@@ -1238,7 +1244,13 @@ function x3Draw(t){const g=G.x3&&G.x3.guest;if(!g||g.st!=='here')return;const o=
 // ---------- x4: vent field, story 11-15, shipwreck, encyclopedia (v0.39) ----------
 function X4(){return G.x4||(G.x4={})}
 function zoneName(r){return r>=14?'Vent field':BANDS[band(r)]}
-function x4Zone(i){return i>=8?'Vent field':BANDS[i>>1]}
+function x4Zone(i){return i>=10?SPZ[i-10]:i>=8?'Vent field':BANDS[i>>1]}
+const SPZ=['Twilight and Midnight','Midnight and Abyss','Abyss and Hadal','Hadal and deeper','Vent field','Vent field'];
+const SPH=['Only rises at night','Shows itself in a glowing bloom','Drawn to whale falls','Only a Sonar array can find it','Rises from the vents at night','Appears after the seabed shakes'];
+function x5Mys(r){const n=(G.night||0)>.25,X=G.x1||{},q=[];
+  if(r<8&&n)q.push(10);if(r>=4&&r<12&&(X.bloom||Math.random()<.25))q.push(11);if(r>=8&&r<14&&(X.whale||Math.random()<.25))q.push(12);
+  if(r>=12&&has('sonar'))q.push(13);if(r>=14&&n)q.push(14);if(r>=14&&((G.stats||{}).quake||0)>=1)q.push(15);
+  const nw=q.filter(i=>!G.cat.has(i));const L=nw.length&&Math.random()<.7?nw:q;return L.length?L[rnd(L.length)]:-1}
 const SPX=[['4 cm','200 to 1,000 m','Schools vanish when the lights go off. The crew count them by the glint of their eyes.'],
  ['12 m colony','200 to 1,000 m','Every segment is a separate animal. Touch one and a ripple of light runs down the whole chain.'],
  ['1.4 m','1,000 to 3,000 m','Its tongue lamp blinks in a slow pattern. The sonar team swear it keeps a rhythm.'],
@@ -1248,7 +1260,13 @@ const SPX=[['4 cm','200 to 1,000 m','Schools vanish when the lights go off. The 
  ['3 m','6,000 m and deeper','Hangs still for hours, arms down, waiting for prey to swim into the glow.'],
  ['Unknown','6,000 m and deeper','Never seen whole. Its call reaches the sonar as three falling notes.'],
  ['15 cm','8,000 to 9,000 m','Grows bacteria in the hairs on its arms and waves them over the hot water to feed them.'],
- ['5 cm','8,000 to 9,000 m','Its scales are laced with iron. The glow comes from bacteria living under each one.']];
+ ['5 cm','8,000 to 9,000 m','Its scales are laced with iron. The glow comes from bacteria living under each one.'],
+ ['30 m across','200 to 3,000 m','It only rises at night. When it passes over the station the porthole lights seem to go out.'],
+ ['6 m','1,000 to 6,000 m','Its skin is a perfect mirror. During a bloom it lights up like a string of sparks and finally gives itself away.'],
+ ['About 40 m','3,000 to 7,000 m','Comes to feed on whale falls. Cameras only catch it when the lights hit its bones.'],
+ ['Eye 2 m wide','6,000 m and deeper','Sonar shows something huge around the eye, but every echo comes back a different shape.'],
+ ['1 m wingspan','8,000 to 9,000 m','Rises through the vent smoke at night, glowing like embers blown off a fire.'],
+ ['Hundreds of lights','8,000 to 9,000 m','After a quake, lines of lights march across the seabed. Nobody knows what they are walking to.']];
 const WRN=['Aurelia Grace','Northern Vesper','Halcyon Rose'];
 const WSTG=[['bow section',60,0],['cargo hold',90,1],['passenger decks',120,1],["captain's strongroom",300,0]];
 function spImg(i){return `assets/species/${i}.${BEXT}`}
@@ -1964,7 +1982,7 @@ function newGame(mode){$('bBonus').hidden=true;Math.random=mode==='daily'?mulber
   if(typeof modeBadge==='function'&&$('stName'))modeBadge();
   renderCat();ui();
 }
-function pick(r){if(r>=14&&Math.random()<.6)return 8+rnd(2);const b=band(r);if(b===3&&Math.random()<.7)return 6;return b*2+(Math.random()<.5?0:1)}
+function pick(r){if(G&&Math.random()<.1){const m=x5Mys(r);if(m>=0)return m}if(r>=14&&Math.random()<.6)return 8+rnd(2);const b=band(r);if(b===3&&Math.random()<.7)return 6;return b*2+(Math.random()<.5?0:1)}
 function place(lv,side,t){
   if(!G.levels[lv])G.levels[lv]=[null,null,null];
   const m={t,lv,side,built:G.tick||0,spent:M[t].cost,lvl:1,od:0,odcd:0,on:true,leak:false,fix:0,flood:0,flooded:false,pw:true,ph:Math.random()*6};
@@ -2111,7 +2129,7 @@ function analyse(id){
   if(!G.cat.has(id)){
     G.cat.add(id);const g=60+40*(id>>1);cr('Catalogue grants',g);
     {const st=rooms().find(m=>m.t==='studio'&&running(m));if(st){const v=80+30*(st.lvl-1);cr('Broadcasts',v);bump('bcast');vis.push({k:'onair',m:st,T:0});log(`Live stream of the ${SP[id].n} discovery! Sponsors paid +${v} credits.`,'good')}}
-    log(`Catalogued: ${SP[id].n}! Grant +${g} credits.`,'good');renderCat();
+    log(`${id>=10?'Mystery solved! ':''}Catalogued: ${SP[id].n}! Grant +${g} credits.`,'good');renderCat();
     if(G.cat.size===SP.length){G.won=true;setTimeout(()=>popup({k:'Catalogue complete',h:'Every species found',body:`<p>You catalogued all ${SP.length} species in ${G.tick} minutes, down to ${DEPTH[deepest()].toLocaleString()} m.</p><p>The station keeps running, so carry on through the mission map.</p>`,btn:'Keep playing'}),50)}
   }else{cr('Catalogue grants',5);log(`More data on ${SP[id].n}. +5 credits.`)}
 }
@@ -2240,7 +2258,7 @@ function x2Lock(){if(G.x2lk)return;G.x2lk=1;if(G.mode==='prac')return;for(const 
 function x2Rule(t,lv,side){if(t==='dome'&&side===1)return 'The Observation dome must be on an outer wall (west or east slot) so the glass can bulge out into the sea.';if(t==='vent'&&lv<deepest())return 'The Vent power tap must go on the deepest level of the station, nearest the trench vents.';return ''}
 function x2Rov(m,pilot){if(x2v.rov.some(r=>r.m===m))return;const x=roomX(m.side)+RW/2;x2v.rov.push({m,x,y:stBot(),x0:x,T:0,D:pilot?16:12,tx:x+(Math.random()*2-1)*180,ty:stBot()+120+Math.random()*140,pilot});if(pilot){x2v.pip={T:0,D:16,seed:Math.random()*99,find:null};$('rovpip').hidden=false}log(`The ROV is out on a ${pilot?'piloted':'remote'} dive from ${where(m)}.`)}
 function x2RovEnd(r){const m=r.m,L=m.lvl||1,roll=Math.random();let txt;
-  if(roll<.35){G.parts=(G.parts||0)+1;txt='a salvaged part'}else if(roll<.6&&G.cat.size<SP.length){const id=[...Array(deepest()>=14?SP.length:8).keys()].filter(i=>!G.cat.has(i));const sp=id.length?id[rnd(id.length)]:null;if(sp!=null&&Math.random()<.35){G.cat.add(sp);cr('Catalogue grants',40);txt='footage of a new species!';renderCat()}else{const v=20+10*L;cr('ROV dives',v);txt=`useful footage (+${v} credits)`}}else{const v=(r.pilot?30:20)+10*L;cr('ROV dives',v);txt=`a sample worth ${v} credits`}
+  if(roll<.35){G.parts=(G.parts||0)+1;txt='a salvaged part'}else if(roll<.6&&G.cat.size<SP.length){const id=[...Array(deepest()>=14?10:8).keys()].filter(i=>!G.cat.has(i));const sp=id.length?id[rnd(id.length)]:null;if(sp!=null&&Math.random()<.35){G.cat.add(sp);cr('Catalogue grants',40);txt='footage of a new species!';renderCat()}else{const v=20+10*L;cr('ROV dives',v);txt=`useful footage (+${v} credits)`}}else{const v=(r.pilot?30:20)+10*L;cr('ROV dives',v);txt=`a sample worth ${v} credits`}
   bump('rov');vis.push({k:'ftxt',x:roomX(m.side)+RW/2,y:TOP+m.lv*RH+20,txt:'ROV ✓',T:0});log(`The ROV came back with ${txt}.`,'good');if(r.pilot&&x2v.pip)x2v.pip.find=txt}
 function x2Tick(R){x2Lock();
   for(const m of R){if(!running(m))continue;const L=m.lvl||1;
@@ -2315,7 +2333,7 @@ function renderBuilds(){
 function showSel(){const b=$('bsel');if(!sel){b.hidden=true;return}b.hidden=false;b.innerHTML=`<i style="background:${M[sel].col}"></i>Placing <b>${M[sel].n}</b> · ${cost(sel,deepest())} cr · tap a slot (or drag a card) <button id="bselX">Cancel</button>`}
 function renderCat(){
   $('catn').textContent=`${G.cat.size}/${SP.length}`;
-  $('cat').innerHTML=SP.map((s,i)=>{const g=G.cat.has(i);return `<div class="card${g?' got':''}"${g?` data-sp="${i}"`:''}><div class="spv"><canvas width="120" height="60" data-i="${i}"></canvas>${g?`<img src="${spImg(i)}" alt="" onerror="if(!this._j){this._j=1;this.src='assets/species/${i}.jpg'}else this.remove()">`:''}</div><b>${g?s.n:'Unknown'}</b><em>${x4Zone(i)}</em>${g?`<div>${s.d}</div><span class="more">Read more ›</span>`:''}</div>`}).join('');
+  $('cat').innerHTML=SP.map((s,i)=>{const g=G.cat.has(i);return `<div class="card${g?' got':''}"${g?` data-sp="${i}"`:''}><div class="spv"><canvas width="120" height="60" data-i="${i}"></canvas>${g?`<img src="${spImg(i)}" alt="" onerror="if(!this._j){this._j=1;this.src='assets/species/${i}.jpg'}else this.remove()">`:''}</div><b>${g?s.n:'Unknown'}</b><em>${g||i<10?x4Zone(i):'Mystery · '+SPH[i-10]}</em>${g?`<div>${s.d}</div><span class="more">Read more ›</span>`:''}</div>`}).join('');
   for(const c of $('cat').querySelectorAll('canvas')){const i=+c.dataset.i,k=c.getContext('2d');k.fillStyle='#04121f';k.fillRect(0,0,120,60);creature(k,i,60,30,1,!G.cat.has(i),1.5)}
   const tg=G.tags||{};$('cat').insertAdjacentHTML('beforeend',`<h3 class="cath">Predators</h3>`+Object.entries(PRED).map(([k,P])=>`<div class="card${tg[k]?' got':''}"><canvas width="120" height="60" data-p="${k}"></canvas><b>${P.n}</b><em>Tagged: ${tg[k]||0}</em><div>${P.d}</div></div>`).join(''));
   for(const c of $('cat').querySelectorAll('canvas[data-p]')){const k=c.getContext('2d'),pk=c.dataset.p;k.fillStyle='#04121f';k.fillRect(0,0,120,60);if(pk==='shark')drawShark(k,62,32,1,1,1);else if(pk==='octo')drawOcto(k,60,26,1,.9);else drawSquid(k,74,30,1,1,.42)}
@@ -2336,6 +2354,12 @@ function creature(c,id,x,y,t,sil,s){
     case 7:for(let i=0;i<3;i++){const rr=sil?5+i*5:4+((t*8+i*6)%18);c.strokeStyle=sil?'#2b4258':`rgba(150,255,210,${1-rr/22})`;c.lineWidth=1.6;c.beginPath();c.arc(0,0,rr,0,7);c.stroke()}c.fillStyle=k('#c8ffe8');glow('#96ffd2',10);c.beginPath();c.arc(0,0,2.5,0,7);c.fill();break;
     case 8:{c.fillStyle=k('#efe8dc');for(const sd of [-1,1]){for(let l=0;l<3;l++){c.strokeStyle=k('#d9d0c0');c.lineWidth=1.4;c.beginPath();c.moveTo(sd*5,1+l*2);c.lineTo(sd*11,3+l*3);c.lineTo(sd*13,8+l*2);c.stroke()}c.strokeStyle=k('#f4efe6');c.lineWidth=2.2;c.beginPath();c.moveTo(sd*6,-2);c.lineTo(sd*13,-7+Math.sin(t*2+sd)*1.5);c.stroke();if(!sil){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.6;for(let h=0;h<5;h++){const hx=sd*(7+h*1.3),hy=-3-h*.9;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+sd*.5,hy-2.5);c.stroke()}}}c.beginPath();c.ellipse(0,0,7,5,0,0,7);c.fill();c.fillStyle=k('#1a1a1a');c.beginPath();c.arc(-2,-3.5,.9,0,7);c.arc(2,-3.5,.9,0,7);c.fill();break}
     case 9:{c.fillStyle=k('#3a2c22');c.beginPath();c.ellipse(2,4,12,3.5,0,0,7);c.fill();if(!sil){glow('#ff7a2a',8);for(let q=0;q<6;q++){c.fillStyle=`rgba(255,${110+q*15},40,${.6+.3*Math.sin(t*3+q)})`;c.beginPath();c.arc(-7+q*3.2,5,1.4,0,7);c.fill()}c.shadowBlur=0}c.fillStyle=k('#17120f');c.beginPath();c.arc(-1,-2,8,0,7);c.fill();c.strokeStyle=k('#5c4a3c');c.lineWidth=1.3;c.beginPath();for(let a=0;a<12;a+=.3){const rr=7.5-a*.55;if(rr<.5)break;const px=-1+Math.cos(a)*rr,py=-2+Math.sin(a)*rr;a?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.strokeStyle=k('#3a2c22');c.lineWidth=1;c.beginPath();c.moveTo(12,2);c.lineTo(15,-3);c.moveTo(10,2);c.lineTo(12,-4);c.stroke();break}
+    case 10:{c.fillStyle=k('rgba(70,40,110,.9)');glow('#6a3fb0',8);c.beginPath();c.moveTo(-18,-2);c.quadraticCurveTo(0,-18,18,-2);for(let q=6;q>=-6;q--)c.lineTo(q*3,6+Math.sin(t*2+q)*3+(q%2?2:0));c.closePath();c.fill();c.shadowBlur=0;if(!sil){c.fillStyle='rgba(230,220,255,.9)';for(let q=0;q<7;q++){c.beginPath();c.arc(-12+q*4,-6+((q*5)%7)-3,.7+.4*Math.sin(t*3+q),0,7);c.fill()}}break}
+    case 11:{c.strokeStyle=k('#cfd8e0');c.lineWidth=3.2;c.beginPath();for(let q=0;q<=14;q++){const px=-20+q*2.9,py=Math.sin(t*2.4+q*.55)*5;q?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();if(!sil){c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1;c.beginPath();for(let q=0;q<=14;q++){const px=-20+q*2.9,py=Math.sin(t*2.4+q*.55)*5-1;q?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.fillStyle='rgba(120,220,255,.8)';for(let q=0;q<5;q++){c.beginPath();c.arc(-16+q*8,Math.sin(t*2.4+q*2.2)*5+(q%2?6:-6),1,0,7);c.fill()}}break}
+    case 12:{c.strokeStyle=sil?'#2b4258':'rgba(170,240,255,.75)';c.lineWidth=1.2;if(!sil)glow('#7fe9ff',6);c.beginPath();c.moveTo(-22,0);c.quadraticCurveTo(-6,-12,14,-3);c.lineTo(22,-9);c.lineTo(20,0);c.lineTo(22,9);c.lineTo(14,3);c.quadraticCurveTo(-6,12,-22,0);c.stroke();c.lineWidth=.7;for(let q=0;q<6;q++){c.beginPath();c.moveTo(-12+q*4,-6+Math.abs(q-2.5)*.6);c.lineTo(-12+q*4,6-Math.abs(q-2.5)*.6);c.stroke()}c.beginPath();c.moveTo(-14,0);c.lineTo(12,0);c.stroke();c.fillStyle=k('#bff6ff');c.beginPath();c.arc(-16,-2,1.2,0,7);c.fill();break}
+    case 13:{const bl=Math.max(0,Math.sin(t*.7))>.97?.15:1;c.fillStyle=k('#0a0f14');c.beginPath();c.ellipse(0,0,20,12,0,0,7);c.fill();c.fillStyle=k('#e9e0c8');c.beginPath();c.ellipse(0,0,15,8*bl,0,0,7);c.fill();if(!sil){glow('#ffb020',14);c.fillStyle='#ffb020';c.beginPath();c.arc(Math.sin(t*.5)*3,0,6*Math.min(1,bl*1.5),0,7);c.fill();c.shadowBlur=0;c.fillStyle='#120800';c.beginPath();c.ellipse(Math.sin(t*.5)*3,0,1.4,5*bl,0,0,7);c.fill()}break}
+    case 14:{c.fillStyle=k('#8a8580');c.beginPath();c.ellipse(0,0,13,4,0,0,7);c.fill();for(let q=0;q<3;q++)for(const sd of [-1,1]){const fx=-7+q*7,fl=Math.sin(t*3+q)*3;c.fillStyle=sil?'#2b4258':`rgba(255,${120+q*30},50,.85)`;if(!sil)glow('#ff7a2a',8);c.beginPath();c.moveTo(fx-3,sd*2);c.quadraticCurveTo(fx,sd*(11+fl),fx+4,sd*2);c.fill()}c.shadowBlur=0;c.fillStyle=k('#d9d2c8');c.beginPath();c.arc(12,-1,1.3,0,7);c.fill();break}
+    case 15:{for(let q=0;q<7;q++){const ph=((t*.35+q/7)%1),px=-22+ph*44,py=4+Math.sin(ph*9)*2,a=Math.sin(ph*Math.PI);c.fillStyle=sil?'#2b4258':`rgba(255,215,120,${.3+.7*a})`;if(!sil)glow('#ffd278',10);c.beginPath();c.arc(px,py,2.2,0,7);c.fill()}c.shadowBlur=0;c.strokeStyle=k('rgba(120,100,70,.5)');c.lineWidth=.8;c.beginPath();c.moveTo(-24,8);c.lineTo(24,8);c.stroke();break}
   }
   c.restore();
 }

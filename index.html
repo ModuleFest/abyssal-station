@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fathom: Deep Station</title>
 <meta name="claude:search" content="A playable prototype of a deep sea research station management game. Build a full-screen cutaway station downward into an ocean trench, with rooms between two lift shafts and a moon pool for subs, balance oxygen and power, patch hull leaks, and send subs into the dark to find and catalogue strange creatures. Side-view base builder with a fog-of-war exploration grid, in deep blue tones.">
 <link rel="icon" href="icons/web/favicon.ico" sizes="16x16 32x32 48x48">
@@ -17,7 +17,8 @@
 <style>
 :root{color-scheme:dark;--bg:#03101c;--panel:rgba(8,26,42,.92);--line:#1d4563;--ink:#e3f1f7;--dim:#93b3c4;--acc:#3fd0c9;--warn:#ff8a3d;--bad:#ff5a5a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.chip,.seg{touch-action:manipulation}
 h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
 #sea{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:default}
 #sea.hold{cursor:grabbing}
@@ -60,6 +61,7 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 #bsel[hidden],#bmenu[hidden]{display:none!important}
 #aud{position:fixed;top:8px;right:8px;z-index:60;display:flex;gap:6px}#aud button{min-height:34px;width:40px;min-width:0;padding:0;font-size:17px;background:rgba(3,16,28,.85);border:1px solid #2b5f80;border-radius:10px}#aud button[hidden]{display:none}#aud button.off{opacity:.45;text-decoration:line-through}
 .speed{margin-right:188px;justify-content:flex-end}@media(max-width:600px){.speed{margin-right:156px}#aud{gap:4px;top:6px;right:6px}#aud button{width:34px;min-width:0;min-height:32px;font-size:15px}.speed{margin-right:0}}
+#rovpip{position:fixed;right:calc(8px + var(--sar));top:calc(var(--hudb,120px) + 44px);width:132px;height:88px;z-index:6;border:2px solid #ffb43f;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.6);background:#021624}#rovpip[hidden]{display:none}
 #bBonus{position:fixed;left:50%;transform:translateX(-50%);bottom:112px;z-index:6;font:800 15px Barlow,sans-serif;padding:8px 18px;border-radius:999px;background:linear-gradient(90deg,#ff7ab8,#ffd23f);color:#2a0a20;border:2px solid #fff;box-shadow:0 0 22px rgba(255,210,63,.7);animation:bpulse 1.2s ease-in-out infinite}
 #bBonus[hidden]{display:none}@keyframes bpulse{50%{transform:translateX(-50%) scale(1.07)}}
 .bgw{text-align:center}.bgw canvas{width:100%;max-width:360px;border-radius:12px;border:1px solid #2b5f80;background:#021226;touch-action:none;cursor:pointer}.bgw p{margin:6px 0 0;color:var(--dim);font-size:13px}
@@ -90,6 +92,8 @@ h1{font-size:26px}h1 span{color:var(--acc)}
 .cat{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .card{background:#071827;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}
 .card canvas{width:100%;height:auto;display:block}
+.card .spv{position:relative}.card .spv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4px}.card.got{cursor:pointer}.card .more{display:block;color:#7fe9ff;font-size:12px;margin-top:2px}
+.spbig{position:relative;margin:0 0 8px}.spbig canvas{width:100%;height:auto;display:block;border-radius:8px}.spbig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
 .card b{display:block;font-size:14px}.card.got{border-color:#2b7f7a}.card em{color:var(--dim);font-style:normal}
 #log{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:4px}
 #log li{border-left:3px solid #2a4e68;padding-left:8px;color:#c4dbe6}
@@ -318,6 +322,8 @@ body.rotblock #rot{display:flex}
  #bBonus{bottom:calc(62px + var(--sab))!important}
  #toast{bottom:calc(62px + var(--sab))!important;font-size:12px;padding:6px 10px}
  #mis.min{padding:3px 8px;font-size:11px}
+#mis .gq{margin-top:3px;padding:2px 7px;border-radius:999px;background:rgba(122,229,130,.12);border:1px solid rgba(122,229,130,.45);color:#cfeedd;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;pointer-events:auto}
+.row2 .x3t{display:block;color:#ffd23f;font-size:11px;margin-top:1px}.row2 .x3t i{display:block;height:3px;border-radius:2px;margin-top:2px;background:linear-gradient(90deg,#ffd23f var(--p),rgba(255,255,255,.12) var(--p));width:120px}
 }
 body.sheetopen #mis{display:none!important}
 #bmenu:not([hidden]){display:grid!important;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
@@ -395,7 +401,7 @@ body.sheetopen #mis{display:none!important}
 <div class="srow"><b>About</b><div class="sbtns"><a class="slink" href="https://fathom.modulefest.app/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a><a class="slink" href="https://fathom.modulefest.app/support/" target="_blank" rel="noopener">Support</a></div></div>
 
 </div></div>
-<button id="bBonus" hidden>🎁 Bonus game</button>
+<canvas id="rovpip" width="300" height="200" hidden></canvas><button id="bBonus" hidden>🎁 Bonus game</button>
 <div class="hud">
   <div class="row">
     <button id="cmdr" aria-label="Commander portrait" title="Commander portrait"></button><h1 id="stName" role="button" tabindex="0" title="Rename the station">Deep <span>Station</span> <small>✎</small></h1>
@@ -472,7 +478,7 @@ body.sheetopen #mis{display:none!important}
     <button class="mcard" data-mode="daily"><span class="mi">📅</span><b>Daily dive</b><small id="dailyCard">Today's station, the same for every player. 300 minutes to score as high as you can.</small></button>
     <button class="mcard" data-mode="hard"><span class="mi">💀</span><b>Hardcore</b><small>Twice the leaks, fiercer predators, less money. Double Pearl rewards and leaderboard bonus.</small></button>
   </div><button class="spnew" id="mBack">Back</button></div>
-  <div class="cred">Created by ModuleFest · Version 0.36.0</div>
+  <div class="cred">Created by ModuleFest · Version 0.40.1</div>
 </div>
 <div class="ov" id="ov" hidden><div>
   <h2>Fathom: Deep Station</h2>
@@ -538,7 +544,15 @@ const SP=[
   {n:'Vent Lattice Worm',d:'Grows mesh towers on thermal vents.'},
   {n:'Hollow Ray',d:'Rams anything bright. Dents subs.'},
   {n:'Chandelier Squid',d:'Arms hang lit like a light fitting.'},
-  {n:'The Choir',d:'Heard on sonar long before it is seen.'}
+  {n:'The Choir',d:'Heard on sonar long before it is seen.'},
+  {n:'Chimney Crab',d:'Hairy white crabs that farm bacteria on vent chimneys.'},
+  {n:'Ember Snail',d:'An iron-scaled snail that glows like a coal.'},
+  {n:'Shroud Drifter',d:'A cloak of a jelly that blots out the lights.'},
+  {n:'Mirror Eel',d:'Its skin reflects everything, so it is almost never seen.'},
+  {n:'Glass Leviathan',d:'A fish the size of a ferry that you can see through.'},
+  {n:'The Watcher',d:'One huge eye in the dark. Nobody has seen the rest.'},
+  {n:'Ash Seraph',d:'A six-winged slug that rises out of the vent smoke.'},
+  {n:'Lantern Procession',d:'Lights that cross the seabed in single file.'}
 ];
 let SUBMAX=30;
 const SUBUP={bat:{n:'Battery pack',lv:['Standard (30)','Extended (+15 charge)','Long-range (+30 charge)','Deep-range (+50 charge)'],c:[80,160,280],d:'More charge means longer trips and a safety margin.'},
@@ -571,16 +585,16 @@ const MISSIONS=[
    reward:40,unlock:['flood','bay','bay2','med','hydro'],opens:'Observation deck, Moon pool, Twin moon pool, Sick bay and Hydroponics rooms'},
   {n:'First expedition',d:'Send the sub out to map the water and bring back samples.',
    goals:[['Map 10 ocean tiles',()=>seenN()>=10],['Upgrade any room',()=>rooms().some(m=>m.lvl>1)],['Catalogue 1 species',()=>G.cat.size>=1]],
-   reward:60,unlock:['brace','work','store'],opens:'the Midnight zone, Bulkhead control, Workshop and Storage hold'},
+   reward:60,unlock:['brace','work','store','dome','tank'],opens:'the Midnight zone, Bulkhead control, Workshop, Storage hold, Observation dome and Species tank'},
   {n:'Into the Midnight',d:'Push the shafts deeper and grow the crew.',
    goals:[['Reach the Midnight zone (1,000 m)',()=>band(deepest())>=1],['Have 6 crew',()=>crew()>=6],['Catalogue 3 species',()=>G.cat.size>=3],['Tag a trench shark',()=>((G.stats||{}).tag_shark||0)>=1]],
-   reward:100,unlock:['tap','pen','sonar','dive','decomp','sec'],opens:'the Abyss zone, Thermal tap, Specimen tank, Sonar array and Dive locker'},
+   reward:100,unlock:['tap','pen','sonar','dive','decomp','sec','rov'],opens:'the Abyss zone, Thermal tap, Specimen tank, Sonar array, Dive locker and ROV hangar'},
   {n:'The Abyss',d:'Dive into the Abyss and keep a live specimen on board.',
    goals:[['Reach the Abyss zone (3,000 m)',()=>band(deepest())>=2],['Run a Specimen tank',()=>rooms().some(m=>m.t==='pen'&&running(m))],['Catalogue 5 species',()=>G.cat.size>=5]],
-   reward:150,unlock:['reactor','comms','swap'],opens:'the Hadal zone, Fusion core, Comms centre and Battery-swap depot'},
+   reward:150,unlock:['reactor','comms','swap','nod'],opens:'the Hadal zone, Fusion core, Comms centre, Battery-swap depot and Nodule refinery'},
   {n:'The Hadal choir',d:'Something sings at the trench floor. Find it.',
-   goals:[['Reach the Hadal zone (6,000 m)',()=>band(deepest())>=3],['Catalogue all 8 species',()=>G.cat.size>=8],['Survive a giant squid encounter',()=>((G.stats||{}).tag_squid||0)>=1]],
-   reward:200,unlock:['drone'],opens:'the Drone bay'},
+   goals:[['Reach the Hadal zone (6,000 m)',()=>band(deepest())>=3],['Catalogue the first 8 species',()=>[0,1,2,3,4,5,6,7].every(i=>G.cat.has(i))],['Survive a giant squid encounter',()=>((G.stats||{}).tag_squid||0)>=1]],
+   reward:200,unlock:['drone','vent'],opens:'the Drone bay'},
   {n:'Eyes in the dark',d:'Robot scouts can map the trench while the subs rest.',
    goals:[['Build a Drone bay',()=>has('drone')],['Fly 3 drone missions',()=>((G.stats||{}).drones||0)>=3],['Map 40 ocean tiles',()=>seenN()>=40]],
    reward:220,unlock:['salv'],opens:'the Salvage workshop'},
@@ -595,7 +609,22 @@ const MISSIONS=[
    reward:350,unlock:[],opens:''},
   {n:'No one left behind',d:'A big station needs a way out for everyone.',
    goals:[['Build an Escape pod bay',()=>has('pods')],['Have 20 crew',()=>crew()>=20],['Hold 80 fresh water',()=>(G.water||0)>=80]],
-   reward:400,unlock:[],opens:'the open-ended mission chain'}
+   reward:400,unlock:[],opens:'the Vent field (8,000 m)'},
+  {n:'The signal below',d:'Something is heating the water at the trench floor. Go and see.',
+   goals:[['Reach the Vent field (8,000 m)',()=>deepest()>=14],['Catalogue the Chimney Crab',()=>G.cat.has(8)],['Build a Vent power tap',()=>has('vent')]],
+   reward:450,unlock:[],opens:''},
+  {n:'Rival in distress',d:'Another station\'s crew went quiet in the trench. Search the water for them.',
+   goals:[['Make 3 ROV dives',()=>stv('rov')>=3],['Complete 2 dive missions',()=>stv('dives')>=2],['Tag 2 predators',()=>stv('tag_shark')+stv('tag_octo')+stv('tag_squid')>=2]],
+   reward:500,unlock:[],opens:''},
+  {n:'Aftershock',d:'The vent field is restless. Expect the seabed to shake.',
+   goals:[['Ride out a seaquake',()=>stv('quake')>=1],['Build Bulkhead control',()=>has('brace')],['Fix every leak after the quake',()=>stv('quake')>=1&&!rooms().some(m=>m.leak)]],
+   reward:550,unlock:[],opens:''},
+  {n:'The inspection',d:'The science board is sending an inspector. Make the station shine.',
+   goals:[['Host a visiting scientist to the end',()=>stv('guests')>=1],['Raise morale to 70',()=>G.morale>=70],['Build an Observation dome',()=>has('dome')]],
+   reward:600,unlock:[],opens:''},
+  {n:'The last voyage',d:'A lost liner lies in the trench. Search it from bow to strongroom.',
+   goals:[['Search a shipwreck to the end',()=>stv('wreck')>=1],['Catalogue 10 species',()=>G.cat.size>=10],['Reach the trench floor (9,000 m)',()=>deepest()>=15]],
+   reward:700,unlock:[],opens:'the open-ended mission chain'}
 ];
 const TOTALM=1000;
 const stv=k=>((G.stats||{})[k]||0)-((G.ms||{})[k]||0);
@@ -677,7 +706,7 @@ function renderMission(){
   const el=$('mis');if(!G||G.over||!$('ov').hidden){el.hidden=true;return}
   const m=getMission(G.mi);if(!m){el.hidden=true;return}
   el.hidden=false;
-  const html=`<h3><span>${m.n}</span><small>Mission ${G.mi+1} of ${TOTALM}</small></h3><ul>${m.goals.map(([g,f],gi)=>`<li class="${f()?'ok':''}"><i>${f()?'✓':''}</i><span>${g}<button class="tmm" data-g="${gi}">Tell me more</button></span></li>`).join('')}</ul><div class="rw">${m.reward?`Reward: ${m.reward} credits. `:''}${m.opens?`Unlocks ${m.opens}.`:'Complete it to move on.'} <a href="#" id="misMap">Mission map</a></div>`;
+  const html=`<h3><span>${m.n}</span><small>Mission ${G.mi+1} of ${TOTALM}</small></h3>${x3Line()}<ul>${m.goals.map(([g,f],gi)=>`<li class="${f()?'ok':''}"><i>${f()?'✓':''}</i><span>${g}<button class="tmm" data-g="${gi}">Tell me more</button></span></li>`).join('')}</ul><div class="rw">${m.reward?`Reward: ${m.reward} credits. `:''}${m.opens?`Unlocks ${m.opens}.`:'Complete it to move on.'} <a href="#" id="misMap">Mission map</a></div>`;
   if(el._h!==html){el.innerHTML=html;el._h=html}
 }
 const parOf=i=>{const m=getMission(i);return 90+20*(m?m.goals.length:2)+Math.min(200,i*4)};
@@ -695,7 +724,7 @@ function checkMission(){
   log(`Mission complete: ${m.n}. +${m.reward} credits, +${pe} Pearls.`,'good');ui();
   const nx=getMission(G.mi);
   if(!nx){popup({k:'All missions complete',h:'Station legend',body:'<p>You finished all 1,000 missions. The trench is yours.</p>',btn:'Keep playing'});return}
-  popup({k:`Mission ${G.mi} of ${TOTALM} complete`,h:m.n,body:`<p class="stars">${'★'.repeat(stn)}<span>${'★'.repeat(3-stn)}</span></p><p class="sub">Done in ${took} minutes (par ${parOf(G.mi-1)}). ${stn===3?'Three stars: +1 bonus Pearl!':stn===2?`Finish within ${Math.floor(parOf(G.mi-1)*.5)} minutes for 3 stars.`:`Finish within ${parOf(G.mi-1)} minutes for 2 stars.`}</p>${G.mi%10===0?'<p>🧰 A <b>treasure chest</b> is waiting on the mission map!</p>':''}<p>+${m.reward} credits and <i class="prl"></i> +${pe} Pearls.${m.opens?` You unlocked ${m.opens}.`:''}</p><p><b>Next: ${nx.n}.</b> ${nx.d}</p><ul>${nx.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul>`,btn:'Start next mission'});
+  popup({k:`Mission ${G.mi} of ${TOTALM} complete`,h:m.n,body:`<p class="stars">${'★'.repeat(stn)}<span>${'★'.repeat(3-stn)}</span></p><p class="sub">Done in ${took} minutes (par ${parOf(G.mi-1)}). ${stn===3?'Three stars: +1 bonus Pearl!':stn===2?`Finish within ${Math.floor(parOf(G.mi-1)*.5)} minutes for 3 stars.`:`Finish within ${parOf(G.mi-1)} minutes for 2 stars.`}</p>${G.mi%10===0?'<p>🧰 A <b>treasure chest</b> is waiting on the mission map!</p>':''}<p>+${m.reward} credits and <i class="prl"></i> +${pe} Pearls.${m.opens?` You unlocked ${m.opens}.`:''}</p>${x3Star()}<p><b>Next: ${nx.n}.</b> ${nx.d}</p><ul>${nx.goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul>`,btn:'Start next mission'});
 }
 // ---------- mission map ----------
 const MSTEP=74;let mapBuilt=false;
@@ -764,7 +793,7 @@ function mapAnim(){cancelAnimationFrame(mapRaf);const sc=$('mapSc'),c=$('mapBg')
 // ---------- popups ----------
 let popResume=1;
 function led(cat,v){if(!v||!G)return;const W=G.lw||(G.lw={});W[cat]=(W[cat]||0)+v;const A=G.la||(G.la={});A[cat]=(A[cat]||0)+v}
-function cr(cat,v){G.credits+=v;led(cat,v)}
+function cr(cat,v){if(v>0)v=Math.round(v*x3Mul(cat));G.credits+=v;led(cat,v)}
 function ledRoll(){G.lring=G.lring||[];G.lring.push(G.lw||{});G.lw={};if(G.lring.length>100)G.lring.shift()}
 function openLedger(){const sum={};for(const w of (G.lring||[]).concat([G.lw||{}]))for(const k in w)sum[k]=(sum[k]||0)+w[k];const A=G.la||{},n=Math.max(1,(G.lring||[]).length);
   const cats=[...new Set([...Object.keys(sum),...Object.keys(A)])];const inc=cats.filter(k=>(A[k]||0)>0||(sum[k]||0)>0).sort((a,b)=>(A[b]||0)-(A[a]||0)),exp=cats.filter(k=>!inc.includes(k)).sort((a,b)=>(A[a]||0)-(A[b]||0));
@@ -1039,7 +1068,7 @@ function overdrive(m){if(!ODT[m.t]||m.od>0||m.odcd>0)return;m.od=20;m.odcd=90;lo
 function updMorale(R){
   const leaks=R.filter(m=>m.leak).length,fl=R.filter(m=>m.flooded).length;
   const lb=t=>R.filter(m=>m.t===t&&running(m)&&(t!=='galley'||nextTo(m.lv,m.side,'mess'))).reduce((a,m)=>a+1+(m.lvl-1)*.4,0);
-  let tg=55+4*lb('mess')+6*lb('galley')+5*lb('gym')+8*lb('aqua')+5*lb('rec')+2*lb('quiet')+4*lb('med')+2*lb('hydro')+10*R.filter(m=>m.t==='flood'&&running(m)).length+8*R.filter(m=>m.t==='pen'&&running(m)).length+6*Math.min(3,roleN('Medic'))-(10*leaks+18*fl)*(R.some(m=>m.t==='quiet'&&running(m))?.5:1)-((G.water??1)<=0?12:0);
+  let tg=55+4*lb('mess')+6*lb('galley')+5*lb('gym')+8*lb('aqua')+x3Morale()+6*lb('dome')+2*lb('tank')+5*lb('rec')+2*lb('quiet')+4*lb('med')+2*lb('hydro')+10*R.filter(m=>m.t==='flood'&&running(m)).length+8*R.filter(m=>m.t==='pen'&&running(m)).length+6*Math.min(3,roleN('Medic'))-(10*leaks+18*fl)*(R.some(m=>m.t==='quiet'&&running(m))?.5:1)-((G.water??1)<=0?12:0);
   if(G.o2<(G.ocap||100)*.2)tg-=25;if(G.power<=0)tg-=10;
   const beds=R.filter(m=>m.t==='hab').length;if(crew()>beds*3)tg-=8;
   tg+=G.moraleBoost||0;G.moraleBoost=Math.max(0,(G.moraleBoost||0)-.2);
@@ -1070,7 +1099,7 @@ const AW=[
   ['d3000','Abyss walker','Reach 3,000 m',()=>DEPTH[deepest()]>=3000],
   ['floor','Trench floor','Build all the way to 9,000 m',()=>nLv()>=ROWS],
   ['sp4','Field guide','Catalogue 4 species',()=>G.cat.size>=4],
-  ['sp8','Complete catalogue','Catalogue all 8 species',()=>G.cat.size>=8],
+  ['sp8','Expert cataloguer','Catalogue 8 species',()=>G.cat.size>=8],
   ['rich','Well funded','Hold 1,000 credits',()=>G.credits>=1000],
   ['crew10','Full house','Have 10 crew',()=>crew()>=10],
   ['happy','Happy crew','Reach 90 morale',()=>G.morale>=90],
@@ -1119,7 +1148,7 @@ EVENTS.push(
    c:[['Lights out, everyone to the portholes',()=>{X1().bloom.lo=1;G.moraleBoost=(G.moraleBoost||0)+14;log('Station lights dimmed. The whole sea is sparkling. Morale is up.','good')}],['Broadcast it live',()=>{const b=X1().bloom;if(has('studio')){b.live=1;log('Going live from the bloom. Viewers are pouring in.','good')}else{G.moraleBoost=(G.moraleBoost||0)+6;log('No Broadcast studio yet, so the crew filmed it on their phones. Morale is up a little.')}}]]},
   {h:'Seaquake!',p:'The seabed is shaking. The trench walls are shedding rock and the whole station is groaning.',ok:()=>nLv()>=2&&!X1().quake,
    pre:()=>{X1().quake={until:G.tick+6,brace:0};x1v.qT=curT;sfx('bad')},
-   c:[['Brace the bulkheads (−20 credits)',()=>{cr('Events',-20);const q=X1().quake;q.brace=1;q.until=G.tick+4;x1Crack(Math.random()<.35?1:0);log('Crews braced the bulkheads. The station rode out the quake.','good')}],['Ride it out',()=>{x1Crack(2);G.moraleBoost=(G.moraleBoost||0)-5;log('The quake cracked the hull in places. Get those leaks fixed!','bad')}]]},
+   c:[['Brace the bulkheads (−20 credits)',()=>{cr('Events',-20);const q=X1().quake||(X1().quake={until:0});q.brace=1;q.until=G.tick+4;bump('quake');x1Crack(Math.random()<.35?1:0);log('Crews braced the bulkheads. The station rode out the quake.','good')}],['Ride it out',()=>{x1Crack(2);bump('quake');G.moraleBoost=(G.moraleBoost||0)-5;log('The quake cracked the hull in places. Get those leaks fixed!','bad')}]]},
   {h:'Blackout!',p:'The main power bus has tripped. Red emergency lights are on and the station is running on reserve batteries.',ok:()=>!X1().black&&G.tick>200,
    pre:()=>{X1().black={until:G.tick+30,fast:0}},
    c:[['Reroute power now (−15 power)',()=>{G.power=Math.max(0,G.power-15);X1().black.until=G.tick+8;X1().black.fast=1;log('Engineers are rerouting power. Lights back in a few minutes.','good')}],['Wait for the main bus to reset',()=>{G.moraleBoost=(G.moraleBoost||0)-6;log('The crew are working by red light until the bus resets.','warn')}]]},
@@ -1179,6 +1208,110 @@ function x1Tap(p){const X=G.x1||{};
   if(x1v.sip&&!x1v.sip.shot&&x1v.sip.pts&&x1v.sip.pts.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<22)){const S=x1v.sip;S.shot=1;S.flash=.8;cr('Photos',40);G.pearls=(G.pearls||0)+1;bump('sipho');sfx('good');log('Snap! You photographed a giant siphonophore. +40 credits, +1 Pearl.','good');ui();return true}
   if(X.cat&&X.cat.hx!=null&&Math.hypot(X.cat.hx-p.x,X.cat.hy-p.y)<18){const now=performance.now();x1v.hearts.push({x:X.cat.hx,y:X.cat.hy-10,T:0},{x:X.cat.hx+8,y:X.cat.hy-4,T:-.2});X.cat.sit=3;if(now-(x1v.catT||0)>30000){x1v.catT=now;G.moraleBoost=(G.moraleBoost||0)+2;log(`${X.cat.n} purrs. Morale +2.`,'good')}sfx('click');return true}
   return false}
+// ---------- v0.38 crew: named experts with traits that level up, visiting scientists ----------
+const TRAITS=[['steady','Steady hands','Fixes leaks faster'],['owl','Night owl','Speeds up the lab at night'],['eyes','Sharp eyes','+25% catalogue grants'],['green','Green thumb','+1 oxygen per minute'],['story','Storyteller','+3 crew morale'],['haggle','Haggler','+15% from ships and tourists'],['diver','Deep diver','+20% from dives and ROV trips'],['tinker','Tinkerer','+20% from salvage and nodules']];
+const XPL=[0,60,180,400,800];
+const X3=()=>{const X=G.x3||(G.x3={tr:[],xp:[]});return X};
+function x3Tr(i){const X=X3();if(X.tr[i]==null)X.tr[i]=rnd(TRAITS.length);return TRAITS[X.tr[i]]}
+const x3Lv=i=>{const x=X3().xp[i]||0;let l=1;for(let k=1;k<XPL.length;k++)if(x>=XPL[k])l=k+1;return l};
+function x3K(key){let k=0;const n=crew();for(let i=0;i<n;i++)if(x3Tr(i)[0]===key)k+=1+.25*(x3Lv(i)-1);return k}
+const X3CAT={eyes:['Catalogue grants'],haggle:['Supply ship','Tourist subs'],diver:['Dive missions','ROV dives'],tinker:['Salvage refining','Nodule refining']},X3P={eyes:.25,haggle:.15,diver:.2,tinker:.2};
+function x3Mul(cat){if(!G||!G.x3)return 1;let m=1;for(const [k,cats] of Object.entries(X3CAT))if(cats.includes(cat)){const n=x3K(k);if(n)m+=X3P[k]*Math.min(3,n)}return m}
+const x3Morale=()=>G&&G.x3?Math.min(12,3*x3K('story')):0;
+function x3Chip(i){const T=x3Tr(i),L=x3Lv(i),x=X3().xp[i]||0,nx=XPL[L]||null,pc=nx?Math.round(100*(x-XPL[L-1])/(nx-XPL[L-1])):100;return `<small class="x3t">✦ <b>${T[1]}</b> · ${T[2]} · Lv ${L}${'★'.repeat(L)}<i style="--p:${pc}%"></i></small>`}
+function x3Star(){const n=crew();if(!n)return '';let b=0;for(let i=1;i<n;i++)if((X3().xp[i]||0)>(X3().xp[b]||0))b=i;const T=x3Tr(b);return `<p>⭐ Star expert: <b>${NAMES[b%NAMES.length]}</b>, ${T[1]} (level ${x3Lv(b)}).</p>`}
+// visiting scientists
+const GUESTS=[['Dr. Imani Okafor','deep-sea ecologist'],['Prof. Lars Eide','marine geologist'],['Dr. Mei Tanaka','bioacoustics expert'],['Dr. Rafael Soto','robotics engineer'],['Dr. Aoife Byrne','oceanographer'],['Prof. Nadia Haddad','marine biologist']];
+const stv2=k=>(G.stats||{})[k]||0,tagN=()=>stv2('tag_shark')+stv2('tag_octo')+stv2('tag_squid'),lvlSum=()=>rooms().reduce((a,m)=>a+(m.lvl||1),0);
+const GREQ=[['trips',2,'Send 2 sub trips',()=>stv2('trips')],['map',6,'Map 6 ocean tiles',()=>seenN()],['dives',1,'Run a dive mission',()=>stv2('dives')],['tag',1,'Tag a predator',()=>tagN()],['bonus',1,'Win a bonus game',()=>stv2('bonus')],['up',2,'Upgrade rooms twice',()=>lvlSum()],['samples',2,'Analyse 2 samples in the lab',()=>stv2('samples')],['collect',5,'Collect 5 earnings bubbles',()=>stv2('collect')],['rov',1,'Fly an ROV dive',()=>stv2('rov'),()=>has('rov')],['drones',1,'Launch a scout drone',()=>stv2('drones'),()=>has('drone')]];
+function x3NewGuest(){const pool=GREQ.filter(r=>!r[4]||r[4]()),pick3=[];while(pick3.length<3&&pool.length)pick3.push(pool.splice(rnd(pool.length),1)[0]);const g=GUESTS[rnd(GUESTS.length)];
+  return {n:g[0],f:g[1],st:'fly',until:G.tick+180,steps:pick3.map(r=>({k:r[0],need:r[1],txt:r[2],base:r[3]()}))}}
+const x3Done=s=>{const r=GREQ.find(q=>q[0]===s.k);return r?r[3]()-s.base>=s.need:true};
+function x3Line(){const g=G.x3&&G.x3.guest;if(!g)return '';const d=g.steps.filter(x3Done).length,nx=g.steps.find(s=>!x3Done(s));return `<div class="gq" id="gqb">🧪 <b>${g.n.split(' ').slice(-1)[0]}</b> ${d}/3${g.st==='fly'?' · arriving':nx?' · '+nx.txt:''}</div>`}
+function x3GuestPop(){const g=G.x3&&G.x3.guest;if(!g)return;popup({k:'Visiting scientist',h:g.n,body:`<p>${g.n}, ${g.f}, is aboard for ${Math.max(0,g.until-G.tick)} more minutes and has asked for:</p><ul>${g.steps.map(s=>`<li>${x3Done(s)?'✅':'⬜'} ${s.txt}</li>`).join('')}</ul><p class="sub">Finish all three for 150 credits, 2 Pearls and a happy crew.</p>`,btn:'OK'})}
+EVENTS.push({h:'Visiting scientist',p:'',ok:()=>!(G.x3&&G.x3.guest)&&G.tick>120,pre:function(){const g=x3NewGuest();X3().pend=g;this.p=`${g.n}, ${/^[aeiou]/i.test(g.f)?"an":"a"} ${g.f}, wants to visit. They will fly in by helicopter and ask you for three things:</p><ul>${g.steps.map(s=>`<li>${s.txt}</li>`).join('')}</ul><p class="sub">Finish them within 180 minutes for 150 credits and 2 Pearls.`},
+  c:[['Welcome them aboard',()=>{const X=X3();X.guest=X.pend;X.pend=null;log(`${X.guest.n} is on the way by helicopter.`,'good');renderMission()}],['Not this time',()=>{X3().pend=null;log('You politely declined the visit.')}]]});
+function x3Tick(){const X=X3(),n=crew();
+  for(let i=0;i<n;i++){const l0=x3Lv(i);X.xp[i]=(X.xp[i]||0)+1;const l1=x3Lv(i);if(l1>l0){const T=x3Tr(i);log(`${NAMES[i%NAMES.length]} reached level ${l1} (${T[1]}).`,'good');bump('lvlup')}}
+  const st=x3K('steady');if(st)for(const m of rooms())if(m.leak&&Math.random()<.2*Math.min(3,st))m.fix=(m.fix||0)+1;
+  const ow=x3K('owl');if(ow&&G.night>.25&&G.queue&&G.queue.length)G.labProg+=.5*Math.min(3,ow);
+  const gr=x3K('green');if(gr)G.o2=Math.min(G.ocap||100,G.o2+Math.min(3,gr));
+  const g=X.guest;if(g){if(g.st==='fly'){const H=G.heli;if(H&&H.s==='away')H.t=Math.min(H.t,3)}
+    else if(g.steps.every(x3Done)){X.guest=null;cr('Rewards',150);G.pearls=(G.pearls||0)+2;G.moraleBoost=(G.moraleBoost||0)+8;bump('guests');sfx('good');log(`${g.n} is delighted and heads home.`,'good');tripResult(`${g.n}: visit complete`,[['Scientist',`${g.n}, ${g.f}`],...g.steps.map(s=>[s.txt,'✓']),['Reward','+150 credits, +2 Pearls']],'good','Visiting scientist')}
+    else if(G.tick>=g.until){X.guest=null;G.moraleBoost=Math.max(0,(G.moraleBoost||0)-3);log(`${g.n}'s visit ran out of time. They flew home a little disappointed.`,'warn')}}
+  renderMission()}
+function x3HeliLand(H){const g=G.x3&&G.x3.guest;if(g&&g.st==='fly'){g.st='here';g.until=Math.max(g.until,G.tick+150);H.pax.push('#f4f6f8');log(`${g.n} has landed. Tap the 🧪 line on the mission card to see the requests.`,'good');sfx('good');renderMission()}}
+function x3Draw(t){const g=G.x3&&G.x3.guest;if(!g||g.st!=='here')return;const o=roomSpots().find(o=>o.m.t==='ops');if(!o)return;const x=o.x+RW-30,y=o.y+18+Math.sin(t*2)*2;cx.fillStyle='rgba(3,16,28,.85)';rr(x-20,y-9,40,15,7);cx.fill();cx.strokeStyle='#7ae582';cx.lineWidth=1;cx.stroke();cx.fillStyle='#eaf6fb';cx.font='700 9px Barlow,sans-serif';cx.textAlign='center';cx.fillText('🧪 guest',x,y+2);cx.textAlign='left'}
+// ---------- x4: vent field, story 11-15, shipwreck, encyclopedia (v0.39) ----------
+function X4(){return G.x4||(G.x4={})}
+function zoneName(r){return r>=14?'Vent field':BANDS[band(r)]}
+function x4Zone(i){return i>=10?SPZ[i-10]:i>=8?'Vent field':BANDS[i>>1]}
+const SPZ=['Twilight and Midnight','Midnight and Abyss','Abyss and Hadal','Hadal and deeper','Vent field','Vent field'];
+const SPH=['Only rises at night','Shows itself in a glowing bloom','Drawn to whale falls','Only a Sonar array can find it','Rises from the vents at night','Appears after the seabed shakes'];
+function x5Mys(r){const n=(G.night||0)>.25,X=G.x1||{},q=[];
+  if(r<8&&n)q.push(10);if(r>=4&&r<12&&(X.bloom||Math.random()<.25))q.push(11);if(r>=8&&r<14&&(X.whale||Math.random()<.25))q.push(12);
+  if(r>=12&&has('sonar'))q.push(13);if(r>=14&&n)q.push(14);if(r>=14&&((G.stats||{}).quake||0)>=1)q.push(15);
+  const nw=q.filter(i=>!G.cat.has(i));const L=nw.length&&Math.random()<.7?nw:q;return L.length?L[rnd(L.length)]:-1}
+const SPX=[['4 cm','200 to 1,000 m','Schools vanish when the lights go off. The crew count them by the glint of their eyes.'],
+ ['12 m colony','200 to 1,000 m','Every segment is a separate animal. Touch one and a ripple of light runs down the whole chain.'],
+ ['1.4 m','1,000 to 3,000 m','Its tongue lamp blinks in a slow pattern. The sonar team swear it keeps a rhythm.'],
+ ['Bell 9 m across','1,000 to 3,000 m','Small fish shelter inside the bell, so one sighting often brings two samples.'],
+ ['Towers up to 2 m','3,000 to 6,000 m','The mesh it builds hardens like ceramic and is being tested as a hull coating.'],
+ ['5 m wingspan','3,000 to 6,000 m','It mistakes sub headlights for rivals and rams them. Dim the lamps and it loses interest.'],
+ ['3 m','6,000 m and deeper','Hangs still for hours, arms down, waiting for prey to swim into the glow.'],
+ ['Unknown','6,000 m and deeper','Never seen whole. Its call reaches the sonar as three falling notes.'],
+ ['15 cm','8,000 to 9,000 m','Grows bacteria in the hairs on its arms and waves them over the hot water to feed them.'],
+ ['5 cm','8,000 to 9,000 m','Its scales are laced with iron. The glow comes from bacteria living under each one.'],
+ ['30 m across','200 to 3,000 m','It only rises at night. When it passes over the station the porthole lights seem to go out.'],
+ ['6 m','1,000 to 6,000 m','Its skin is a perfect mirror. During a bloom it lights up like a string of sparks and finally gives itself away.'],
+ ['About 40 m','3,000 to 7,000 m','Comes to feed on whale falls. Cameras only catch it when the lights hit its bones.'],
+ ['Eye 2 m wide','6,000 m and deeper','Sonar shows something huge around the eye, but every echo comes back a different shape.'],
+ ['1 m wingspan','8,000 to 9,000 m','Rises through the vent smoke at night, glowing like embers blown off a fire.'],
+ ['Hundreds of lights','8,000 to 9,000 m','After a quake, lines of lights march across the seabed. Nobody knows what they are walking to.']];
+const WRN=['Aurelia Grace','Northern Vesper','Halcyon Rose'];
+const WSTG=[['bow section',60,0],['cargo hold',90,1],['passenger decks',120,1],["captain's strongroom",300,0]];
+function spImg(i){return `assets/species/${i}.${BEXT}`}
+function x4Sp(i){if(!G||!G.cat.has(i))return;const s=SP[i],x=SPX[i];
+  popup({k:'Species encyclopedia',h:s.n,body:`<div class="spbig"><canvas id="spc" width="480" height="300"></canvas><img src="${spImg(i)}" alt="" onerror="if(!this._j){this._j=1;this.src='assets/species/${i}.jpg'}else this.remove()"></div><table class="res"><tr><td>Zone</td><td><b>${x4Zone(i)}</b></td></tr><tr><td>Size</td><td><b>${x[0]}</b></td></tr><tr><td>Depth</td><td><b>${x[1]}</b></td></tr></table><p>${x[2]}</p><p class="sub">${s.d}</p>`,
+   choices:[{l:'Close',f:()=>{}},{l:'Share',f:()=>setTimeout(()=>tripResult(s.n+' catalogued',[['Zone',x4Zone(i)],['Size',x[0]],['Fact',x[2]],['Species found',G.cat.size+' of '+SP.length]],'good','Species encyclopedia'),30)}]});
+  const c=$('spc');if(c){const k=c.getContext('2d'),g=k.createRadialGradient(240,150,10,240,150,260);g.addColorStop(0,'#0b3150');g.addColorStop(1,'#020a14');k.fillStyle=g;k.fillRect(0,0,480,300);creature(k,i,240,150,curT||1,false,5)}}
+$('cat').addEventListener('click',e=>{const c=e.target.closest('.card.got');if(c&&c.dataset.sp!=null)x4Sp(+c.dataset.sp)});
+function x4Force(h){const X=X4();if(G.tick<(X.fT||0)||!$('pop').hidden||G.over)return;const e=EVENTS.find(e=>e.h===h);if(!e||(e.ok&&!e.ok()))return;X.fT=G.tick+60;
+  sfx('alert');if(e.pre)e.pre();popup({k:'Story event',h:e.h,body:`<p>${e.p}</p>`,choices:e.c.map(([l,f])=>({l,f}))})}
+function x4NewWreck(scout){const X=X4(),d=deepest(),r=Math.max(1,d-rnd(2)),c=2+rnd(3),n=X.pend||WRN[0];X.pend=null;
+  X.wk={n,r,c,st:0};G.tiles[r][c].seen=true;if(scout){reveal(c,r,1);G.parts=(G.parts||0)+1}
+  vis.push({k:'sonar',r,T:0,big:true});lookAt(colX(c),rowY(r));
+  log(`The ${n} is marked at ${DEPTH[r].toLocaleString()} m. Tap it on the ocean grid to send a sub. Four dives will search it all.${scout?' The floodlights also spotted a loose part (+1).':''}`,'good')}
+EVENTS.push({h:'Wreck on sonar',p:'',ok:()=>!X4().wk&&G.tick>150&&nLv()>=3&&((G.stats||{}).wreck||0)<3,
+  pre:function(){const n=WRN[((G.stats||{}).wreck||0)%WRN.length];X4().pend=n;this.p=`Sonar has found a big hull on the trench wall. The name on the bow reads <b>${n}</b>, a liner lost long ago. It will take four sub dives to search it from bow to strongroom.`},
+  c:[['Mark it on the chart',()=>x4NewWreck(0)],['Light it up first (−20 credits)',()=>{cr('Events',-20);x4NewWreck(1)}]]});
+function x4Wreck(s,p){const X=X4(),w=X.wk,T=s.trip;if(!w||!T||T.wk||p.c!==w.c||p.r!==w.r)return;
+  const S=WSTG[w.st];T.wk=S[0];vis.push({k:'ftxt',x:colX(w.c),y:rowY(w.r)-22,txt:'+'+S[1],T:0});
+  if(w.st<3){if(Math.random()<.3){s.bat=Math.max(1,s.bat-5);T.wkh=1;log('Debris shifted inside the wreck and scraped the sub. −5 charge.','bad')}
+    cr('Wreck salvage',S[1]);if(S[2])G.parts=(G.parts||0)+S[2];w.st++;log(`The sub searched the ${S[0]} of the ${w.n}. +${S[1]} credits${S[2]?' and a part':''}. ${4-w.st} dive${4-w.st>1?'s':''} to go.`,'good')}
+  else{cr('Wreck salvage',S[1]);G.pearls=(G.pearls||0)+5;bump('wreck');T.wkf=w.n;X.wk=null;sfx('good');log(`The sub opened the captain's strongroom on the ${w.n}! +${S[1]} credits and 5 Pearls.`,'good')}}
+function x4Tick(){const X=X4();
+  if(!X.mig){X.mig=1;for(let r=14;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=G.tiles[r]&&G.tiles[r][c];if(t&&!t.seen&&t.cr>=0&&t.cr<8&&Math.random()<.6)t.cr=8+rnd(2)}}
+  if(G.mStart==null||G.tick<G.mStart+12)return;
+  if(G.mi===12&&stv('quake')<1)x4Force('Seaquake!');
+  else if(G.mi===13&&stv('guests')<1&&!(G.x3&&G.x3.guest))x4Force('Visiting scientist');
+  else if(G.mi===14&&stv('wreck')<1&&!X.wk)x4Force('Wreck on sonar')}
+function x4Grid(t){
+  {const y=TOP+14*RH;cx.fillStyle='rgba(255,140,60,.5)';cx.fillRect(GX,y,W-GX,1);cx.fillStyle='rgba(255,160,90,.9)';cx.font='700 11px Barlow,sans-serif';cx.fillText('VENT FIELD',GX+6,y+14)}
+  const on=deepest()>=13;cx.save();cx.globalAlpha=on?1:.45;
+  for(const [x,h,ph] of [[GX+40,96,0],[GX+118,70,2],[GX+188,120,4]]){const yb=H,yt=H-h;
+    if(on){for(let i=0;i<9;i++){const k=((t*.12+i/9+ph*.1)%1),py=yt-k*150,px=x+Math.sin(t*.8+i+ph)*6*k+k*14,rad=5+k*22;cx.fillStyle=`rgba(14,12,14,${.55*(1-k)})`;cx.beginPath();cx.arc(px,py,rad,0,7);cx.fill()}}
+    const g=cx.createLinearGradient(x-14,0,x+14,0);g.addColorStop(0,'#141010');g.addColorStop(.5,'#3a2b24');g.addColorStop(1,'#0e0b0b');cx.fillStyle=g;
+    cx.beginPath();cx.moveTo(x-16,yb);cx.lineTo(x-7,yt+8);cx.lineTo(x-5,yt);cx.lineTo(x+5,yt);cx.lineTo(x+7,yt+10);cx.lineTo(x+18,yb);cx.closePath();cx.fill();
+    cx.strokeStyle=`rgba(255,120,40,${.45+.25*Math.sin(t*2+ph)})`;cx.lineWidth=1.2;cx.beginPath();for(let j=0;j<4;j++){const yy=yt+14+j*h/5;cx.moveTo(x-4+j%2*3,yy);cx.lineTo(x+2,yy+8);cx.lineTo(x-1,yy+14)}cx.stroke();
+    cx.globalCompositeOperation='lighter';glow(x,yt,16,'#ff7a2a',.35+.1*Math.sin(t*3+ph));cx.globalCompositeOperation='source-over';
+    for(let i=0;i<3;i++){const cy=yt+20+i*22;cx.fillStyle='#e9e2d2';cx.beginPath();cx.ellipse(x+(i%2?9:-9),cy,3,2,0,0,7);cx.fill()}}
+  cx.restore();
+  const w=X4().wk;if(w&&G.tiles[w.r][w.c].seen){const x=colX(w.c),y=rowY(w.r);cx.globalCompositeOperation='lighter';glow(x,y,26,'#ffb347',.18+.08*Math.sin(t*3));cx.globalCompositeOperation='source-over';
+    cx.save();cx.translate(x,y-2);cx.rotate(-.18);cx.fillStyle='#3d3530';cx.beginPath();cx.moveTo(-20,-3);cx.lineTo(18,-5);cx.lineTo(21,0);cx.lineTo(16,6);cx.lineTo(-17,6);cx.closePath();cx.fill();
+    cx.fillStyle='#5a4a3e';cx.fillRect(-12,-9,16,5);cx.fillStyle='#2b2420';cx.fillRect(-3,-15,5,7);cx.fillStyle='#b5651d';cx.fillRect(-17,3,33,1.5);
+    cx.fillStyle='#ffcf70';for(let i=0;i<6;i++)if((i+w.st)%3)cx.fillRect(-14+i*5,-1,1.6,1.6);cx.restore();
+    for(let i=0;i<4;i++){cx.fillStyle=i<w.st?'#ffcf70':'rgba(255,255,255,.25)';cx.beginPath();cx.arc(x-9+i*6,y+14,2,0,7);cx.fill()}}}
 function maybeEvent(){
   if(G.tick<(G.nextEv??140)||!$('pop').hidden||G.over)return;
   G.nextEv=G.tick+150+rnd(120);
@@ -1515,7 +1648,7 @@ function renderSheets(){
   if(!$('sCrew').hidden){const n=crew();
     setH($('crewl'),`<p class="sub"><b>${crew()} experts</b> (from Crew quarters, listed below, and shown on the station with a gold <span style="color:#ffd23f">◆</span> above their heads) run the science and repairs. <b>${support()} general support staff</b> (porters, techs, cooks and cleaners) come with your rooms: one per room (not Crew quarters) plus a core team of 6, paid through room upkeep. Only experts use the gym, lounges, mess and movie nights, so only experts lift morale. Everyone you see on the station is one of these.</p><p class="sub">Tap a role to retrain an expert (5 credits). ${ROLES.map(r=>`${r}s: ${roleN(r)}`).join(' · ')}</p>`+
       `<div class="mor">Morale <b>${Math.round(G.morale)}</b><div class="bar"><i style="width:${G.morale}%"></i></div><small>${G.morale>=75?'Happy crew earn bonus credits.':G.morale<30?'Unhappy crew work slowly.':'Observation decks, specimen tanks and medics lift morale. Leaks and floods hurt it.'}</small></div>`+
-      Array.from({length:n},(_,i)=>`<div class="row2"><span><b>${NAMES[i%NAMES.length]}</b><small>${ROLEDESC[roleOf(i)]}</small></span><button data-role="${i}">${roleOf(i)}</button></div>`).join('')+(G.lost?`<p class="sub">${G.lost} evacuated. The helicopter brings replacements.</p>`:''))}
+      Array.from({length:n},(_,i)=>`<div class="row2"><span><b>${NAMES[i%NAMES.length]}</b><small>${ROLEDESC[roleOf(i)]}</small>${x3Chip(i)}</span><button data-role="${i}">${roleOf(i)}</button></div>`).join('')+(G.lost?`<p class="sub">${G.lost} evacuated. The helicopter brings replacements.</p>`:''))}
   if(!$('sTech').hidden)setH($('techl'),Object.entries(TECH).map(([k,T])=>{const L=tl(k),c=tCost(k);return `<div class="row2"><span><b>${T.n} <span class="tlv">${'●'.repeat(L)}${'○'.repeat(TMAX-L)}</span></b><small>${L?`Level ${L}: ${T.d(L)}. `:''}${L<TMAX?`Next, level ${L+1}: ${T.d(L+1)}.`:'Fully researched.'}</small></span>${L>=TMAX?'<em>Max</em>':`<button data-tech="${k}" ${G.credits<c?'disabled':''}>${c} cr</button>`}</div>`}).join(''));
   if(!$('sAw').hidden)setH($('awl'),lbHtml()+`<h3 style="margin:8px 0 2px">Achievements</h3><p class="sub">${G.aw.size} of ${AW.length} unlocked</p>`+AW.map(([id,n,d])=>`<div class="row2 ${G.aw.has(id)?'got':''}"><span><b>${G.aw.has(id)?'🏅 ':''}${n}</b><small>${d}</small></span></div>`).join(''));
   if(!$('sRoom').hidden){const m=roomSel;if(!m||!rooms().includes(m)){$('sRoom').hidden=true;return}
@@ -1541,6 +1674,7 @@ const DIVES={
   salvage:{n:'Salvage dive',d:'Search the trench floor below for sunken gear worth credits.'},
   tag:{n:'Shark tagging',d:'Tag a trench shark by hand. +30 credits, but a diver could get hurt.'}};
 function extraRows(m){
+  {const x=x2Rows(m);if(x)return x}
   if(m.t==='salv')return `<p class="sub">Salvaged parts waiting: <b>${G.parts||0}</b>. Next refined in ${8-(m.rt||0)} minutes.</p>`;
   if(m.t==='drone')return `<p class="sub">Next drone flight in ${Math.max(0,Math.max(8,20-5*(m.lvl-1))-(m.dt||0))} minutes. Flights so far: ${(G.stats||{}).drones||0}.</p>`;
   if(m.t==='desal')return `<p class="sub">Fresh water: <b>${Math.round(G.water||0)}/${G.wcap||100}</b> (${sgn2(G.wnet||0)} per minute).</p>`;
@@ -1836,7 +1970,7 @@ const MODES={camp:'Campaign',zen:'Zen',prac:'Practice',hard:'Hardcore',daily:'Da
 function modeBadge(){let b=$('modeB');if(!b){b=document.createElement('span');b.id='modeB';$('stName').after(b)}b.textContent=MODES[G.mode||'camp'];b.hidden=!G.mode||G.mode==='camp'}
 const pearlK=()=>G.mode==='hard'?2:1;
 function newGame(mode){$('bBonus').hidden=true;Math.random=mode==='daily'?mulberry(dailyInfo().seed):RAND0;
-  G={credits:120,power:30,o2:60,lost:0,levels:[],subs:[],tiles:[],queue:[],labProg:0,cat:new Set(),log:[],tick:0,o2zero:0,over:false,pnet:0,onet:0,stats:{},ms:{},morale:60,tech:{},aw:new Set(),roles:[],nextEv:140,lastLeak:0,mi:0,locked:new Set(['flood','bay','bay2','brace','tap','pen','med','hydro','work','store','sonar','dive','reactor','comms','aqua','drone','salv','studio','ptest','pods','decomp','sec','swap']),water:80,parts:0,pearls:5,paint:'std',paints:['std'],bought:[],done:false,lift:0,liftY:TOP+8,liftB:0,liftBY:TOP+8,pen:0,boatX:0,heliY:0};
+  G={credits:120,power:30,o2:60,lost:0,levels:[],subs:[],tiles:[],queue:[],labProg:0,cat:new Set(),log:[],tick:0,o2zero:0,over:false,pnet:0,onet:0,stats:{},ms:{},morale:60,tech:{},aw:new Set(),roles:[],nextEv:140,lastLeak:0,mi:0,locked:new Set(['flood','bay','bay2','brace','tap','pen','med','hydro','work','store','sonar','dive','reactor','comms','aqua','drone','salv','studio','ptest','pods','decomp','sec','swap','dome','tank','rov','nod','vent']),x2lk:1,water:80,parts:0,pearls:5,paint:'std',paints:['std'],bought:[],done:false,lift:0,liftY:TOP+8,liftB:0,liftBY:TOP+8,pen:0,boatX:0,heliY:0};
   for(let r=0;r<ROWS;r++){G.tiles[r]=[];for(let c=0;c<COLS;c++)G.tiles[r][c]={seen:false,cr:-1}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(Math.random()<(c<2?.06:.14))G.tiles[r][c].cr=pick(r);
   place(0,0,'hab');place(0,1,'ops');place(0,2,'bay');
@@ -1849,7 +1983,7 @@ function newGame(mode){$('bBonus').hidden=true;Math.random=mode==='daily'?mulber
   if(typeof modeBadge==='function'&&$('stName'))modeBadge();
   renderCat();ui();
 }
-function pick(r){const b=band(r);if(b===3&&Math.random()<.7)return 6;return b*2+(Math.random()<.5?0:1)}
+function pick(r){if(G&&Math.random()<.1){const m=x5Mys(r);if(m>=0)return m}if(r>=14&&Math.random()<.6)return 8+rnd(2);const b=band(r);if(b===3&&Math.random()<.7)return 6;return b*2+(Math.random()<.5?0:1)}
 function place(lv,side,t){
   if(!G.levels[lv])G.levels[lv]=[null,null,null];
   const m={t,lv,side,built:G.tick||0,spent:M[t].cost,lvl:1,od:0,odcd:0,on:true,leak:false,fix:0,flood:0,flooded:false,pw:true,ph:Math.random()*6};
@@ -1870,7 +2004,7 @@ const support=()=>G?Math.min(40,6+rooms().filter(m=>m.t!=='ops'&&m.t!=='hab').le
 const MORALE_ROOMS=new Set(['gym','rec','quiet','aqua','mess','flood']);
 const crew=()=>Math.max(0,rooms().filter(m=>m.t==='hab').reduce((a,m)=>a+1+(m.lvl||1),0)-G.lost);
 const cost=(t,lv)=>Math.round(M[t].cost*(1+.25*band(lv))*(G&&G.tech?tv('cheap'):1)*(dmod('cheap')?.75:1)/5)*5;
-const BUBT={lab:.12,pen:.15,aqua:.15,comms:.1,studio:.1,mess:.08,galley:.08,salv:.1,hydro:.06,drone:.08,sonar:.06};
+const BUBT={dome:.1,tank:.08,nod:.08,lab:.12,pen:.15,aqua:.15,comms:.1,studio:.1,mess:.08,galley:.08,salv:.1,hydro:.06,drone:.08,sonar:.06};
 const running=m=>m&&m.on&&!m.leak&&m.pw;
 const lvHas=(lv,t)=>!!(G.levels[lv]&&G.levels[lv].some(m=>m&&m.t===t&&!m.leak));
 const braced=lv=>[lv-1,lv,lv+1].some(j=>lvHas(j,'brace'));
@@ -1891,6 +2025,7 @@ function slotRule(t,lv,side,ign){
   if(t==='swap'){const L=G.levels[lv]||[];if(![side-1,side+1].some(sd=>isBay(L[sd])&&L[sd]!==ign))return 'The Battery-swap depot must go right beside a Moon pool on the same level.'}
   if(t==='ptest'&&lv<deepest())return 'The Pressure test lab must go on the deepest level of the station.';
   if(t==='tap'&&!VENTS.includes(lv))return 'Thermal taps only go on vent levels (glowing rock).';
+  {const w2=x2Rule(t,lv,side);if(w2)return w2}
   return '';
 }
 let moving=null,moveMode=false;
@@ -1906,6 +2041,7 @@ function canBuild(t,lv,side){
   if(lv>nLv())return 'Extend the shaft one level at a time.';
   if(G.levels[lv]&&G.levels[lv][side])return 'That slot is taken.';
   if(G.locked.has(t))return `${M[t].n} unlocks when you complete mission ${unlockAt(t)}.`;
+  if(lv>=14&&G.mi<10)return 'Complete mission 10 to open the Vent field (8,000 m).';
   if(band(lv)>maxBand())return `Complete mission ${G.mi+1} to open the ${BANDS[band(lv)]} zone.`;
   {const r=slotRule(t,lv,side);if(r)return r}
   if(G.credits<cost(t,lv))return `Needs ${cost(t,lv)} credits.`;
@@ -1919,6 +2055,7 @@ function build(t,lv,side){
   const paid=cost(t,lv);cr('Construction',-(paid));bump('built');place(lv,side,t);{const nm=G.levels[lv][side];nm.spent=paid;nm.built=G.tick}sfx('build');
   log(`Built ${M[t].n} on level ${lv+1}, ${SIDE[side]} slot${fresh?`. Shafts extended to ${DEPTH[lv].toLocaleString()} m`:''}.`);
   if(fresh&&lv%4===0&&lv>0)log(`Entered the ${BANDS[band(lv)]} zone. New species are out there.`,'good');
+  if(fresh&&lv===14)log('Entered the Vent field. Black smokers and strange new life ahead.','good');
   ui();
 }
 
@@ -1961,6 +2098,7 @@ function moveSub0(s){
     reveal(p.c,p.r,(1+tv('sonar'))+((s.up&&s.up.lamp)||0));
     const t=G.tiles[p.r][p.c];
     if(s.mission==='beacon'&&G.beacon&&p.c===G.beacon.c&&p.r===G.beacon.r){G.beacon=null;if(Math.random()<.75){s.buoy=true;log('The sub reached the beacon and hooked the buoy. Heading home.','good')}else{s.bat=Math.max(1,s.bat-8);log('The current slammed the sub into the buoy and it sank. −8 charge.','bad')}s.mission=null}
+    x4Wreck(s,p);
     if(t.pr)meetPred(s,t,p);
     if(t.cr>=0){
       s.cargo.push(t.cr);
@@ -1971,9 +2109,11 @@ function moveSub0(s){
   }
   if(s.pi>=s.path.length-1){
     const T=s.trip||{earn:0,tiles:0,tags:0,maxD:0},wasB=s.mission==='beacon',gotB=!!s.buoy,ns=s.cargo.length,newSp=s.cargo.filter((v,i,a)=>!G.cat.has(v)&&a.indexOf(v)===i).length;
+    if(has('nod')&&(T.tiles||0)>=2){const k=1+rnd(3);G.nod=(G.nod||0)+k;log(`The sub scooped up ${k} manganese nodule${k>1?'s':''} for the refinery.`,'good')}
     if(!s.buoy&&(T.tiles||0)>=4&&Math.random()<.35){G.parts=(G.parts||0)+1;log('The sub brought back a salvaged part from a wreck.','good')}
     if(s.buoy){s.buoy=false;G.parts=(G.parts||0)+2;cr('Beacon salvage',90);T.earn+=90;log('The research buoy is aboard. Salvage reward +90 credits.','good');sfx('good')}s.mission=null;s.turned=false;s.trip=null;
-    if(wasB||ns||T.tags)setTimeout(()=>tripResult(wasB?(gotB?'Beacon recovered':'Beacon mission over'):'Expedition complete',[[wasB?(gotB?'Research buoy salvaged':'Buoy lost to the current'):'Trip',wasB?(gotB?'+90 credits':'No salvage'):`${DEPTH[T.maxD].toLocaleString()} m deep`],['Credits earned',`+${T.earn}`],['New tiles mapped',T.tiles],['Samples brought home',ns+(newSp?` (${newSp} new species!)`:'')],['Predators tagged',T.tags]],wasB&&gotB?'good':'ok'),300);
+    if(T.wkf)setTimeout(()=>tripResult('Wreck fully searched',[['Wreck',T.wkf],['Found',"The captain's strongroom"],['Reward','+300 credits, +5 Pearls'],['Samples brought home',ns]],'good','Shipwreck expedition'),300);
+    else if(wasB||ns||T.tags||T.wk)setTimeout(()=>tripResult(wasB?(gotB?'Beacon recovered':'Beacon mission over'):'Expedition complete',[[wasB?(gotB?'Research buoy salvaged':'Buoy lost to the current'):'Trip',wasB?(gotB?'+90 credits':'No salvage'):`${DEPTH[T.maxD].toLocaleString()} m deep`],['Credits earned',`+${T.earn}`],['New tiles mapped',T.tiles],['Samples brought home',ns+(newSp?` (${newSp} new species!)`:'')],['Predators tagged',T.tags],...(T.wk?[['Wreck searched','The '+T.wk+(T.wkh?' (sub scraped)':'')]]:[])],wasB&&gotB?'good':'ok'),300);
     s.st='dock';s.ip=2;s.idir=-1;s.wait=0;s.arrived=null;
     if(s.cargo.length){G.queue.push(...s.cargo);G.pen=s.cargo[s.cargo.length-1];log(`Sub docked with ${s.cargo.length} sample${s.cargo.length>1?'s':''}.`,'good')}
     else log('Sub docked. No samples this time.');
@@ -1990,8 +2130,8 @@ function analyse(id){
   if(!G.cat.has(id)){
     G.cat.add(id);const g=60+40*(id>>1);cr('Catalogue grants',g);
     {const st=rooms().find(m=>m.t==='studio'&&running(m));if(st){const v=80+30*(st.lvl-1);cr('Broadcasts',v);bump('bcast');vis.push({k:'onair',m:st,T:0});log(`Live stream of the ${SP[id].n} discovery! Sponsors paid +${v} credits.`,'good')}}
-    log(`Catalogued: ${SP[id].n}! Grant +${g} credits.`,'good');renderCat();
-    if(G.cat.size===SP.length){G.won=true;setTimeout(()=>popup({k:'Catalogue complete',h:'Every species found',body:`<p>You catalogued all 8 species in ${G.tick} minutes, down to ${DEPTH[deepest()].toLocaleString()} m.</p><p>The station keeps running, so carry on through the mission map.</p>`,btn:'Keep playing'}),50)}
+    log(`${id>=10?'Mystery solved! ':''}Catalogued: ${SP[id].n}! Grant +${g} credits.`,'good');renderCat();
+    if(G.cat.size===SP.length){G.won=true;setTimeout(()=>popup({k:'Catalogue complete',h:'Every species found',body:`<p>You catalogued all ${SP.length} species in ${G.tick} minutes, down to ${DEPTH[deepest()].toLocaleString()} m.</p><p>The station keeps running, so carry on through the mission map.</p>`,btn:'Keep playing'}),50)}
   }else{cr('Catalogue grants',5);log(`More data on ${SP[id].n}. +5 credits.`)}
 }
 const where=m=>`level ${m.lv+1} ${SIDE[m.side]}`;
@@ -2025,7 +2165,7 @@ function step(){
   const lk=R.find(m=>m.leak);
   if(lk)G.lift=lk.lv;else if(G.tick%5===0)G.lift=Math.floor(Math.random()*nLv());
   let gen=5+((G.fuelT||0)>0?4:0),cap=40;if(G.fuelT>0)G.fuelT--;
-  for(const m of R){m.pw=!m.leak;if(m.t==='tap'&&m.on&&!m.leak)gen+=(6+3*(m.lvl-1))*od(m);if(m.t==='reactor'&&m.on&&!m.leak)gen+=(12+4*(m.lvl-1))*od(m);if(m.t==='ops')cap+=60;if(m.t==='cell')cap+=60+40*(m.lvl-1)}
+  for(const m of R){m.pw=!m.leak;if(m.t==='tap'&&m.on&&!m.leak)gen+=(6+3*(m.lvl-1))*od(m);if(m.t==='vent'&&m.on&&!m.leak&&!m.clog)gen+=(12+4*(m.lvl-1))*od(m);if(m.t==='reactor'&&m.on&&!m.leak)gen+=(12+4*(m.lvl-1))*od(m);if(m.t==='ops')cap+=60;if(m.t==='cell')cap+=60+40*(m.lvl-1)}
   let avail=G.power+gen;
   for(const t of ORDER)for(const m of R){if(m.t!==t||!m.on||m.leak)continue;const u=puse(m);if(avail>=u){avail-=u;m.pw=true}else m.pw=false}
   const before=G.power;G.power=Math.min(cap,avail);G.cap=cap;G.pnet=G.power-before;
@@ -2069,7 +2209,7 @@ function step(){
   for(const m of R){const b=BUBT[m.t];if(!b||!running(m))continue;const L=m.lvl||1,cap=12+8*L;m.bub=Math.min(cap,(m.bub||0)+b*L*(G.mode==='hard'?.7:1))}
   G.crH=(G.crH||[]);G.crH.push(G.credits);if(G.crH.length>21)G.crH.shift();
   for(const m of R){if(m.od>0)m.od--;else if(m.odcd>0)m.odcd--}
-  updWx();x1Tick();updMorale(R);checkMission();checkAwards();maybeEvent();if(G.tick%15===0)saveGame();renderSheets();
+  updWx();x1Tick();x2Tick(R);x3Tick();x4Tick();updMorale(R);checkMission();checkAwards();maybeEvent();if(G.tick%15===0)saveGame();renderSheets();
   if(G.power<=0&&G.pnet<=0&&G.tick%10===0)log('Brownout! Switch off rooms or add power.','warn');
   ui();
 }
@@ -2096,16 +2236,95 @@ function ui(){
     ['Lab queue',G.queue.length,G.queue.length?`${Math.min(G.labNeed||8,Math.floor(G.labProg))}/${G.labNeed||8} · max ${G.capQ||6}`:`max ${G.capQ||6}`,''],
     ['Morale',Math.round(G.morale),G.morale>=75?'happy':G.morale<30?'unhappy':'steady',G.morale/100,G.morale<30],
     ...(G.wx?[[G.wx.k==='storm'?'⛈ Storm':'🌧 Rain',`${G.wx.t} min`,G.wx.k==='storm'?'grounded':'showers','',G.wx.k==='storm']]:[]),
-    ['Depth',DEPTH[deepest()].toLocaleString()+' m',BANDS[band(deepest())],'']
+    ['Depth',DEPTH[deepest()].toLocaleString()+' m',zoneName(deepest()),'']
   ];
   $('res').innerHTML='<div class="chip cmore" data-k="more" role="button" aria-label="More stats"><b>'+($('res').classList.contains('more')?'▴':'▾')+'</b></div>'+chips.map(([l,v,s,b,low])=>`<div class="chip${low?' low':''}${l==='Credits'||l==='Pearls'?' clk':''}" data-k="${l.replace(/<[^>]*>/g,"").trim()}"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}${b!==''?`<div class="bar"><i style="width:${Math.max(0,Math.min(1,b))*100}%"></i></div>`:''}</div>`).join('');
   const n=nLv();
-  $('next').textContent=n>=ROWS?'The shaft has reached the trench floor.':`Shaft bottom: level ${n}. Building on level ${n+1} (${DEPTH[n].toLocaleString()} m, ${BANDS[band(n)]}${VENTS.includes(n)?', vent':''}) extends it.`;
+  $('next').textContent=n>=ROWS?'The shaft has reached the trench floor.':`Shaft bottom: level ${n}. Building on level ${n+1} (${DEPTH[n].toLocaleString()} m, ${zoneName(n)}${VENTS.includes(n)?', vent':''}) extends it.`;
   const lv=deepest();
   for(const b of $('builds').children){const t=b.dataset.t;b.classList.toggle('on',sel===t);b.disabled=G.over;const lk=G.locked.has(t);b.classList.toggle('lock',lk);b.querySelector('small').textContent=lk?(t==='aqua'?'Unlock with 30 Pearls in the Shop':`Mission ${unlockAt(t)} unlocks`):`${cost(t,lv)} cr at this depth`}
   renderMission();if(G&&$('stName')._n!==G.name){$('stName')._n=G.name;showName()}
 }
-const BCATS=[['Crew & comfort','🛏',['hab','mess','galley','gym','med','rec','quiet','aqua']],['Life support','🫧',['scrub','hydro','desal']],['Power','⚡',['cell','tap','reactor']],['Science','🔬',['lab','pen','cold','sonar','flood','drone','studio']],['Subs & diving','🤿',['bay','bay2','lock','dive','decomp','swap']],['Engineering & safety','🔧',['brace','work','store','comms','salv','ptest','sec','pods']]];
+// ---------- v0.37 rooms: Observation dome, ROV hangar, Nodule refinery, Vent power tap, Species tank ----------
+Object.assign(M,{
+  dome:{n:'Observation dome',cost:140,use:2,col:'#8fd9ff',d:'Outer wall only. A glass bubble looking out into the deep. +6 morale (+2 per upgrade), and tourist subs dock every 30 minutes (5 sooner per upgrade) paying 25 credits (+10 per upgrade). Uses 2 power.'},
+  rov:{n:'ROV hangar',cost:110,use:2,col:'#ffb43f',d:'Flies a tethered robot on remote dives every 15 minutes (3 sooner per upgrade) for parts, samples or credits. Open the room to pilot a dive yourself and watch its camera. Uses 2 power.'},
+  nod:{n:'Nodule refinery',cost:100,use:2,col:'#8a7a6a',d:'Subs bring back manganese nodules from ocean trips. Refines one every 6 minutes into 35 credits (+10 per upgrade). Uses 2 power.'},
+  vent:{n:'Vent power tap',cost:220,use:0,col:'#ff6a2a',d:'Deepest level only. Taps the trench vents for +12 power per minute (+4 per upgrade). Rumbles, and clogs now and then: open the room and flush it.'},
+  tank:{n:'Species tank',cost:90,use:1,col:'#3fd0c9',d:'An aquarium wall with live specimens of every species you have catalogued. +2 morale, and +1 credit every 10 minutes for each species shown. Uses 1 power.'}});
+const X2K={dome:1,tank:1,rov:2,nod:3,vent:4};
+const X2BUB={dome:.1,tank:.08,nod:.08};
+let x2v={tour:[],rov:[],pip:null};
+function x2Lock(){if(G.x2lk)return;G.x2lk=1;if(G.mode==='prac')return;for(const [k,mi] of Object.entries(X2K))if(G.mi<=mi&&!rooms().some(m=>m.t===k))G.locked.add(k)}
+function x2Rule(t,lv,side){if(t==='dome'&&side===1)return 'The Observation dome must be on an outer wall (west or east slot) so the glass can bulge out into the sea.';if(t==='vent'&&lv<deepest())return 'The Vent power tap must go on the deepest level of the station, nearest the trench vents.';return ''}
+function x2Rov(m,pilot){if(x2v.rov.some(r=>r.m===m))return;const x=roomX(m.side)+RW/2;x2v.rov.push({m,x,y:stBot(),x0:x,T:0,D:pilot?16:12,tx:x+(Math.random()*2-1)*180,ty:stBot()+120+Math.random()*140,pilot});if(pilot){x2v.pip={T:0,D:16,seed:Math.random()*99,find:null};$('rovpip').hidden=false}log(`The ROV is out on a ${pilot?'piloted':'remote'} dive from ${where(m)}.`)}
+function x2RovEnd(r){const m=r.m,L=m.lvl||1,roll=Math.random();let txt;
+  if(roll<.35){G.parts=(G.parts||0)+1;txt='a salvaged part'}else if(roll<.6&&G.cat.size<SP.length){const id=[...Array(deepest()>=14?10:8).keys()].filter(i=>!G.cat.has(i));const sp=id.length?id[rnd(id.length)]:null;if(sp!=null&&Math.random()<.35){G.cat.add(sp);cr('Catalogue grants',40);txt='footage of a new species!';renderCat()}else{const v=20+10*L;cr('ROV dives',v);txt=`useful footage (+${v} credits)`}}else{const v=(r.pilot?30:20)+10*L;cr('ROV dives',v);txt=`a sample worth ${v} credits`}
+  bump('rov');vis.push({k:'ftxt',x:roomX(m.side)+RW/2,y:TOP+m.lv*RH+20,txt:'ROV ✓',T:0});log(`The ROV came back with ${txt}.`,'good');if(r.pilot&&x2v.pip)x2v.pip.find=txt}
+function x2Tick(R){x2Lock();
+  for(const m of R){if(!running(m))continue;const L=m.lvl||1;
+    if(m.t==='dome'){m.tt=(m.tt||0)+1;if(m.tt>=Math.max(12,30-5*(L-1))&&!x2v.tour.some(v=>v.m===m)){m.tt=0;const L0=m.side===0;x2v.tour.push({m,st:'in',x:L0?-260:W+260,T:0})}}
+    if(m.t==='rov'){m.rt2=(m.rt2||0)+1;if(m.rt2>=Math.max(6,15-3*(L-1))){m.rt2=0;x2Rov(m,false)}}
+    if(m.t==='nod'){m.nt=(m.nt||0)+1;if(m.nt>=6){m.nt=0;if((G.nod||0)>0){G.nod--;const v=35+10*(L-1);cr('Nodule refining',v);bump('nodules');vis.push({k:'ftxt',x:roomX(m.side)+RW/2,y:TOP+m.lv*RH+20,txt:'+'+v,T:0})}}}
+    if(m.t==='vent'&&!m.clog&&Math.random()<.006){m.clog=1;sfx('alert');log(`The Vent power tap on ${where(m)} has clogged with mineral crust. Open it and flush it.`,'warn')}
+    if(m.t==='tank'){m.kt=(m.kt||0)+1;if(m.kt>=10){m.kt=0;const n=G.cat.size;if(n)cr('Species tank tickets',n)}}}}
+function x2Rows(m){
+  if(m.t==='dome')return `<p class="sub">Next tourist sub in ${Math.max(0,Math.max(12,30-5*((m.lvl||1)-1))-(m.tt||0))} minutes.</p>`;
+  if(m.t==='rov'){const out=x2v.rov.some(r=>r.m===m);return `<p class="sub">${out?'The ROV is out on a dive.':`Next remote dive in ${Math.max(0,Math.max(6,15-3*((m.lvl||1)-1))-(m.rt2||0))} minutes.`}</p><div class="row2"><span><b>Pilot a dive</b><small>Fly it now and watch the camera feed.</small></span><button data-act="rov" ${out||!running(m)?'disabled':''}>Launch</button></div>`}
+  if(m.t==='nod')return `<p class="sub">Nodules waiting: <b>${G.nod||0}</b>. Subs bring them back from ocean trips. Next refined in ${6-(m.nt||0)} minutes.</p>`;
+  if(m.t==='vent')return m.clog?`<p class="sub" style="color:#ff8a7a">Clogged with mineral crust. No power until it is flushed.</p><div class="row2"><span><b>Flush the vent</b><small>Blast it clear with superheated water.</small></span><button data-act="flush">Flush (−10 cr)</button></div>`:`<p class="sub">Making ${12+4*((m.lvl||1)-1)} power per minute.</p>`;
+  if(m.t==='tank')return `<p class="sub">Showing <b>${G.cat.size}</b> of ${SP.length} species. Catalogue more to fill the tank.</p>`;
+  return ''}
+function x2Act(m,a){if(a==='rov'){x2Rov(m,true);renderSheets();return true}if(a==='flush'){if(G.credits<10){log('Not enough credits to flush the vent.','warn');return true}cr('Repairs',-10);m.clog=0;m.flush=curT;sfx('build');log('Vent flushed. Power is flowing again.','good');renderSheets();ui();return true}return false}
+function drawTourSub(x,y,dir,t){cx.save();cx.translate(x,y);cx.scale(dir,1);const g=cx.createLinearGradient(0,-12,0,12);g.addColorStop(0,'#f4f6f8');g.addColorStop(1,'#9aa6b0');cx.fillStyle=g;cx.beginPath();cx.ellipse(0,0,30,11,0,0,7);cx.fill();cx.fillStyle='#d23a3a';cx.fillRect(-28,1,56,3);
+  cx.fillStyle='#2a3a48';rr(-6,-17,16,7,3);cx.fill();for(let i=0;i<5;i++){cx.fillStyle='#7fd8ff';cx.beginPath();cx.arc(-18+i*9,-2,2.6,0,7);cx.fill()}cx.fillStyle='#555';cx.fillRect(-34,-5,5,10);
+  cx.globalCompositeOperation='lighter';glow(30,0,26,'#fff3c0',.35);cx.globalCompositeOperation='source-over';cx.restore()}
+function drawROV(x,y,t,s=1){cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle='#ffb43f';cx.fillRect(-11,-8,22,13);cx.fillStyle='#222';cx.fillRect(-11,-8,22,2);cx.fillRect(-11,3,22,2);cx.fillStyle='#333';cx.fillRect(-14,-6,3,9);cx.fillRect(11,-6,3,9);cx.fillStyle='#9fe8ff';cx.beginPath();cx.arc(0,-1,3,0,7);cx.fill();cx.globalCompositeOperation='lighter';glow(0,8,22,'#fff3c0',.3);cx.globalCompositeOperation='source-over';cx.restore()}
+function x2Inner(m,x,y,w,h,t,on){const fy=y+h-5;
+  if(m.t==='dome'){const out=m.side===0,ww=w*.62,wx0=out?x+6:x+w-6-ww,wy0=y+8,wh=h-22;
+    cx.save();rr(wx0,wy0,ww,wh,out?[30,6,6,30]:[6,30,30,6]);cx.clip();const g=cx.createLinearGradient(0,wy0,0,wy0+wh);g.addColorStop(0,on?'#1c8fbf':'#0b2a3c');g.addColorStop(.7,on?'#0a4f78':'#061a2a');g.addColorStop(1,'#03182a');cx.fillStyle=g;cx.fillRect(wx0,wy0,ww,wh);
+    if(on){cx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const rx=wx0+14+i*34+Math.sin(t*.4+i)*6,gg=cx.createLinearGradient(0,wy0,0,wy0+wh);gg.addColorStop(0,'rgba(200,250,255,.25)');gg.addColorStop(1,'rgba(200,250,255,0)');cx.fillStyle=gg;cx.beginPath();cx.moveTo(rx,wy0);cx.lineTo(rx+8,wy0);cx.lineTo(rx+22,wy0+wh);cx.lineTo(rx+6,wy0+wh);cx.fill()}cx.globalCompositeOperation='source-over';
+      for(let i=0;i<6;i++){const d=i%2?1:-1,ph=(t*(.05+(i%3)*.02)+i*.3)%1,fx=d>0?wx0-10+ph*(ww+20):wx0+ww+10-ph*(ww+20),fyy=wy0+10+i*7+Math.sin(t+i)*2;cx.fillStyle=i===2?'rgba(255,190,120,.8)':'rgba(190,235,255,.7)';cx.save();cx.translate(fx,fyy);cx.scale(d,1);cx.beginPath();cx.ellipse(0,0,4,1.8,0,0,7);cx.fill();cx.beginPath();cx.moveTo(-3,0);cx.lineTo(-6,-2);cx.lineTo(-6,2);cx.fill();cx.restore()}}
+    cx.fillStyle='rgba(20,40,40,.6)';cx.beginPath();cx.moveTo(wx0,wy0+wh);for(let i=0;i<=8;i++)cx.lineTo(wx0+ww*i/8,wy0+wh-4-Math.sin(i*1.9)*3);cx.lineTo(wx0+ww,wy0+wh);cx.fill();cx.restore();
+    cx.strokeStyle='#c9a24a';cx.lineWidth=3;rr(wx0,wy0,ww,wh,out?[30,6,6,30]:[6,30,30,6]);cx.stroke();cx.lineWidth=1.2;cx.strokeStyle='rgba(201,162,74,.7)';for(let i=1;i<3;i++){const lx=wx0+ww*i/3;cx.beginPath();cx.moveTo(lx,wy0);cx.lineTo(lx,wy0+wh);cx.stroke()}cx.beginPath();cx.moveTo(wx0,wy0+wh*.45);cx.lineTo(wx0+ww,wy0+wh*.45);cx.stroke();
+    const sx=out?x+w-58:x+10;cx.fillStyle='#7a3a5a';rr(sx,fy-11,48,8,3);cx.fill();rr(sx+(out?40:0),fy-20,8,12,2);cx.fill();return true}
+  if(m.t==='rov'){const out=x2v.rov.some(r=>r.m===m);cx.fillStyle='#2a3036';cx.fillRect(x+w/2-30,fy-4,60,4);cx.strokeStyle='#ffb43f';cx.lineWidth=2;cx.setLineDash([6,4]);cx.strokeRect(x+w/2-26,fy-30,52,26);cx.setLineDash([]);if(!out)drawROV(x+w/2,fy-16,t,1.5);
+    const rx=x+22,ry=y+30;cx.fillStyle='#3a4048';cx.beginPath();cx.arc(rx,ry,13,0,7);cx.fill();cx.strokeStyle='#ffd23f';cx.lineWidth=3;cx.beginPath();cx.arc(rx,ry,8,0,7);cx.stroke();cx.save();cx.translate(rx,ry);cx.rotate(out?t*3:0);cx.strokeStyle='#222';cx.lineWidth=2;cx.beginPath();cx.moveTo(-10,0);cx.lineTo(10,0);cx.stroke();cx.restore();
+    cx.fillStyle='#0c2030';rr(x+w-56,y+14,40,26,3);cx.fill();cx.fillStyle=on?(out?'#3fd0c9':'#1b5a66'):'#123';cx.fillRect(x+w-53,y+17,34,20);if(out&&on){cx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<6;i++)cx.fillRect(x+w-52+((i*7+t*20)%32),y+18+((i*5)%18),1,1)}return true}
+  if(m.t==='nod'){const by=fy-16;cx.fillStyle='#3a3530';cx.fillRect(x+14,by,w-60,5);for(let i=0;i<8;i++){const px=x+16+(((on?t*16:0)+i*18)%(w-64));cx.fillStyle='#1d1a18';cx.beginPath();cx.arc(px,by-3,4+(i%3),0,7);cx.fill()}
+    cx.fillStyle='#5a5048';cx.fillRect(x+w-50,y+14,30,fy-y-20);cx.fillStyle='#2a2520';cx.fillRect(x+w-46,by-8,22,8);if(on){cx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const a=t*9+i*1.3;glow(x+w-35+Math.cos(a)*8,by-6+Math.sin(a)*5,4,'#ffb43f',.6)}cx.globalCompositeOperation='source-over'}
+    cx.fillStyle='#4a4038';rr(x+14,y+16,46,20,3);cx.fill();cx.fillStyle='#ffd23f';cx.font='700 10px Barlow,sans-serif';cx.fillText(`Mn ×${G.nod||0}`,x+19,y+30);return true}
+  if(m.t==='vent'){const px=x+w/2,cl=m.clog;const g=cx.createRadialGradient(px,fy,4,px,fy,80);g.addColorStop(0,on&&!cl?'rgba(255,90,30,.75)':'rgba(90,40,20,.5)');g.addColorStop(1,'rgba(255,90,30,0)');cx.fillStyle=g;cx.fillRect(x,y,w,h);
+    const cg=cx.createLinearGradient(px-14,0,px+14,0);cg.addColorStop(0,'#3a1a10');cg.addColorStop(.5,'#8a4a2a');cg.addColorStop(1,'#3a1a10');cx.fillStyle=cg;cx.fillRect(px-14,y+8,28,fy-y-8);
+    for(let yy=y+14;yy<fy;yy+=9){cx.fillStyle='#5a2a18';cx.fillRect(px-17,yy,34,3)}cx.strokeStyle='#c9a24a';cx.lineWidth=3;cx.beginPath();cx.arc(x+32,y+36,11,0,7);cx.stroke();cx.save();cx.translate(x+32,y+36);cx.rotate(m.flush&&curT-m.flush<2?(curT-m.flush)*8:0);for(let k=0;k<4;k++){cx.rotate(Math.PI/2);cx.beginPath();cx.moveTo(0,0);cx.lineTo(11,0);cx.stroke()}cx.restore();
+    if(cl){cx.fillStyle=Math.sin(t*8)>0?'#ff3b3b':'#5a1f1f';cx.beginPath();cx.arc(x+w-20,y+14,3,0,7);cx.fill();for(let i=0;i<5;i++){const p=(t*.8+i/5)%1;cx.fillStyle=`rgba(230,230,230,${.5*(1-p)})`;cx.beginPath();cx.arc(px+12+p*20,y+24-p*10,3+p*6,0,7);cx.fill()}cx.fillStyle='#c8c0b0';for(let i=0;i<6;i++)cx.fillRect(px-12+i*4,y+40+(i%2)*4,3,3)}
+    else if(on){cx.globalCompositeOperation='lighter';glow(px,fy-6,30,'#ff7a2a',.6+.2*Math.sin(t*6));cx.globalCompositeOperation='source-over'}return true}
+  if(m.t==='tank'){const tx0=x+8,tx1=x+w-8,ty0=y+9,ty1=fy-6,tw=tx1-tx0,th=ty1-ty0;const g=cx.createLinearGradient(0,ty0,0,ty1);g.addColorStop(0,on?'#127a8a':'#0a3a44');g.addColorStop(1,'#03202e');cx.fillStyle=g;cx.fillRect(tx0,ty0,tw,th);
+    cx.save();cx.beginPath();cx.rect(tx0,ty0,tw,th);cx.clip();const ids=[...G.cat].sort();if(!ids.length){cx.fillStyle='rgba(200,240,255,.5)';cx.font='600 10px Barlow,sans-serif';cx.textAlign='center';cx.fillText('Catalogue species to fill the tank',x+w/2,y+h/2);cx.textAlign='left'}
+    ids.forEach((id,i)=>{const ph=t*.15+i*.7,px=tx0+18+((i*41+Math.sin(ph)*10)%(tw-36)),py=ty0+14+(i%3)*((th-24)/3)+Math.sin(t*.8+i)*3;creature(cx,id,px,py,t,false,.5)});
+    cx.fillStyle='#c9b07a';cx.fillRect(tx0,ty1-4,tw,4);cx.restore();cx.strokeStyle='#5a7a8a';cx.lineWidth=2;cx.strokeRect(tx0,ty0,tw,th);return true}
+  return false}
+function x2Draw(t){const n=nLv();
+  for(const m of rooms().filter(m=>m.t==='dome')){const out=m.side===0,bx=out?HX0-4:HX1+4,by=TOP+m.lv*RH+RH/2+2;cx.save();cx.beginPath();cx.ellipse(bx,by,26,RH/2-6,0,out?Math.PI/2:-Math.PI/2,out?Math.PI*1.5:Math.PI/2);cx.closePath();
+    const g=cx.createRadialGradient(bx+(out?-8:8),by-10,2,bx,by,34);g.addColorStop(0,'rgba(220,250,255,.45)');g.addColorStop(1,'rgba(120,200,240,.12)');cx.fillStyle=g;cx.fill();cx.strokeStyle='rgba(201,162,74,.9)';cx.lineWidth=2.5;cx.stroke();cx.restore();
+    if(running(m)){cx.globalCompositeOperation='lighter';glow(bx+(out?-14:14),by,40,'#9fe8ff',.18);cx.globalCompositeOperation='source-over'}}
+  for(const v of x2v.tour){const m=v.m,out=m.side===0,dx=out?HX0-56:HX1+56,dy=TOP+m.lv*RH+RH/2+4;v.T+=frameDt;
+    if(v.st==='in'){v.x+=(dx-v.x)*Math.min(1,frameDt*1.2);if(Math.abs(v.x-dx)<2){v.st='dock';v.T=0}}else if(v.st==='dock'){if(v.T>5){v.st='out';v.T=0;const L=m.lvl||1,pay=25+10*(L-1);cr('Tourist subs',pay);bump('tours');vis.push({k:'ftxt',x:dx,y:dy-24,txt:'+'+pay,T:0})}}else v.x+=(out?-1:1)*90*frameDt;
+    drawTourSub(v.x,dy+Math.sin(curT*1.5)*2,out?1:-1,t)}
+  x2v.tour=x2v.tour.filter(v=>v.st!=='out'||(v.x>-300&&v.x<W+300));
+  for(const r of x2v.rov){r.T+=frameDt;const k=r.T/r.D,go=k<.4?k/.4:k>.7?1-(k-.7)/.3:1,wx=r.tx+Math.sin(r.T*.7)*30,wy=r.ty+Math.sin(r.T*.9)*12,x=r.x0+(wx-r.x0)*go,y=r.y+(wy-r.y)*go;r.cx=x;r.cy=y;
+    cx.strokeStyle='#ffd23f';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(r.x0,r.y);cx.quadraticCurveTo((r.x0+x)/2-20,(r.y+y)/2+30,x,y-6);cx.stroke();drawROV(x,y,t,1.2);if(r.T>=r.D){r.done=1;x2RovEnd(r)}}
+  x2v.rov=x2v.rov.filter(r=>!r.done);x2Pip(t)}
+function x2Pip(t){const P=x2v.pip,el=$('rovpip');if(!P){if(el&&!el.hidden)el.hidden=true;return}P.T+=frameDt;const c=el,g=c.getContext('2d'),w=150,h=100;g.setTransform(2,0,0,2,0,0);
+  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#021624');bg.addColorStop(1,'#0a2a2a');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  const lg=g.createRadialGradient(w/2,h*.55,4,w/2,h*.55,w*.6);lg.addColorStop(0,'rgba(255,240,190,.35)');lg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=lg;g.fillRect(0,0,w,h);
+  g.fillStyle='#2a2a22';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=10)g.lineTo(x,h*.78+Math.sin((x+P.T*30+P.seed)*.05)*8);g.lineTo(w,h);g.fill();
+  g.fillStyle='rgba(230,240,255,.7)';for(let i=0;i<30;i++){const x=(i*53+P.T*(8+i%5)*4)%w,y=(i*37+P.T*6)%h;g.fillRect(w-x,y,1.5,1.5)}
+  if(P.T>5&&P.T<11){const id=Math.floor(P.seed)%8;g.save();g.globalAlpha=Math.min(1,(P.T-5),(11-P.T));creature(g,id,w*.3+(P.T-5)*20,h*.45,t,false,.5);g.restore()}
+  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,16);g.fillStyle='#ff3b3b';g.beginPath();g.arc(9,8,3.5,0,7);g.fill();g.fillStyle='#eaf6fb';g.font='700 10px Barlow,sans-serif';g.fillText(P.find?'ROV · back aboard':`ROV CAM · ${Math.round(800+P.T*40)} m`,16,12);
+  if(P.find){g.fillStyle='rgba(2,10,20,.75)';g.fillRect(0,h-22,w,22);g.fillStyle='#7ae582';g.font='700 10px Barlow,sans-serif';g.fillText(('Found '+P.find).slice(0,34),6,h-8)}
+  if(P.T>P.D+3.5){x2v.pip=null;el.hidden=true}}
+const BCATS=[['Crew & comfort','🛏',['hab','mess','galley','gym','med','rec','quiet','aqua','dome']],['Life support','🫧',['scrub','hydro','desal']],['Power','⚡',['cell','tap','reactor','vent']],['Science','🔬',['lab','pen','cold','sonar','flood','drone','studio','tank']],['Subs & diving','🤿',['bay','bay2','lock','dive','decomp','swap','rov']],['Engineering & safety','🔧',['brace','work','store','comms','salv','ptest','sec','pods','nod']]];
 let bcat=0;
 function renderBuilds(){
   $('btabs').innerHTML=BCATS.map((c,i)=>`<button data-c="${i}" class="${i===bcat?'on':''}">${c[1]} <span>${c[0]}</span></button>`).join('');
@@ -2115,7 +2334,7 @@ function renderBuilds(){
 function showSel(){const b=$('bsel');if(!sel){b.hidden=true;return}b.hidden=false;b.innerHTML=`<i style="background:${M[sel].col}"></i>Placing <b>${M[sel].n}</b> · ${cost(sel,deepest())} cr · tap a slot (or drag a card) <button id="bselX">Cancel</button>`}
 function renderCat(){
   $('catn').textContent=`${G.cat.size}/${SP.length}`;
-  $('cat').innerHTML=SP.map((s,i)=>{const g=G.cat.has(i);return `<div class="card${g?' got':''}"><canvas width="120" height="60" data-i="${i}"></canvas><b>${g?s.n:'Unknown'}</b><em>${BANDS[i>>1]}</em>${g?`<div>${s.d}</div>`:''}</div>`}).join('');
+  $('cat').innerHTML=SP.map((s,i)=>{const g=G.cat.has(i);return `<div class="card${g?' got':''}"${g?` data-sp="${i}"`:''}><div class="spv"><canvas width="120" height="60" data-i="${i}"></canvas>${g?`<img src="${spImg(i)}" alt="" onerror="if(!this._j){this._j=1;this.src='assets/species/${i}.jpg'}else this.remove()">`:''}</div><b>${g?s.n:'Unknown'}</b><em>${g||i<10?x4Zone(i):'Mystery · '+SPH[i-10]}</em>${g?`<div>${s.d}</div><span class="more">Read more ›</span>`:''}</div>`}).join('');
   for(const c of $('cat').querySelectorAll('canvas')){const i=+c.dataset.i,k=c.getContext('2d');k.fillStyle='#04121f';k.fillRect(0,0,120,60);creature(k,i,60,30,1,!G.cat.has(i),1.5)}
   const tg=G.tags||{};$('cat').insertAdjacentHTML('beforeend',`<h3 class="cath">Predators</h3>`+Object.entries(PRED).map(([k,P])=>`<div class="card${tg[k]?' got':''}"><canvas width="120" height="60" data-p="${k}"></canvas><b>${P.n}</b><em>Tagged: ${tg[k]||0}</em><div>${P.d}</div></div>`).join(''));
   for(const c of $('cat').querySelectorAll('canvas[data-p]')){const k=c.getContext('2d'),pk=c.dataset.p;k.fillStyle='#04121f';k.fillRect(0,0,120,60);if(pk==='shark')drawShark(k,62,32,1,1,1);else if(pk==='octo')drawOcto(k,60,26,1,.9);else drawSquid(k,74,30,1,1,.42)}
@@ -2134,6 +2353,14 @@ function creature(c,id,x,y,t,sil,s){
     case 5:{const f=Math.sin(t*2)*2;c.fillStyle=k('#7d9bb3');c.beginPath();c.moveTo(-14,0);c.lineTo(0,-9-f);c.lineTo(14,0);c.lineTo(0,9+f);c.closePath();c.fill();c.strokeStyle=k('#7d9bb3');c.lineWidth=1.5;c.beginPath();c.moveTo(-14,0);c.lineTo(-24,Math.sin(t*3)*3);c.stroke();c.fillStyle=sil?'#04121f':'#03101c';c.beginPath();c.arc(1,0,3.5,0,7);c.fill();break}
     case 6:c.fillStyle=k('#c98a3a');c.beginPath();c.ellipse(0,-8,5,8,0,0,7);c.fill();for(let i=0;i<6;i++){const px=-6+i*2.4,py=4+((i%3)*3)+Math.sin(t*2+i)*1.5;c.strokeStyle=k('#c98a3a');c.lineWidth=1.2;c.beginPath();c.moveTo(px*.6,-1);c.lineTo(px,py);c.stroke();c.fillStyle=k('#ffe27a');glow('#ffe27a',8);c.beginPath();c.arc(px,py,1.8,0,7);c.fill();c.shadowBlur=0}break;
     case 7:for(let i=0;i<3;i++){const rr=sil?5+i*5:4+((t*8+i*6)%18);c.strokeStyle=sil?'#2b4258':`rgba(150,255,210,${1-rr/22})`;c.lineWidth=1.6;c.beginPath();c.arc(0,0,rr,0,7);c.stroke()}c.fillStyle=k('#c8ffe8');glow('#96ffd2',10);c.beginPath();c.arc(0,0,2.5,0,7);c.fill();break;
+    case 8:{c.fillStyle=k('#efe8dc');for(const sd of [-1,1]){for(let l=0;l<3;l++){c.strokeStyle=k('#d9d0c0');c.lineWidth=1.4;c.beginPath();c.moveTo(sd*5,1+l*2);c.lineTo(sd*11,3+l*3);c.lineTo(sd*13,8+l*2);c.stroke()}c.strokeStyle=k('#f4efe6');c.lineWidth=2.2;c.beginPath();c.moveTo(sd*6,-2);c.lineTo(sd*13,-7+Math.sin(t*2+sd)*1.5);c.stroke();if(!sil){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.6;for(let h=0;h<5;h++){const hx=sd*(7+h*1.3),hy=-3-h*.9;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+sd*.5,hy-2.5);c.stroke()}}}c.beginPath();c.ellipse(0,0,7,5,0,0,7);c.fill();c.fillStyle=k('#1a1a1a');c.beginPath();c.arc(-2,-3.5,.9,0,7);c.arc(2,-3.5,.9,0,7);c.fill();break}
+    case 9:{c.fillStyle=k('#3a2c22');c.beginPath();c.ellipse(2,4,12,3.5,0,0,7);c.fill();if(!sil){glow('#ff7a2a',8);for(let q=0;q<6;q++){c.fillStyle=`rgba(255,${110+q*15},40,${.6+.3*Math.sin(t*3+q)})`;c.beginPath();c.arc(-7+q*3.2,5,1.4,0,7);c.fill()}c.shadowBlur=0}c.fillStyle=k('#17120f');c.beginPath();c.arc(-1,-2,8,0,7);c.fill();c.strokeStyle=k('#5c4a3c');c.lineWidth=1.3;c.beginPath();for(let a=0;a<12;a+=.3){const rr=7.5-a*.55;if(rr<.5)break;const px=-1+Math.cos(a)*rr,py=-2+Math.sin(a)*rr;a?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.strokeStyle=k('#3a2c22');c.lineWidth=1;c.beginPath();c.moveTo(12,2);c.lineTo(15,-3);c.moveTo(10,2);c.lineTo(12,-4);c.stroke();break}
+    case 10:{c.fillStyle=k('rgba(70,40,110,.9)');glow('#6a3fb0',8);c.beginPath();c.moveTo(-18,-2);c.quadraticCurveTo(0,-18,18,-2);for(let q=6;q>=-6;q--)c.lineTo(q*3,6+Math.sin(t*2+q)*3+(q%2?2:0));c.closePath();c.fill();c.shadowBlur=0;if(!sil){c.fillStyle='rgba(230,220,255,.9)';for(let q=0;q<7;q++){c.beginPath();c.arc(-12+q*4,-6+((q*5)%7)-3,.7+.4*Math.sin(t*3+q),0,7);c.fill()}}break}
+    case 11:{c.strokeStyle=k('#cfd8e0');c.lineWidth=3.2;c.beginPath();for(let q=0;q<=14;q++){const px=-20+q*2.9,py=Math.sin(t*2.4+q*.55)*5;q?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();if(!sil){c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1;c.beginPath();for(let q=0;q<=14;q++){const px=-20+q*2.9,py=Math.sin(t*2.4+q*.55)*5-1;q?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.fillStyle='rgba(120,220,255,.8)';for(let q=0;q<5;q++){c.beginPath();c.arc(-16+q*8,Math.sin(t*2.4+q*2.2)*5+(q%2?6:-6),1,0,7);c.fill()}}break}
+    case 12:{c.strokeStyle=sil?'#2b4258':'rgba(170,240,255,.75)';c.lineWidth=1.2;if(!sil)glow('#7fe9ff',6);c.beginPath();c.moveTo(-22,0);c.quadraticCurveTo(-6,-12,14,-3);c.lineTo(22,-9);c.lineTo(20,0);c.lineTo(22,9);c.lineTo(14,3);c.quadraticCurveTo(-6,12,-22,0);c.stroke();c.lineWidth=.7;for(let q=0;q<6;q++){c.beginPath();c.moveTo(-12+q*4,-6+Math.abs(q-2.5)*.6);c.lineTo(-12+q*4,6-Math.abs(q-2.5)*.6);c.stroke()}c.beginPath();c.moveTo(-14,0);c.lineTo(12,0);c.stroke();c.fillStyle=k('#bff6ff');c.beginPath();c.arc(-16,-2,1.2,0,7);c.fill();break}
+    case 13:{const bl=Math.max(0,Math.sin(t*.7))>.97?.15:1;c.fillStyle=k('#0a0f14');c.beginPath();c.ellipse(0,0,20,12,0,0,7);c.fill();c.fillStyle=k('#e9e0c8');c.beginPath();c.ellipse(0,0,15,8*bl,0,0,7);c.fill();if(!sil){glow('#ffb020',14);c.fillStyle='#ffb020';c.beginPath();c.arc(Math.sin(t*.5)*3,0,6*Math.min(1,bl*1.5),0,7);c.fill();c.shadowBlur=0;c.fillStyle='#120800';c.beginPath();c.ellipse(Math.sin(t*.5)*3,0,1.4,5*bl,0,0,7);c.fill()}break}
+    case 14:{c.fillStyle=k('#8a8580');c.beginPath();c.ellipse(0,0,13,4,0,0,7);c.fill();for(let q=0;q<3;q++)for(const sd of [-1,1]){const fx=-7+q*7,fl=Math.sin(t*3+q)*3;c.fillStyle=sil?'#2b4258':`rgba(255,${120+q*30},50,.85)`;if(!sil)glow('#ff7a2a',8);c.beginPath();c.moveTo(fx-3,sd*2);c.quadraticCurveTo(fx,sd*(11+fl),fx+4,sd*2);c.fill()}c.shadowBlur=0;c.fillStyle=k('#d9d2c8');c.beginPath();c.arc(12,-1,1.3,0,7);c.fill();break}
+    case 15:{for(let q=0;q<7;q++){const ph=((t*.35+q/7)%1),px=-22+ph*44,py=4+Math.sin(ph*9)*2,a=Math.sin(ph*Math.PI);c.fillStyle=sil?'#2b4258':`rgba(255,215,120,${.3+.7*a})`;if(!sil)glow('#ffd278',10);c.beginPath();c.arc(px,py,2.2,0,7);c.fill()}c.shadowBlur=0;c.strokeStyle=k('rgba(120,100,70,.5)');c.lineWidth=.8;c.beginPath();c.moveTo(-24,8);c.lineTo(24,8);c.stroke();break}
   }
   c.restore();
 }
@@ -2159,6 +2386,7 @@ function plant(x,fy,t){cx.fillStyle='#8a5a3b';cx.beginPath();cx.moveTo(x-4,fy-7)
 function chair(x,fy,dir=1){cx.fillStyle='#22303b';cx.fillRect(x-1,fy-6,2,6);cx.fillRect(x-4,fy-1,8,1.5);cx.fillStyle='#2f6db5';rr(x-5,fy-9,10,3,1.5);cx.fill();rr(x-dir*5-1,fy-18,3,10,1.5);cx.fill()}
 function drawRoomInner(m,x,y,w,h,t){
   const fy=y+h-5,a=m.ph,on=running(m),wb=shell(m,x,y,w,h,on),od=m.od>0,sd=m.lv*31+m.side*7,cr=crew();
+  if(x2Inner(m,x,y,w,h,t,on))return;
   switch(m.t){
     case 'ops':{
       // ceiling cable tray and alert beacon
@@ -3259,7 +3487,7 @@ function updHeli(dt){
   G.heliY=H.y;
 }
 function heliLand(){
-  const H=G.heli;if(H.vipOn){H.vipOn=false;G.vip.st='tour';vipA=buildTour();log('The VIP has landed on the helipad. The tour begins.','good');sfx('good')}
+  const H=G.heli;x3HeliLand(H);if(H.vipOn){H.vipOn=false;G.vip.st='tour';vipA=buildTour();log('The VIP has landed on the helipad. The tour begins.','good');sfx('good')}
   const n=H.pax.length;bump('heli',n);
   for(let i=0;i<n;i++){const col=H.pax.pop();walkers.push({st:'path',pts:heliPath(false),i:0,x:60,y:DECK-61,col,a:0,delay:.6+i*.7,dir:1})}
   if(G.lost>0){G.lost--;log('Helicopter landed with a replacement crew member.','good')}else log(`Helicopter landed with ${n} passenger${n>1?'s':''}.`);
@@ -3370,6 +3598,7 @@ function draw(t){
     if(G.beacon&&G.beacon.r===r&&G.beacon.c===c){const x=GX+c*TW+TW/2,y=TOP+r*RH+RH/2,on=Math.sin(t*6)>0;cx.globalCompositeOperation='lighter';glow(x,y,30,'#ff3b3b',on?.7:.25);cx.globalCompositeOperation='source-over';cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(x,y+4,6,Math.PI,0);cx.fill();cx.fillStyle='#d33b3b';cx.fillRect(x-1,y-8,2,8);cx.fillStyle=on?'#ff5a5a':'#7a1f1f';cx.beginPath();cx.arc(x,y-9,2.5,0,7);cx.fill();cx.strokeStyle=`rgba(255,90,90,${(1-(t%1.5)/1.5)*.7})`;cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,4+(t%1.5)*14,0,7);cx.stroke()}
     if(tl.seen&&tl.pr){const x=GX+c*TW+TW/2,y=TOP+r*RH+RH/2+(tl.cr>=0?18:0);cx.globalCompositeOperation='lighter';glow(x,y,20,'#ff5a5a',.18+.08*Math.sin(t*3));cx.globalCompositeOperation='source-over';drawPred(cx,tl.pr,x,y,t+c,tl.pr==='octo'?.55:.42,1,1)}}
   for(let r=0;r<ROWS;r+=4){const y=TOP+r*RH;cx.fillStyle='rgba(63,208,201,.5)';cx.fillRect(GX,y,W-GX,1);cx.fillStyle='rgba(63,208,201,.85)';cx.font='700 11px Barlow,sans-serif';cx.fillText(BANDS[band(r)].toUpperCase(),GX+6,y+14)}
+  x4Grid(t);
   if(d<ROWS-1){cx.fillStyle='rgba(170,215,235,.6)';cx.font='600 13px Barlow,sans-serif';cx.fillText('Extend the shafts to reach these waters',GX+12,TOP+(d+1)*RH+34)}
   if(hover&&!G.over){
     if(hover.grid){
@@ -3400,7 +3629,7 @@ function draw(t){
       }
     }
   }
-  updFrenzy(t,Math.min(.1,Math.max(0,t-(updFrenzy.lt??t))));updFrenzy.lt=t;drawFrenzy(t);updDive(frameDt||0);drawDiveWorld(t);drawVis(t,true);x1Draw(t,true);
+  updFrenzy(t,Math.min(.1,Math.max(0,t-(updFrenzy.lt??t))));updFrenzy.lt=t;drawFrenzy(t);updDive(frameDt||0);drawDiveWorld(t);drawVis(t,true);x1Draw(t,true);x2Draw(t);x3Draw(t);
   for(const s of G.subs){
     if(s.st==='lost')continue;
     if(s.st==='dock'){idleSub(s,frameDt);drawSub(s,t);continue}
@@ -3467,15 +3696,17 @@ function clampCam(){
   const vw=VW/cam.ts,vh=VH/cam.ts;
   const minX=-60,maxX=W+40-vw;
   cam.tx=maxX<minX?(W-vw)/2:Math.max(minX,Math.min(maxX,cam.tx));
-  const minY=-TOPPAD()/cam.ts,maxY=H+BOTPAD()/cam.ts-vh;
+  const bot=(typeof G!=='undefined'&&G&&G.levels)?Math.min(H,TOP+(nLv()+2)*RH+40):H;/* stop panning far below the built station into empty water */
+  const minY=-TOPPAD()/cam.ts,maxY=bot+BOTPAD()/cam.ts-vh;
   cam.ty=maxY<minY?minY:Math.max(minY,Math.min(maxY,cam.ty));
 }
 function viewStation(){closeBMenu();cam.ts=fitScale();cam.tx=(HX1+10)/2-VW/cam.ts/2;cam.ty=40-TOPPAD()/cam.ts;clampCam()}
 function viewOcean(){closeBMenu();cam.ts=Math.max(fitScale(),Math.min(1.9,VW/(W-GX+300)));cam.tx=W+40-VW/cam.ts;const top=TOP+Math.max(0,G?deepest()-2:0)*RH;cam.ty=top-TOPPAD()/cam.ts-20;clampCam()}
 function closeBMenu(){const m=$('bmenu');if(m&&!m.hidden){m.hidden=true;$('bBuild').classList.remove('on')}}
 function resize(){measureHud();VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);if(!camInit){viewStation();cam.x=cam.tx;cam.y=cam.ty;cam.s=cam.ts;camInit=true}clampCam()}
+const zMin=()=>Math.max(.25,fitScale()*.7),zMax=()=>Math.max(2.6,fitScale()*3);
 function setZoom(ns,sx,sy,now){
-  ns=Math.max(.3,Math.min(3,ns));
+  ns=Math.max(zMin(),Math.min(zMax(),ns));
   const wx=sx/cam.s+cam.x,wy=sy/cam.s+cam.y;
   cam.ts=ns;cam.tx=wx-sx/ns;cam.ty=wy-sy/ns;clampCam();
   if(now){cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty}
@@ -3487,6 +3718,11 @@ function camStep(){
   const ocean=cam.x+VW/cam.s/2>HX1+60;$('vOcean').classList.toggle('on',ocean);$('vStation').classList.toggle('on',!ocean);
 }
 addEventListener('resize',resize);resize();
+/* Pinch must only zoom the game camera, never the page (keeps toolbar buttons their normal size). */
+function resetPageZoom(){const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.01){const mt=document.querySelector('meta[name=viewport]'),c=mt.content;mt.content=c+',width=device-width';setTimeout(()=>{mt.content=c;scrollTo(0,0);resize()},30)}}
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01)resetPageZoom()});
 const ptrs=new Map();let drag=null,pinch=null,rdrag=null,lpT=null;
 function doMove(m,lv,side){const why=moveRule(m,lv,side);if(why){log(why,'warn');sfx('click');return false}
   G.levels[m.lv][m.side]=null;m.lv=lv;m.side=side;G.levels[lv][side]=m;cr('Moving rooms',-(10));
@@ -3521,14 +3757,14 @@ const mid=()=>{const [a,b]=[...ptrs.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2
 cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,cx:cam.tx,cy:cam.ty,moved:false};startRDrag(e)}
-  if(ptrs.size===2){pinch={d:dist(),s:cam.ts};if(drag)drag.moved=true}
+  if(ptrs.size===2){const m=mid();cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty;pinch={d:Math.max(dist(),1),s:cam.ts,wx:m.x/cam.ts+cam.tx,wy:m.y/cam.ts+cam.ty};clearTimeout(lpT);if(drag)drag.moved=true}
 });
 cv.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'&&!ptrs.size){hover=cell(pos(e));return}
   if(!ptrs.has(e.pointerId))return;
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(rdrag){rdrag.p=pos(e);const ex=12;rdrag.vx=e.clientX<60?-ex:e.clientX>VW-60?ex:0;rdrag.vy=e.clientY<140?-ex:e.clientY>VH-170?ex:0;return}
-  if(pinch&&ptrs.size===2){const m=mid();setZoom(pinch.s*dist()/pinch.d,m.x,m.y,true);return}
+  if(pinch&&ptrs.size===2){const m=mid(),ns=Math.max(zMin(),Math.min(zMax(),pinch.s*dist()/pinch.d));cam.ts=ns;cam.tx=pinch.wx-m.x/ns;cam.ty=pinch.wy-m.y/ns;clampCam();cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty;return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7){if(!drag.moved)clearTimeout(lpT);drag.moved=true;cv.classList.add('drag');hover=null}
     if(drag.moved){cam.tx=drag.cx-dx/cam.ts;cam.ty=drag.cy-dy/cam.ts;clampCam();cam.x=cam.tx;cam.y=cam.ty}}
 });
@@ -3549,7 +3785,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();
 },{passive:false});
 $('zin').onclick=()=>setZoom(cam.ts*1.25,VW/2,VH/2);
 $('zout').onclick=()=>setZoom(cam.ts/1.25,VW/2,VH/2);
-$('zfit').onclick=viewStation;
+$('zfit').onclick=()=>{resetPageZoom();viewStation()};
 $('vStation').onclick=viewStation;
 document.querySelector('.tools').addEventListener('click',e=>{if(e.target.closest('button'))closeBMenu()},true);
 $('vOcean').onclick=viewOcean;
@@ -3561,7 +3797,7 @@ $('sEv').addEventListener('click',e=>{const t=e.target.closest('[data-evt]');if(
 $('crewl').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;if(G.credits<5){log('Retraining costs 5 credits.','warn');return}const i=+b.dataset.role;G.roles[i]=ROLES[(ROLES.indexOf(roleOf(i))+1)%4];cr('Crew training',-(5));sfx('click');renderSheets();ui()});
 $('techl').addEventListener('click',e=>{const b=e.target.closest('[data-tech]');if(b)buyTech(b.dataset.tech)});
 $('res').addEventListener('click',e=>{const c=e.target.closest('.chip.clk');if(c){sfx('click');c.dataset.k==='Pearls'?openShop('buy'):openLedger()}});
-$('rooml').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!roomSel)return;const m=roomSel,a=b.dataset.act;if(a.startsWith('dive:')){startDive(m,a.slice(5));return}if(a.startsWith('sub:')){subUpgrade(m,a.slice(4));return}if(a==='up')upgrade(m);else if(a==='od')overdrive(m);else if(a==='sell')sellRoom(m);else{m.on=!m.on;log(`${M[m.t].n} on ${where(m)} switched ${m.on?'on':'off'}.`);sfx('click');renderSheets();ui()}});
+$('rooml').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!roomSel)return;const m=roomSel,a=b.dataset.act;if(x2Act(m,a))return;if(a.startsWith('dive:')){startDive(m,a.slice(5));return}if(a.startsWith('sub:')){subUpgrade(m,a.slice(4));return}if(a==='up')upgrade(m);else if(a==='od')overdrive(m);else if(a==='sell')sellRoom(m);else{m.on=!m.on;log(`${M[m.t].n} on ${where(m)} switched ${m.on?'on':'off'}.`);sfx('click');renderSheets();ui()}});
 $('bBonus').onclick=()=>{sfx('click');openBonus()};
 $('bSnd').onclick=e=>{e.stopPropagation();ensureAC();setMute(!muted);if(!muted)audioOn()};$('bMus').onclick=e=>{e.stopPropagation();setMusic(!musicOn)};
 function showName(){if(G&&(G.name==='Abyssal Station'||G.name==='Deep Research Station'))G.name='';const n=(G&&G.name)||'Deep Station',i=n.lastIndexOf(' ');const esc=v=>v.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('stName').innerHTML=(i>0?esc(n.slice(0,i))+' <span>'+esc(n.slice(i+1))+'</span>':'<span>'+esc(n)+'</span>')+' <small>✎</small>'}
@@ -3573,7 +3809,7 @@ function renameStation(){popup({k:'Station name',h:'Rename your station',body:'<
   const inp=$('nmIn');inp.value=G.name||'Deep Station';inp.focus();inp.select();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('popc').querySelector('[data-p="ok"]').click()}})}
 $('stName').onclick=renameStation;$('stName').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renameStation()}};
 $('bMap').onclick=openMap;$('mapX').onclick=()=>$('mapv').hidden=true;
-$('mis').addEventListener('click',e=>{if(e.target.id==='misMap'){e.preventDefault();e.stopPropagation();openMap();return}
+$('mis').addEventListener('click',e=>{if(e.target.closest('#gqb')){e.preventDefault();e.stopImmediatePropagation();x3GuestPop();return}if(e.target.id==='misMap'){e.preventDefault();e.stopPropagation();openMap();return}
   const b=e.target.closest('.tmm');if(b){e.preventDefault();e.stopPropagation();const m=getMission(G.mi);const gl=m&&m.goals[+b.dataset.g];if(!gl)return;sfx('click');
     popup({k:`Mission ${G.mi+1} goal`,h:gl[0],body:goalHelp(gl[0])+(gl[1]()?'<p style="color:#8fe3b0"><b>✓ Done.</b></p>':''),btn:'Got it'})}},true);
 $('mapIn').addEventListener('click',e=>{const ch=e.target.closest('[data-ch]');if(ch){openChest(+ch.dataset.ch);return}const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m,m=getMission(i);

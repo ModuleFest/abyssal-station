@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Fathom: Deep Station website
  * Description: The website for Fathom: Deep Station, a ModuleFest game. Renders the home, privacy policy, support and delete-your-data pages on fathom.modulefest.app only.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: ModuleFest
  * Requires PHP: 7.4
  * License: Proprietary
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FATHOM_SITE_VER', '1.0.1' );
+define( 'FATHOM_SITE_VER', '1.0.2' );
 define( 'FATHOM_SITE_HOST', 'fathom.modulefest.app' );
 
 /** True when the current site is the Fathom site (so a network activation is harmless elsewhere). */
@@ -32,6 +32,40 @@ function fathom_site_store_urls() {
 		'play' => esc_url_raw( (string) get_option( 'fathom_site_play_url', '' ) ),
 	);
 }
+
+/* ------------------------------------------------------------- crawling */
+
+// Search engines may crawl the Fathom site even if the subsite is set to "discourage search engines".
+add_filter( 'pre_option_blog_public', function ( $v ) {
+	return fathom_site_is_mine() ? '1' : $v;
+} );
+add_filter( 'robots_txt', function ( $out, $public ) {
+	if ( ! fathom_site_is_mine() ) {
+		return $out;
+	}
+	return "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: " . home_url( '/sitemap.xml' ) . "\n";
+}, 99, 2 );
+add_action( 'init', function () {
+	if ( ! fathom_site_is_mine() ) {
+		return;
+	}
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/', PHP_URL_PATH ), '/' );
+	if ( 'robots.txt' === $path ) {
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		echo apply_filters( 'robots_txt', '', '1' ); // phpcs:ignore
+		exit;
+	}
+	if ( 'sitemap.xml' === $path || 'wp-sitemap.xml' === $path ) {
+		header( 'Content-Type: application/xml; charset=utf-8' );
+		header_remove( 'X-Robots-Tag' );
+		echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+		foreach ( array( '/', '/support/', '/privacy-policy/', '/delete-account/' ) as $u ) {
+			echo '<url><loc>' . esc_url( home_url( $u ) ) . '</loc><lastmod>' . esc_html( gmdate( 'Y-m-d', filemtime( __FILE__ ) ) ) . '</lastmod></url>';
+		}
+		echo '</urlset>';
+		exit;
+	}
+}, 0 );
 
 /* ------------------------------------------------------------------ routing */
 
@@ -65,6 +99,7 @@ function fathom_site_route() {
 	status_header( '404' === $page ? 404 : 200 );
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );
+	header_remove( 'X-Robots-Tag' );
 	header( 'X-Content-Type-Options: nosniff' );
 	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 	fathom_site_render( $page, $notice );
@@ -193,8 +228,7 @@ function fathom_site_head( $title, $desc, $page ) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?php echo esc_html( $title ); ?></title>
 <meta name="description" content="<?php echo esc_attr( $desc ); ?>">
-<meta name="robots" content="<?php echo '404' === $page ? 'noindex' : 'index, follow, noai, noimageai'; ?>">
-<meta name="tdm-reservation" content="1">
+<meta name="robots" content="<?php echo '404' === $page ? 'noindex' : 'index, follow, max-image-preview:large'; ?>">
 <meta name="theme-color" content="#041220">
 <link rel="canonical" href="<?php echo esc_url( $url ); ?>">
 <link rel="icon" href="<?php echo esc_url( fathom_site_asset( 'icons/favicon-32.png' ) ); ?>" sizes="32x32">
